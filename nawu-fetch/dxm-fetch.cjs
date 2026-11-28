@@ -23,7 +23,7 @@ const CFG_PATH = path.join(__dirname, 'dxm-config.json');
 const cfg = JSON.parse(fs.readFileSync(CFG_PATH, 'utf8'));
 
 const COLUMNS = {
-  warehouseProduct: ['来源', '商品SKU', '商品名称', '商品编码', '分类', '仓库位置', '货架位', '安全库存', '在途', '未发', '占用', '可用', '总量', '单价CNY', '总价CNY', '时间'],
+  warehouseProduct: ['来源', '商品SKU', '商品名称', '商品编码', '分类', '仓库位置', '货架位', '安全库存', '在途', '未发', '占用', '可用', '总量', '销量(3/7/15/30天)', '单价CNY', '总价CNY', '时间'],
   product: ['来源', '商品SKU', '商品名称', '商品编码', '分类', '参考价CNY', '重量g', '尺寸cm', '状态', '创建时间', '更新时间'],
   entryExit: c6r.ENTRYEXIT_COLUMNS,
 };

@@ -84,7 +84,7 @@ const argv = parseArgs(process.argv);
   const jsonPath = path.join(cfg.outputDir, cfg.outputPrefix + '-latest.json');
   const csvPath = path.join(cfg.outputDir, cfg.outputPrefix + '-latest.csv');
   const xlsxPath = path.join(cfg.outputDir, cfg.outputPrefix + '-latest.xlsx');
-  const columns = ['来源', '商品SKU', '商品名称', '商品编码', '分类', '仓库位置', '货架位', '安全库存', '在途', '未发', '占用', '可用', '总量', '单价CNY', '总价CNY', '时间'];
+  const columns = ['来源', '商品SKU', '商品名称', '商品编码', '分类', '仓库位置', '货架位', '安全库存', '在途', '未发', '占用', '可用', '总量', '销量(3/7/15/30天)', '单价CNY', '总价CNY', '时间'];
 
   const jsonPayload = {
     source: 'dxm-warehouseProduct',

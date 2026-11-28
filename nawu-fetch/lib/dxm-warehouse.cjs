@@ -57,7 +57,13 @@ function extractRows(page) {
     const out = [];
     for (const row of rows) {
       const c = row.children;
-      if (c.length < 8) continue;
+      // 列结构（实测 2026-11-28，vxe 表头顺序）：
+      //   0 来源/图片 | 1 商品信息 | 2 仓库位置 | 3 货架位
+      //   4 库存情况(安全/在途/未发/占用/可用/总量) | 5 销量(3/7/15/30天)
+      //   6 单价CNY | 7 总价CNY | 8 时间 | 9 操作
+      // ⚠ 列 5「销量」是平台后加的列。此前把它当成单价，导致自「单价CNY」起整列右移一格
+      //   （单价列装 3/7/15/30 销量、总价列装单价、时间列装总价）。见 fix(ops):warehouse-csv-column-alignment
+      if (c.length < 9) continue;
       const info = c[1];
       const q = (sel) => info.querySelector(sel);
       const sku = (q('.product-sku a') || {}).innerText || '';
@@ -71,9 +77,10 @@ function extractRows(page) {
       const shelf = txt(c[3]);
       const stock = Array.from(c[4].querySelectorAll('.td-item span')).map((s) => s.innerText.trim());
       const [safe, transit, unsent, occupied, available, total] = stock;
-      const price = txt(c[5]);
-      const totalPrice = txt(c[6]);
-      const timeText = txt(c[7]);
+      const sales = txt(c[5]);
+      const price = txt(c[6]);
+      const totalPrice = txt(c[7]);
+      const timeText = txt(c[8]);
       out.push({
         来源: source,
         商品SKU: sku.trim(),
@@ -88,6 +95,7 @@ function extractRows(page) {
         占用: occupied || '',
         可用: available || '',
         总量: total || '',
+        '销量(3/7/15/30天)': sales,
         单价CNY: price,
         总价CNY: totalPrice,
         时间: timeText,
