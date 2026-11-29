@@ -51,7 +51,7 @@ const c = idlib.parseIdentity({
 ok('C1 identity_ok=N', c.identity_ok === 'N', c);
 ok('C2 channelId 取自 URL', c.channelId === '204819');
 
-// 4) 伴随 JSON + xlsx meta 表
+// 4) 伴随 JSON + xlsx「元信息」表（EXEC-IDENTITY-002：统一表名，不再用 meta）
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exec-id-'));
 const XLSX = require('xlsx');
 const xlsxPath = path.join(tmp, 'sales-latest.xlsx');
@@ -65,19 +65,38 @@ const sideObj = JSON.parse(fs.readFileSync(side, 'utf8'));
 ok('D2 sidecar 含 shopId', sideObj.shopId === 'Shop1105227604');
 
 const metaOk = idlib.addMetaSheet(xlsxPath, a);
-ok('D3 meta 表写入', metaOk === true);
+ok('D3 元信息写表', metaOk === true);
 const wb2 = XLSX.readFile(xlsxPath);
-ok('D4 meta 表存在', wb2.SheetNames.indexOf('meta') >= 0, wb2.SheetNames);
-const metaRows = XLSX.utils.sheet_to_json(wb2.Sheets['meta'], { header: 1 });
+ok('D4 元信息表存在', wb2.SheetNames.indexOf(idlib.META_SHEET_NAME) >= 0, wb2.SheetNames);
+const metaRows = XLSX.utils.sheet_to_json(wb2.Sheets[idlib.META_SHEET_NAME], { header: 1 });
 const flat = JSON.stringify(metaRows);
-ok('D5 meta 含 ShopID', flat.indexOf('Shop1105227604') >= 0);
-ok('D6 meta 含 statDate', flat.indexOf('statDate') >= 0);
+ok('D5 元信息含 ShopID', flat.indexOf('Shop1105227604') >= 0);
+ok('D6 元信息含 statDate', flat.indexOf('statDate') >= 0);
 ok('D7 主表未丢', wb2.SheetNames.indexOf('data') >= 0);
 
-// 5) 重复写 meta 不累积
+// 4b) EXEC-IDENTITY-002 收口：合并式写入保留原表已有行，且不产生第二张 meta 表
+(function () {
+  const p2 = path.join(tmp, 'merge.xlsx');
+  const wb0 = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb0, XLSX.utils.aoa_to_sheet([['项目', '值'], ['来源页面', 'https://example']]), idlib.META_SHEET_NAME);
+  XLSX.utils.book_append_sheet(wb0, XLSX.utils.json_to_sheet([{ 商品ID: '1' }]), 'data');
+  XLSX.writeFile(wb0, p2);
+  ok('D8 合并写入成功', idlib.addMetaSheet(p2, a) === true);
+  const wbM = XLSX.readFile(p2);
+  const flatM = JSON.stringify(XLSX.utils.sheet_to_json(wbM.Sheets[idlib.META_SHEET_NAME], { header: 1 }));
+  ok('D9 合并保留原有行', flatM.indexOf('来源页面') >= 0);
+  ok('D10 合并写入身份行', flatM.indexOf('Shop1105227604') >= 0);
+  ok('D11 不产生 meta 表', wbM.SheetNames.indexOf('meta') === -1, wbM.SheetNames);
+})();
+
+// 4c) statDate 区间合成（商品分析页只有开始/结束日期）
+ok('G1 composeStatDate 合成', idlib.composeStatDate('2026-11-21', '2026-11-27') === '2026-11-21 ~ 2026-11-27 PST');
+ok('G2 缺一端返回 null', idlib.composeStatDate('2026-11-21', '') === null);
+
+// 5) 重复写元信息不累积（且不产生第二张同名表）
 idlib.addMetaSheet(xlsxPath, a);
 const wb3 = XLSX.readFile(xlsxPath);
-ok('E1 meta 只有一张', wb3.SheetNames.filter((s) => s === 'meta').length === 1);
+ok('E1 元信息只有一张', wb3.SheetNames.filter((s) => s === idlib.META_SHEET_NAME).length === 1);
 
 // 6) 无期望值时：读到即 Y，不猜
 const d = idlib.parseIdentity({ href: 'https://x/?channelId=2690629', shopIdRaw: 'Shop1234567890', shopNameRaw: 'S', envId: '461693', port: '2' });
