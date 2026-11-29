@@ -63,12 +63,32 @@ function buildImagePrompt(profile, facts, referenceImages) {
  * @param {object} [args.workspace] { scannedImages?: string[] } 工作区已扫描到的图片文件名
  * @returns {Promise<{facts:object, generated:boolean, note:string}>}
  */
+// EXEC-LISTING-FIX-001：商品身份（productId）只能由调用方注入；AI 与 normalize 的默认值不得决定它。
+// 所有返回路径都必须过这道校验（含跳过 AI 的早返回）。
+function enforceCallerProductId(facts, input) {
+  const caller = String((input.factsJson && input.factsJson.productId) || input.productId || '').trim();
+  if (caller) {
+    if (String(facts.productId || '').trim() !== caller) {
+      facts.productId = caller;
+    }
+    if (String(facts.productId || '').trim() !== caller) {
+      throw new Error('商品身份不一致：facts.productId=' + facts.productId + '，调用方=' + caller + '（已判失败，不做静默覆盖）');
+    }
+    facts.meta = facts.meta || {};
+    facts.meta.provenance = Object.assign({}, facts.meta.provenance || {}, { productIdSource: 'caller' });
+    return facts;
+  }
+  if (!String(facts.productId || '').trim()) {
+    throw new Error('缺少商品身份 productId：调用方未提供（商品身份必须由调用方注入，AI 不得产出）');
+  }
+  return facts;
+}
 export async function generateStage({ request, facts, profile, ai, workspace }) {
   const { input, options } = request;
 
   // 仅校验/归一化模式：跳过 AI
   if (options.generateContent === false) {
-    return { facts, generated: false, note: "generateContent=false，跳过 AI 生成" };
+    return { facts: enforceCallerProductId(facts, input), generated: false, note: "generateContent=false，跳过 AI 生成" };
   }
 
   const alreadyComplete = !!(facts.title && (facts.title.zh || facts.title.en)) &&
@@ -76,7 +96,7 @@ export async function generateStage({ request, facts, profile, ai, workspace }) 
 
   // 已有结构化 facts 且完整：无需再调 AI
   if ((input.type === "factsJson" || input.type === "factsMarkdown") && alreadyComplete) {
-    return { facts, generated: false, note: "已含完整事实，跳过 AI" };
+    return { facts: enforceCallerProductId(facts, input), generated: false, note: "已含完整事实，跳过 AI" };
   }
 
   // 构造 prompt：类目事实提取 + 桥接整理
@@ -100,6 +120,8 @@ export async function generateStage({ request, facts, profile, ai, workspace }) 
   }
   const sourceProvenance = facts.meta?.provenance;
   facts = normalizeDianxiaomiFacts(parsed);
+
+  enforceCallerProductId(facts, input);
   // 生成内容不能清除导入资料原有的复核要求和证据缺口。
   if (sourceProvenance) facts.meta.provenance = structuredClone(sourceProvenance);
 

@@ -9,7 +9,8 @@ export function normalizeDianxiaomiFacts(raw) {
     const now = new Date().toISOString();
     const base = {
         schemaVersion: "1.0",
-        productId: DIANXIAOMI_TEMPLATE_PRODUCT_ID,
+        // EXEC-LISTING-FIX-001：商品身份只能由调用方注入，绝不用模板常量兜底。
+        productId: "",
         title: { zh: "", en: "" },
         category: "",
         brand: null,
@@ -31,6 +32,9 @@ export function normalizeDianxiaomiFacts(raw) {
     if (raw && typeof raw === "object") {
         if (raw.meta?.provenance && typeof raw.meta.provenance === "object" && !Array.isArray(raw.meta.provenance)) {
             base.meta.provenance = structuredClone(raw.meta.provenance);
+        }
+        if (raw.productId != null) {
+            base.productId = String(raw.productId).trim();
         }
         if (raw.title) {
             base.title.zh = raw.title.zh ? String(raw.title.zh) : base.title.zh;

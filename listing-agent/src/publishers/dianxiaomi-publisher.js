@@ -58,6 +58,7 @@ export class DianxiaomiPublisher {
 
     // 引用模式：按 DianxiaomiAdapter 细粒度方法顺序编排单品上架。
     try {
+      // EXEC-LISTING-FIX-001：这里只允许模板 ID 作为 templateProductId；商品身份 facts.productId 由调用方注入，不被此处覆盖。
       const profile = facts._profile || { templateProductId: "1005005575013300", key: "ruTie" };
       this.adapter.setProfile(profile);
       await this.adapter.openCreatePage();

@@ -8,11 +8,7 @@
   "required": ["schemaVersion", "productId", "title", "category", "images", "meta"],
   "properties": {
     "schemaVersion": { "const": "1.0" },
-    "productId": {
-      "type": "string",
-      "description": "引用源产品ID，v1.0 固定 1005005575013300",
-      "minLength": 1
-    },
+    "productId": { "type": "string", "description": "调用方注入的速卖通商品ID（商品身份）。AI 不得产出；模板 ID 1005005575013300 只能出现在 templateProductId 字段，不得作为身份。", "pattern": "^[0-9]{6,20}$", "minLength": 6 },
     "title": {
       "type": "object",
       "additionalProperties": false,
