@@ -19,6 +19,7 @@ const path = require('path');
 const { WenmaiApi } = require('./lib/wenmai-api.cjs');
 const inv = require('./lib/nawu-inventory.cjs');
 const out = require('./lib/output.cjs');
+const idlib = require('./lib/identity.cjs');
 
 const CFG_PATH = path.join(__dirname, 'config.json');
 const cfg = JSON.parse(fs.readFileSync(CFG_PATH, 'utf8'));
@@ -110,8 +111,24 @@ const argv = parseArgs(process.argv);
       log.info(tag + ' 登录态 ok (' + login.action + ')');
 
       // 进入实时库存明细（channelId 每店不同，不能复用别家的）
-      const tab = await inv.openRealtimeTab(page, cfg, log, resolveChannelId(store, page, cfg, log));
+      const channelId = resolveChannelId(store, page, cfg, log);
+      const tab = await inv.openRealtimeTab(page, cfg, log, channelId);
       if (!tab.ok) throw new Error('进入库存页失败: ' + tab.reason);
+
+      // EXEC-IDENTITY-001 第一步：记录店铺身份（只记录，失败绝不中止采集）
+      let identity = null;
+      try {
+        identity = await idlib.captureFromPage(page, {
+          channelId,
+          envId: store.id,
+          port: opened.cdpPort,
+          selenium: opened.selenium,
+          source: 'inventory-latest.xlsx',
+        });
+        log.info(`${tag} ${idlib.describe(identity)}`);
+      } catch (e) {
+        log.warn(`${tag} 身份记录失败（不影响采集）：${e.message}`);
+      }
 
       if (argv.probe) {
         log.info(`${tag} [probe 模式] 页面元信息: ` + JSON.stringify(tab.meta));
@@ -148,7 +165,7 @@ const argv = parseArgs(process.argv);
 
       // 抽故障诊断截图
       const normalized = rows.map((r) => inv.normalizeRow(r, store));
-      collected.push({ store, source, rows: normalized, rawRows: rows });
+      collected.push({ store, source, rows: normalized, rawRows: rows, identity });
       storeResults.push({ store, ok: true, mode: source, rowCount: normalized.length });
 
       log.info(`${tag} 采集成功：${normalized.length} 行（source=${source}）`);
@@ -229,6 +246,17 @@ const argv = parseArgs(process.argv);
       });
       out.writeCsv(p('csv'), storeRaw);
       out.writeXlsx(p('xlsx'), storeRaw, label);
+
+      // EXEC-IDENTITY-001 第一步：伴随 JSON + xlsx meta 表（只记录，失败不影响落盘）
+      if (c.identity) {
+        try {
+          const side = idlib.writeSidecar(p('xlsx'), c.identity);
+          const metaOk = idlib.addMetaSheet(p('xlsx'), c.identity);
+          log.info(`[${c.store.name}] 身份伴随文件 ${side ? 'ok' : 'FAILED'} / meta 表 ${metaOk}`);
+        } catch (e) {
+          log.warn(`[${c.store.name}] 身份落盘失败（不影响采集）：${e.message}`);
+        }
+      }
       log.step(`[${c.store.name}] 落盘：${label}-inventory-latest.{json,csv,xlsx}（标准化 ${storeNorm.length} 行 / 原始 ${storeRaw.length} 行）`);
 
       storeNorm.forEach((r) => normRows.push(r));
