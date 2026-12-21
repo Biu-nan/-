@@ -1,0 +1,167 @@
+✖ CEO defaults to the current host so localhost and 127.0.0.1 sessions never cross (2.0647ms)
+✖ one fixed CEO resolver preserves preview same-origin and HTTPS host boundaries (1.0214ms)
+✖ unresponsive source times out while healthy work remains visible and underlying signal aborts (254.8872ms)
+✖ caller cancellation settles even if an adapter ignores abort and starts no retry (0.5751ms)
+✖ already cancelled page never starts a request (0.2988ms)
+✖ success clears its deadline and cancellation listener without aborting the finished request (0.2825ms)
+✖ deadline covers response JSON parsing and late arrivals cannot replace a timed-out result (260.9477ms)
+✖ invalid deadline never disables bounded source loading (0.5099ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 613.7396
+
+✖ failing tests:
+
+test at dist\test\ui-source-loading.test.js:6:1
+✖ CEO defaults to the current host so localhost and 127.0.0.1 sessions never cross (2.0647ms)
+  Error: UNAUTHORIZED
+      at fail (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/public/ui/read-model.js:2:39)
+      at Object.load (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/public/ui/read-model.js:60:118)
+      at async TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:8:2)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'UNAUTHORIZED'
+  }
+
+test at dist\test\ui-source-loading.test.js:10:1
+✖ one fixed CEO resolver preserves preview same-origin and HTTPS host boundaries (1.0214ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:11:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-source-loading.test.js:17:1
+✖ unresponsive source times out while healthy work remains visible and underlying signal aborts (254.8872ms)
+  AssertionError [ERR_ASSERTION]: a stuck source must not block the whole page
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:20:2)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-source-loading.test.js:22:1
+✖ caller cancellation settles even if an adapter ignores abort and starts no retry (0.5751ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:23:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-source-loading.test.js:27:1
+✖ already cancelled page never starts a request (0.2988ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:28:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-source-loading.test.js:31:1
+✖ success clears its deadline and cancellation listener without aborting the finished request (0.2825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:32:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-source-loading.test.js:36:1
+✖ deadline covers response JSON parsing and late arrivals cannot replace a timed-out result (260.9477ms)
+  AssertionError [ERR_ASSERTION]: response bodies also need a deadline
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:39:2)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-source-loading.test.js:41:1
+✖ invalid deadline never disables bounded source loading (0.5099ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:42:63)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /INVALID_SOURCE_CONFIGURATION/,
+    operator: 'throws',
+    diff: 'simple'
+  }

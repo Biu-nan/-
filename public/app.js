@@ -147,6 +147,24 @@ const elements = {
   launchButton: document.querySelector("#launchButton"),
   checkButton: document.querySelector("#checkButton"),
   runAllButton: document.querySelector("#runAllButton"),
+  abandonProductButton: document.querySelector("#abandonProductButton"),
+  /* 兼容旧版 HTML 缓存：如果页面里还没有这个按钮，就地补一个。
+     （index.html 的 Cache-Control 是 max-age=0，但用户浏览器可能仍停在旧页面，
+       只更新 app.js 时也要保证按钮能出现。） */
+  ensureAbandonProductButton() {
+    let button = document.querySelector("#abandonProductButton");
+    if (button || !elements.runAllButton)
+      return button;
+    button = document.createElement("button");
+    button.id = "abandonProductButton";
+    button.type = "button";
+    button.className = "button secondary hero-action hidden";
+    button.textContent = "放弃当前产品";
+    button.title = "归档当前商品的产物并清空进度，用于开始下一个商品";
+    elements.runAllButton.insertAdjacentElement("afterend", button);
+    elements.abandonProductButton = button;
+    return button;
+  },
   heroKicker: document.querySelector("#heroKicker"),
   heroTitle: document.querySelector("#heroTitle"),
   heroDescription: document.querySelector("#heroDescription"),
@@ -156,6 +174,10 @@ const elements = {
   imagesButton: document.querySelector("#imagesButton"),
   imagesSkipNotice: document.querySelector("#imagesSkipNotice"),
   seoListingButton: document.querySelector("#seoListingButton"),
+  keywordStatusCard: document.querySelector("#keywordStatusCard"),
+  keywordStatusBadge: document.querySelector("#keywordStatusBadge"),
+  keywordStatusBody: document.querySelector("#keywordStatusBody"),
+  keywordStatusRefresh: document.querySelector("#keywordStatusRefresh"),
   openOutputButton: document.querySelector("#openOutputButton"),
   nextProductButton: document.querySelector("#nextProductButton"),
   archiveHint: document.querySelector("#archiveHint"),
@@ -4703,6 +4725,37 @@ function renderProductionConsole(state, availableImages, busy, queueLocked) {
     Boolean(state?.chatUrl) &&
     completedAtLeast(state, "MVP5");
 
+  /* ── 面板重建签名门（2026-11-21）────────────────────────────────────────
+     此前每秒无条件 console.replaceChildren() 重建整块面板，三个后果：
+     ① 点击跨过 1s tick 就丢 click（mousedown 落在旧节点、mouseup 落在新节点）；
+     ② 点下去后的 loading 态 1 秒内被抹掉；③ 失败原因无处显示。
+     合起来的体感就是「点了没反应」。现在只在可见内容真变化时重建。 */
+  const phaseText =
+    seoOnly && state?.completedPhase === "MVP5"
+      ? "SEO 完成"
+      : seoOnly && state?.researchCompleted
+        ? "调研完成"
+        : currentStageLabel(state, busy);
+  const genWaiting = latestChatgptWaiting && latestChatgptWaiting.active;
+  const waitedSec = genWaiting ? Math.floor((Date.now() - latestChatgptWaiting.startedAt) / 1000) : 0;
+  const consoleKey = JSON.stringify([
+    state?.stage, state?.completedPhase, state?.message, state?.error,
+    seoOnly, state?.workflowMode, Boolean(busy), Boolean(queueLocked),
+    Boolean(hasImages), (availableImages || []).length, generatedCount,
+    Math.round(overallProgress), phaseText, canRecoverResearch, readyToArchive,
+    genWaiting ? waitedSec : -1,
+    state?.imageFrameworkValid ?? null, state?.frameworkNeedsReplan ?? null,
+    dianxiaomiState.profileKey || "", dianxiaomiState.profiles?.length || 0,
+    Boolean(window.latestPrompts?.research?.ready),
+    Boolean(window.latestPrompts?.planning?.ready),
+    Boolean(window.latestPrompts?.seoKeywords?.ready),
+    Boolean(window.latestPrompts?.listingContent?.ready)
+  ]);
+  const needRebuild = console.dataset.renderKey !== consoleKey;
+  if (needRebuild) console.dataset.renderKey = consoleKey;
+  let listBtn = null;
+
+  if (needRebuild) {
   /* ── 面板标题区（含模式切换） ── */
   const header = document.createElement("div");
   header.className = "workbench-header";
@@ -4723,25 +4776,34 @@ function renderProductionConsole(state, availableImages, busy, queueLocked) {
   const modeLabel = document.createElement("span");
   modeLabel.className = "mode-label";
   modeLabel.textContent = "流程模式";
+  /* 2026-11-18 修复：active 态必须跟随真实 workflowMode。
+     原实现 fullBtn 只看 !seoOnly，于是即使实际处在「挂件 Listing」模式，
+     「完整 Listing」也显示为选中，用户以为已在标准模式，点「仅 SEO」却被
+     后端拒绝（"仅标准 Listing 模式可以选择此任务目标"），一头雾水。 */
+  const isStandardMode = !state?.workflowMode || state.workflowMode === "standard_listing";
   const fullBtn = document.createElement("button");
   fullBtn.type = "button";
-  fullBtn.className = `mode-option${!seoOnly ? " active" : ""}`;
+  fullBtn.className = `mode-option${isStandardMode && !seoOnly ? " active" : ""}`;
   fullBtn.textContent = "完整 Listing";
   fullBtn.addEventListener("click", () => void selectStandardWorkflowGoal("full_listing"));
   const seoBtn = document.createElement("button");
   seoBtn.type = "button";
   seoBtn.className = `mode-option${seoOnly ? " active" : ""}`;
   seoBtn.textContent = "仅 SEO 与商品文案";
+  /* 2026-11-18：挂件/内胆模式同样可选——语义是「跳过作图，直接出文案」。 */
+  seoBtn.title = isStandardMode
+    ? "跳过 10 张图，只生成 SEO 与商品文案"
+    : "跳过作图，只生成 SEO 与商品文案（本模式同样适用）";
   seoBtn.addEventListener("click", () => void selectStandardWorkflowGoal("seo_content_only"));
   const insertBtn = document.createElement("button");
   insertBtn.type = "button";
-  insertBtn.className = "mode-option";
+  insertBtn.className = `mode-option${state?.workflowMode === "luxury_insert" ? " active" : ""}`;
   insertBtn.title = "切换到奢侈包内胆 Listing 制作流程";
   insertBtn.textContent = "内胆 Listing";
   insertBtn.addEventListener("click", () => void selectWorkflowMode("luxury_insert"));
   const charmBtn = document.createElement("button");
   charmBtn.type = "button";
-  charmBtn.className = "mode-option";
+  charmBtn.className = `mode-option${state?.workflowMode === "bag_charm" ? " active" : ""}`;
   charmBtn.title = "切换到包包挂件 Listing 制作流程";
   charmBtn.textContent = "挂件 Listing";
   charmBtn.addEventListener("click", () => void selectWorkflowMode("bag_charm"));
@@ -4750,14 +4812,6 @@ function renderProductionConsole(state, availableImages, busy, queueLocked) {
   /* ── 指标卡片 ── */
   const metrics = document.createElement("div");
   metrics.className = "workbench-metrics";
-  const phaseText =
-    seoOnly && state?.completedPhase === "MVP5"
-      ? "SEO 完成"
-      : seoOnly && state?.researchCompleted
-        ? "调研完成"
-        : currentStageLabel(state, busy);
-  const genWaiting = latestChatgptWaiting && latestChatgptWaiting.active;
-  const waitedSec = genWaiting ? Math.floor((Date.now() - latestChatgptWaiting.startedAt) / 1000) : 0;
   metrics.innerHTML =
     `<article><strong>${hasImages ? availableImages.length : 0}</strong><span>产品素材</span></article>` +
     `<article><strong>${escapeHtml(phaseText)}</strong><span>当前阶段</span></article>` +
@@ -4871,7 +4925,6 @@ function renderProductionConsole(state, availableImages, busy, queueLocked) {
   /* 上架店小秘（来自上品资料包）：MVP5 完成后出现 */
   // 稳定性关键：选择器做成 document.body 上的「单例」，任何面板每秒重建都摘不到它，
   // 因此 <select> 永不被 detach/attach，下拉可稳定展开、不再闪跳。位置每 tick 重新锚定到按钮。
-  let listBtn;
   if (readyToArchive) {
     // 确保可用类目 profile 已加载（乳贴/箱包配件）
     void dxLoadProfiles();
@@ -4963,11 +5016,20 @@ function renderProductionConsole(state, availableImages, busy, queueLocked) {
   /* 组装面板 */
   const leftCol = document.createElement("div");
   leftCol.className = "workbench-left";
-  leftCol.append(header, modeSwitch, actions);
+  const leftParts = [header, modeSwitch, actions];
+  /* 失败原因必须出现在卡片上：此前只写进 run-state.json 的 state.error，
+     界面上只显示「已失败」，用户无法知道该点哪个按钮。 */
+  const failStrip = buildProductionFailureStrip(state, busy, queueLocked);
+  if (failStrip) leftParts.push(failStrip);
+  leftCol.append(...leftParts);
   const rightCol = document.createElement("div");
   rightCol.className = "workbench-right";
   rightCol.append(metrics, progressWrap);
   console.replaceChildren(leftCol, rightCol);
+  } /* end needRebuild */
+
+  /* 跳过重建时，上架模板选择器仍要锚定到已存在的按钮，不能因为没重建就不定位 */
+  if (!listBtn) listBtn = document.getElementById("dx-console-apply-btn");
 
   /* 把「上架模板」选择器锚定到「上架店小秘」按钮正下方（仅 MVP5 完成后、控制台可见时显示） */
   const dxBar = document.getElementById("dx-console-profile-bar");
@@ -4986,6 +5048,72 @@ function renderProductionConsole(state, availableImages, busy, queueLocked) {
       dxBar.style.display = "none";
     }
   }
+}
+
+/* 失败条：把 state.error 原文摆到卡片上，并给出「强制重跑规划」这条路。
+   2026-11-21：原来卡片只显示「已失败」，错误文本只写进 run-state.json，
+   用户无法知道卡在哪、该点哪个按钮 ⇒ 体感「点了不能往下走」。 */
+function buildProductionFailureStrip(state, busy, queueLocked) {
+  if (state?.stage !== "FAILED" || !state?.error) return null;
+  const wrap = document.createElement("div");
+  wrap.className = "workbench-failure";
+  wrap.style.cssText = [
+    "margin-top:14px",
+    "padding:12px 14px",
+    "border:1px solid rgba(248,113,113,.55)",
+    "border-radius:12px",
+    "background:rgba(127,29,29,.35)",
+    "display:flex",
+    "gap:14px",
+    "align-items:flex-start",
+    "flex-wrap:wrap"
+  ].join(";");
+
+  const text = document.createElement("div");
+  text.style.cssText = "flex:1 1 320px;min-width:240px;font-size:12.5px;line-height:1.6;color:#fecaca";
+  const title = document.createElement("strong");
+  title.textContent = "流程停在这里，原因：";
+  title.style.cssText = "display:block;margin-bottom:4px;color:#fff;font-size:13px";
+  const body = document.createElement("span");
+  body.textContent = String(state.error);
+  text.append(title, body);
+
+  if (state.frameworkNeedsReplan) {
+    const hint = document.createElement("span");
+    hint.style.cssText = "display:block;margin-top:6px;color:#fda4af";
+    hint.textContent = "规划文本已缓存，再点「一键继续」只会复审同一份文本。";
+    text.append(hint);
+  }
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "flow-secondary-action";
+  const seoFailureMode = state?.standardWorkflowGoal === "seo_content_only";
+  btn.textContent = seoFailureMode ? "重新生成 SEO 与文案" : "重新生成规划（强制）";
+  btn.title = seoFailureMode
+    ? "跳过作图，重新生成 SEO 关键词与商品文案"
+    : "新开一个 ChatGPT 对话，丢弃缓存的视觉规划并重新生成";
+  btn.disabled = Boolean(busy || queueLocked);
+  btn.addEventListener("click", async () => {
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "正在重跑规划…";
+    try {
+      await request("/api/run/planning", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: true })
+      });
+      await refreshUntilRunVisible();
+    } catch (error) {
+      elements.errorBox.classList.remove("hidden");
+      elements.errorBox.textContent = error.message;
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  });
+  wrap.append(text, btn);
+  return wrap;
 }
 
 function renderVisualReferenceLock(assets) {
@@ -5865,6 +5993,19 @@ function render(payload) {
       : seoOnly
         ? "一键生成 SEO 与商品文案"
         : "一键开始全部流程";
+  /* 放弃当前产品：后端 /api/product/abandon 早已存在（归档产物 + 重置状态），
+     但前端此前没有任何入口，导致用户卡在一个半成品商品上无法开始下一个。 */
+  elements.ensureAbandonProductButton?.();
+  if (elements.abandonProductButton) {
+    const hasCurrentProduct = Boolean(state.chatUrl) ||
+      Boolean(state.completedPhase) ||
+      (state.imageCount || 0) > 0;
+    elements.abandonProductButton.classList.toggle("hidden", !hasCurrentProduct);
+    elements.abandonProductButton.disabled = busy || queueLocked;
+    elements.abandonProductButton.title = busy
+      ? "请先暂停当前任务，再放弃产品"
+      : "归档当前商品的产物并清空进度，用于开始下一个商品";
+  }
   elements.launchButton.disabled = busy;
   elements.checkButton.disabled = busy;
   elements.folderInput.disabled = imagesLocked || queueLocked;
@@ -13379,8 +13520,7 @@ elements.imageDropZone.addEventListener("drop", (event) => {
   void importImages(event.dataTransfer.files);
 });
 elements.launchButton.addEventListener("click", () => {
-  void runAction(elements.launchButton, "/api/browser/launch");
-});
+  void runAction(elements.launchButton, "/api/browser/launch");});
 elements.checkButton.addEventListener("click", () => {
   void runAction(elements.checkButton, "/api/browser/check");
 });
@@ -13390,6 +13530,32 @@ elements.runButton.addEventListener("click", () => {
 elements.runAllButton.addEventListener("click", () => {
   void runAction(elements.runAllButton, "/api/run/all");
 });
+/* 放弃当前产品：归档产物 + 重置进度。后端接口早已存在，之前只是没有前端入口。
+   用事件委托绑定，兼容「按钮由 ensureAbandonProductButton 动态补出来」的情况。 */
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!target || target.id !== "abandonProductButton")
+    return;
+  const ok = window.confirm(
+    "放弃当前产品？\n\n会做两件事：\n1. 把当前商品已生成的产物归档（不删除）\n2. 清空运行进度，可以导入下一个商品\n\n该操作不可撤销。"
+  );
+  if (!ok)
+    return;
+  void runAbandonProduct();
+});
+async function runAbandonProduct() {
+  const button = elements.abandonProductButton;
+  button.disabled = true;
+  try {
+    await request("/api/product/abandon", { method: "POST" });
+    await refresh();
+  } catch (error) {
+    elements.errorBox.classList.remove("hidden");
+    elements.errorBox.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 elements.planningButton.addEventListener("click", () => {
   void runAction(elements.planningButton, planningEndpointForState(latestPayload?.state));
 });
@@ -13399,6 +13565,152 @@ elements.imagesButton.addEventListener("click", () => {
 elements.seoListingButton.addEventListener("click", () => {
   void runAction(elements.seoListingButton, "/api/run/seo-listing");
 });
+
+/* ---- 关键词库状态卡（只读） ----
+   注入是 fail-open：没命中也照样跑完，界面看不出异常。
+   这里把「库多新、覆盖哪些类目、这次到底命中没有」摊开，不提供任何写操作。 */
+const KEYWORD_STATUS_CLASS = {
+  ok: "ok",
+  warn: "warn",
+  error: "error",
+  pending: "pending",
+};
+
+function keywordStatusEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function setKeywordStatusBadge(text, kind) {
+  if (!elements.keywordStatusBadge) return;
+  elements.keywordStatusBadge.textContent = text;
+  elements.keywordStatusBadge.className = `keyword-status-badge ${KEYWORD_STATUS_CLASS[kind] || "pending"}`;
+}
+
+function renderKeywordStatus(status) {
+  const body = elements.keywordStatusBody;
+  if (!body) return;
+  const lib = status.library;
+  const product = status.product || {};
+  const warnings = Array.isArray(status.warnings) ? status.warnings : [];
+  const parts = [];
+
+  // 1) 关键数字
+  const metrics = [
+    ["注入开关", status.injectEnabled ? "开启" : "已关闭"],
+    ["库构建", lib?.builtAt ? `${String(lib.builtAt).slice(5, 10)}（${lib.builtAgeDays ?? "?"}天前）` : "读取失败"],
+    ["数据日期", lib?.rankDate || "未知"],
+    ["条数 / 唯一", lib ? `${lib.totalKeywords ?? "?"} / ${lib.totalUnique ?? "?"}` : "—"],
+    ["本次命中", product.hasBlock ? `${product.resolvedCategoryId} · ${product.primary || "—"}` : "未命中"],
+  ];
+  parts.push('<div class="keyword-status-grid">');
+  for (const [label, value] of metrics) {
+    parts.push(`<div class="keyword-status-metric"><span>${keywordStatusEscape(label)}</span><b>${keywordStatusEscape(value)}</b></div>`);
+  }
+  parts.push("</div>");
+
+  // 2) 本次注入是否真的产出了块
+  const hitTag = product.hasBlock
+    ? `<span class="keyword-status-tag on">已注入 ${product.blockChars} 字符</span>`
+    : '<span class="keyword-status-tag off">注入为空</span>';
+  const factBits = [];
+  if (product.productId) factBits.push(`产品 ${product.productId}`);
+  if (product.category) factBits.push(`类目「${product.category}」`);
+  if (product.reason) factBits.push(`原因 ${product.reason}`);
+  if (product.action) factBits.push(`动作 ${product.action}`);
+  if (Array.isArray(product.typeNouns) && product.typeNouns.length) factBits.push(`类型词 ${product.typeNouns.join("/")}`);
+  if (product.avoidCount != null) factBits.push(`禁用 ${product.avoidCount} 词`);
+  parts.push('<div class="keyword-status-section">');
+  parts.push("<h4>本次 SEO 生成</h4>");
+  parts.push(`<div>${hitTag}${keywordStatusEscape(factBits.join(" · ")) || "无产品事实可核对"}</div>`);
+  if (!product.hasBlock) {
+    parts.push('<p class="keyword-status-hint">空块不会报错，只是这次生成没用到任何实测词。常见原因：产品事实未确认、标题/类目为空，或类目规则没覆盖这个产品形态。</p>');
+  }
+  parts.push("</div>");
+
+  // 3) 类目覆盖
+  if (lib && Array.isArray(lib.categories) && lib.categories.length) {
+    parts.push('<div class="keyword-status-section">');
+    parts.push("<h4>类目覆盖</h4>");
+    parts.push("<table><thead><tr><th>类目</th><th>ID</th><th class=\"num\">词数</th><th class=\"num\">A 主推</th><th class=\"num\">C 红海</th><th class=\"num\">单区域</th><th class=\"num\">材质断言</th><th>数据日期</th></tr></thead><tbody>");
+    for (const c of lib.categories) {
+      const tiers = c.tiers || {};
+      const mixed = c.regionMixed ? `<span style="color:var(--amber)">${c.singleRegionRows}</span>` : "0";
+      const claim = c.claimRows ? `<span style="color:var(--amber)">${c.claimRows}</span>` : "0";
+      parts.push(`<tr><td>${keywordStatusEscape(c.name)}</td><td>${keywordStatusEscape(c.categoryId)}</td><td class="num">${c.total}</td><td class="num">${tiers.A ?? 0}</td><td class="num">${tiers.C ?? 0}</td><td class="num">${mixed}</td><td class="num">${claim}</td><td>${keywordStatusEscape(c.statDate || "—")}</td></tr>`);
+    }
+    parts.push("</tbody></table>");
+    parts.push('<p class="keyword-status-hint">「单区域」= 该词只有单一国家数据（非 ALL），跨区域硬套会错配；「材质断言」= 含 plush / leather / luxury 等断言，只有产品确实具备才会推荐。</p>');
+    parts.push('<p class="keyword-status-hint">C 层不全是禁用：中心名词与本商品类型词相同的（如包挂产品的 bag charms）会作为「高竞争必用词」放行，其余才是硬禁。类型词取不到时全部按硬禁处理。</p>');
+    parts.push("</div>");
+  }
+
+  // 4) 类目规则
+  if (status.rules && Array.isArray(status.rules.rules)) {
+    parts.push('<div class="keyword-status-section">');
+    parts.push(`<h4>类目规则 v${keywordStatusEscape(status.rules.version || "?")}（先命中先用，兜底 ${status.rules.fallback ? keywordStatusEscape(status.rules.fallback) : "无"}）</h4>`);
+    const chain = status.rules.rules
+      .map((r) => `${r.order}. ${r.categoryId} ${r.name}`)
+      .join(" → ");
+    parts.push(`<div class="keyword-status-hint">${keywordStatusEscape(chain)}</div>`);
+    parts.push("</div>");
+  }
+
+  // 5) 告警
+  parts.push('<div class="keyword-status-section">');
+  parts.push("<h4>核对项</h4>");
+  if (warnings.length) {
+    parts.push('<ul class="keyword-status-warn-list">');
+    for (const w of warnings) parts.push(`<li>${keywordStatusEscape(w)}</li>`);
+    parts.push("</ul>");
+  } else {
+    parts.push('<p class="keyword-status-empty">无异常：库在有效期、类目全覆盖、本次注入已命中。</p>');
+  }
+  parts.push("</div>");
+
+  body.innerHTML = parts.join("");
+
+  const fatal = !lib || !status.injectEnabled;
+  const attention = !product.hasBlock || warnings.length > 0;
+  if (fatal) setKeywordStatusBadge("异常", "error");
+  else if (attention) setKeywordStatusBadge(`注意 ${warnings.length + (product.hasBlock ? 0 : 1)}`, "warn");
+  else setKeywordStatusBadge("正常", "ok");
+}
+
+let keywordStatusLoaded = false;
+
+async function loadKeywordStatus(force = false) {
+  if (!elements.keywordStatusBody) return;
+  if (keywordStatusLoaded && !force) return;
+  const button = elements.keywordStatusRefresh;
+  if (button) button.disabled = true;
+  setKeywordStatusBadge("读取中", "pending");
+  try {
+    const response = await fetch("/api/keywords/status");
+    const payload = await response.json();
+    if (!response.ok || !payload?.ok) throw new Error(payload?.error || `HTTP ${response.status}`);
+    renderKeywordStatus(payload.status);
+    keywordStatusLoaded = true;
+  } catch (error) {
+    elements.keywordStatusBody.innerHTML = `<p class="keyword-status-empty">状态读取失败：${keywordStatusEscape(error?.message || error)}</p>`;
+    setKeywordStatusBadge("读取失败", "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+if (elements.keywordStatusCard) {
+  elements.keywordStatusCard.addEventListener("toggle", () => {
+    if (elements.keywordStatusCard.open) void loadKeywordStatus();
+  });
+}
+if (elements.keywordStatusRefresh) {
+  elements.keywordStatusRefresh.addEventListener("click", (event) => {
+    event.preventDefault();
+    void loadKeywordStatus(true);
+  });
+}
 elements.openOutputButton.addEventListener("click", () => {
   void runAction(elements.openOutputButton, "/api/finder/output");
 });
@@ -15002,3 +15314,316 @@ elements.ecomLaunchButton?.addEventListener("click", launchEcomConsole);
 elements.ecomImportButton?.addEventListener("click", importAllEcomProducts);
 setInterval(refreshEcomConnector, 10_000);
 void refreshEcomConnector();
+
+/* ── 例行任务板（Routine TaskBoard）──
+   一块板同时呈现「机器泳道」和「人工泳道」，不新增导航。
+   渲染策略与系统总账一致：可见才拉、指纹没变就不重绘。 */
+const ROUTINE_STATUS_LABELS = {
+  RUNNING: { text: "运行中", tone: "is-run" },
+  AWAITING_CONFIRM: { text: "待你确认", tone: "is-await" },
+  CONFIRMED: { text: "已确认", tone: "is-ok" },
+  FAILED: { text: "失败", tone: "is-fail" },
+  SKIPPED_BUSY: { text: "已跳过", tone: "" },
+  MISSED: { text: "已错过", tone: "" },
+  STALE: { text: "已过期", tone: "" }
+};
+
+const routineBoardCache = {
+  busy: false,
+  fingerprint: null,
+  planOpen: false,
+  at: 0,
+  error: null
+};
+
+function routineBoardEls() {
+  return {
+    board: document.getElementById("routineBoard"),
+    meta: document.getElementById("routineBoardMeta"),
+    stats: document.getElementById("routineBoardStats"),
+    body: document.getElementById("routineBoardBody"),
+    refresh: document.getElementById("routineRefreshButton")
+  };
+}
+
+function routineBoardVisible() {
+  const { board } = routineBoardEls();
+  if (!board) return false;
+  const host = board.closest("[data-view-panel]");
+  if (!host) return true;
+  return host.classList.contains("active");
+}
+
+function formatRoutineStamp(value) {
+  if (!value) return "-";
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return "-";
+  /* 服务端排期按 Asia/Shanghai 计算；这里也固定按 UTC+8 显示，避免浏览器时区把 09:00 显示成 01:00。 */
+  const shifted = new Date(time + 8 * 60 * 60 * 1000);
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(shifted.getUTCDate()).padStart(2, "0");
+  const hour = String(shifted.getUTCHours()).padStart(2, "0");
+  const minute = String(shifted.getUTCMinutes()).padStart(2, "0");
+  return `${month}-${day} ${hour}:${minute}`;
+}
+
+async function refreshRoutineBoard(options = {}) {
+  const force = options.force === true;
+  if (routineBoardCache.busy) return;
+  if (!force && !routineBoardVisible()) return;
+
+  routineBoardCache.busy = true;
+  try {
+    const payload = await request("/api/routine/tasks");
+    const fingerprint = JSON.stringify(payload?.tasks || []);
+    if (fingerprint !== routineBoardCache.fingerprint) {
+      routineBoardCache.fingerprint = fingerprint;
+      renderRoutineBoard(payload);
+    } else {
+      const { meta } = routineBoardEls();
+      if (meta) meta.textContent = routineBoardMetaText(payload);
+    }
+    routineBoardCache.at = Date.now();
+    routineBoardCache.error = null;
+  } catch (error) {
+    routineBoardCache.error = error?.message || "未知错误";
+    const { body } = routineBoardEls();
+    if (body) body.innerHTML = `<p class="routine-board-empty">读取例行任务失败：${escapeHtml(routineBoardCache.error)}</p>`;
+  } finally {
+    routineBoardCache.busy = false;
+  }
+}
+
+function routineBoardMetaText(payload) {
+  const tasks = payload?.tasks || [];
+  const next = tasks
+    .filter((task) => task.schedule?.enabled)
+    .map((task) => formatRoutineStamp(task.next_run_at))
+    .sort()[0];
+  const today = payload?.today || "-";
+  return `${today} · ${tasks.length} 条例行任务 · 下一次触发 ${next || "未排期"}`;
+}
+
+function renderRoutineBoard(payload) {
+  const { meta, stats, body } = routineBoardEls();
+  if (meta) meta.textContent = routineBoardMetaText(payload);
+  if (stats) renderRoutineStats(payload);
+  if (!body) return;
+
+  const tasks = payload?.tasks || [];
+  if (!tasks.length) {
+    body.innerHTML = '<p class="routine-board-empty">还没有例行任务。</p>';
+    return;
+  }
+  body.replaceChildren(...tasks.map((task) => renderRoutineTask(task)));
+}
+
+function renderRoutineStats(payload) {
+  const { stats } = routineBoardEls();
+  if (!stats) return;
+  const tasks = payload?.tasks || [];
+  const todayRuns = tasks.map((task) => task.today_run).filter(Boolean);
+  const count = (status) => todayRuns.filter((run) => run.status === status).length;
+  const cells = [
+    { label: "今天待执行", value: tasks.filter((task) => !task.today_run && task.schedule?.enabled).length, tone: "" },
+    { label: "运行中", value: count("RUNNING"), tone: "is-run" },
+    { label: "待你确认", value: count("AWAITING_CONFIRM"), tone: "is-await" },
+    { label: "失败 / 跳过", value: count("FAILED") + count("SKIPPED_BUSY") + count("MISSED"), tone: "is-fail" }
+  ];
+  stats.replaceChildren(...cells.map((cell) => {
+    const wrap = document.createElement("div");
+    wrap.className = ["routine-stat", cell.tone].filter(Boolean).join(" ");
+    const label = document.createElement("span");
+    label.textContent = cell.label;
+    const value = document.createElement("strong");
+    value.textContent = String(cell.value);
+    wrap.append(label, value);
+    return wrap;
+  }));
+}
+
+function renderRoutineTask(task) {
+  const run = task.today_run || null;
+  const status = run ? (ROUTINE_STATUS_LABELS[run.status] || { text: run.status, tone: "" }) : null;
+
+  const card = document.createElement("div");
+  card.className = ["routine-task", status?.tone || ""].filter(Boolean).join(" ");
+
+  const main = document.createElement("div");
+  const head = document.createElement("div");
+  head.className = "routine-task-head";
+  const title = document.createElement("span");
+  title.className = "routine-task-title";
+  title.textContent = task.name;
+  head.append(title);
+  if (status) {
+    const pill = document.createElement("span");
+    pill.className = ["routine-status-pill", status.tone].filter(Boolean).join(" ");
+    pill.textContent = status.text;
+    head.append(pill);
+  }
+  const schedulePill = document.createElement("span");
+  schedulePill.className = "routine-status-pill";
+  schedulePill.textContent = task.schedule?.enabled ? `每天 ${task.schedule.time}` : "已暂停";
+  head.append(schedulePill);
+
+  const meta = document.createElement("div");
+  meta.className = "routine-task-meta";
+  meta.textContent = task.schedule?.enabled
+    ? `${task.workflow_label} · 下次 ${formatRoutineStamp(task.next_run_at)}`
+    : `${task.workflow_label} · 暂停中，开启后每天 ${task.schedule?.time || "09:00"} 自动执行`;
+
+  main.append(head, meta);
+
+  if (run?.message) {
+    const note = document.createElement("div");
+    note.className = "routine-task-note";
+    if (run.status === "FAILED") note.classList.add("is-fail");
+    else if (run.status === "SKIPPED_BUSY" || run.status === "MISSED" || run.status === "STALE") note.classList.add("is-warn");
+    note.textContent = run.error && run.error !== run.message ? `${run.message}（${run.error}）` : run.message;
+    main.append(note);
+  }
+
+  /* 计划设置：时间 + 启用开关。落在 details 里，不占日常视野。 */
+  const plan = document.createElement("details");
+  plan.className = "routine-plan";
+  plan.open = routineBoardCache.planOpen;
+  plan.addEventListener("toggle", () => { routineBoardCache.planOpen = plan.open; });
+  const summary = document.createElement("summary");
+  summary.textContent = "计划设置";
+  const row = document.createElement("div");
+  row.className = "routine-plan-row";
+  const timeInput = document.createElement("input");
+  timeInput.type = "time";
+  timeInput.value = task.schedule?.time || "09:00";
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.className = "button secondary";
+  saveButton.textContent = "保存时间";
+  saveButton.addEventListener("click", () => saveRoutineSchedule(task.task_id, timeInput.value));
+  const hint = document.createElement("span");
+  hint.textContent = "15:00–17:00 为平台日切窗口，不能排期";
+  row.append(timeInput, saveButton, hint);
+  plan.append(summary, row);
+  main.append(plan);
+
+  const actions = document.createElement("div");
+  actions.className = "routine-task-actions";
+
+  const toggleButton = document.createElement("button");
+  toggleButton.type = "button";
+  toggleButton.className = "button secondary";
+  toggleButton.textContent = task.schedule?.enabled ? "暂停" : "启用";
+  toggleButton.addEventListener("click", () => toggleRoutineTask(task, toggleButton));
+  actions.append(toggleButton);
+
+  const running = run?.status === "RUNNING";
+  const runButton = document.createElement("button");
+  runButton.type = "button";
+  runButton.className = "button secondary";
+  runButton.textContent = running ? "运行中…" : "立即跑一次";
+  runButton.disabled = running;
+  runButton.addEventListener("click", () => runRoutineTask(task, runButton));
+  actions.append(runButton);
+
+  if (run?.status === "AWAITING_CONFIRM") {
+    const ackButton = document.createElement("button");
+    ackButton.type = "button";
+    ackButton.className = "button primary";
+    ackButton.textContent = "确认并接手";
+    ackButton.addEventListener("click", () => acknowledgeRoutineTask(task, ackButton));
+    actions.append(ackButton);
+  }
+
+  card.append(main, actions);
+  return card;
+}
+
+async function saveRoutineSchedule(taskId, time) {
+  try {
+    await request(`/api/routine/tasks/${encodeURIComponent(taskId)}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ schedule: { time } })
+    });
+    routineBoardCache.fingerprint = null;
+    await refreshRoutineBoard({ force: true });
+  } catch (error) {
+    elements.errorBox?.classList.remove("hidden");
+    if (elements.errorBox) elements.errorBox.textContent = `保存定时计划失败：${error.message}`;
+  }
+}
+
+async function toggleRoutineTask(task, button) {
+  button.disabled = true;
+  try {
+    await request(`/api/routine/tasks/${encodeURIComponent(task.task_id)}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ schedule: { enabled: !task.schedule?.enabled } })
+    });
+    routineBoardCache.fingerprint = null;
+    await refreshRoutineBoard({ force: true });
+  } catch (error) {
+    elements.errorBox?.classList.remove("hidden");
+    if (elements.errorBox) elements.errorBox.textContent = `切换例行任务失败：${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function runRoutineTask(task, button) {
+  button.disabled = true;
+  button.textContent = "已提交…";
+  try {
+    await request(`/api/routine/tasks/${encodeURIComponent(task.task_id)}/run`, { method: "POST" });
+    routineBoardCache.fingerprint = null;
+    await refreshRoutineBoard({ force: true });
+  } catch (error) {
+    elements.errorBox?.classList.remove("hidden");
+    if (elements.errorBox) elements.errorBox.textContent = `启动例行任务失败：${error.message}`;
+    button.textContent = "立即跑一次";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function acknowledgeRoutineTask(task, button) {
+  button.disabled = true;
+  try {
+    const body = await request(`/api/routine/tasks/${encodeURIComponent(task.task_id)}/ack`, { method: "POST" });
+    routineBoardCache.fingerprint = null;
+    await refreshRoutineBoard({ force: true });
+    /* 确认后交给人接手：直接跳到选款雷达，由人选包型再进 Listing。 */
+    const target = body?.nextView || "selection-radar";
+    try { selectWorkflowMode("luxury_insert"); } catch { /* 模式切换失败不阻塞跳转 */ }
+    switchView(target);
+  } catch (error) {
+    elements.errorBox?.classList.remove("hidden");
+    if (elements.errorBox) elements.errorBox.textContent = `确认失败：${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/* selection-radar 里的「设置定时计划」：跳回今日驾驶舱并展开计划设置。 */
+function openRoutineSchedule() {
+  switchView("daily-cockpit");
+  routineBoardCache.planOpen = true;
+  routineBoardCache.fingerprint = null;
+  void refreshRoutineBoard({ force: true }).then(() => {
+    const board = document.getElementById("routineBoard");
+    if (!board) return;
+    board.scrollIntoView({ behavior: "smooth", block: "center" });
+    const plan = board.querySelector("details.routine-plan");
+    if (plan) plan.open = true;
+  });
+}
+
+document.getElementById("routineRefreshButton")?.addEventListener("click", () => {
+  routineBoardCache.fingerprint = null;
+  void refreshRoutineBoard({ force: true });
+});
+document.getElementById("routineScheduleButton")?.addEventListener("click", openRoutineSchedule);
+setInterval(() => void refreshRoutineBoard(), 15_000);
+void refreshRoutineBoard({ force: true });

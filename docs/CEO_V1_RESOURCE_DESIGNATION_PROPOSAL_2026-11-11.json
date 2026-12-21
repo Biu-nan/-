@@ -1,0 +1,44 @@
+{
+  "schema": "ceo-resource-designation-proposal/v1",
+  "proposalId": "ceo-v1-authority-20261111",
+  "status": "APPROVED_BY_USER",
+  "reason": "historical formal task database worktree missing; no verified restore source found",
+  "verifiedHistoricalReference": ".worktrees/ceo-read-brief/.superpowers/sdd/2026-10-27-ceo-shared-task-loop/manual-loop-preview.sqlite",
+  "observedService": {
+    "3173": "NOT_LISTENING",
+    "3000": "LISTENING_EXISTING_DO_NOT_STOP"
+  },
+  "searched": [
+    "F:/yikuaborder-deploy/data",
+    "F:/yikuaborder-deploy/users",
+    "F:/yikuaborder-deploy/.worktrees",
+    "F:/yikuaborder-deploy/output",
+    "F:/yikuaborder-backups",
+    "F:/yikuaborder-audit-packages"
+  ],
+  "proposedNewAuthority": {
+    "path": "F:/yikuaborder-deploy/data/ceo/ceo-management.sqlite",
+    "owns": [
+      "v1-goals-and-plans",
+      "v1-tasks",
+      "v1-approvals",
+      "v1-task-events-and-receipts"
+    ],
+    "storeId": "400370",
+    "historyStatus": "LEGACY_AUTHORITY_MISSING_NOT_MIGRATED",
+    "initializationConditions": [
+      "explicit user designation",
+      "schema and identity validation",
+      "backup/restore plan",
+      "no existing database overwritten"
+    ]
+  },
+  "exclusions": [
+    "ops.db is analytical only",
+    "synthetic fixture databases never migrated as formal history",
+    "no claim old tasks restored or completed",
+    "no business draft action auto-approved"
+  ],
+  "decisionSource": "explicit current-chat reply",
+  "verbatimDecision": "批准上述路径作为1.0新权威，保留历史缺失记录"
+}

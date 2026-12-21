@@ -1,0 +1,208 @@
+✖ repeated mounts dispose previous work and abort its signal (1.9711ms)
+✖ a late response guarded by disposed view cannot write into new store (0.2861ms)
+✖ dirty view blocks ordinary navigation until user explicitly discards (1.4604ms)
+✖ identity or authorization invalidation clears private nodes and dirty state (0.3922ms)
+✖ external cancellation cleans up and cannot be revived (0.375ms)
+✖ same context does not dispose a healthy view or erase a dirty draft (0.3409ms)
+✖ double disposal is harmless and cannot clear the next view (0.2932ms)
+✖ context is immutable and contains no implicit credentials or persistent storage (0.2755ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.3537
+
+✖ failing tests:
+
+test at dist\test\ui-view-lifecycle.test.js:6:1
+✖ repeated mounts dispose previous work and abort its signal (1.9711ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:6:93)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:7:1
+✖ a late response guarded by disposed view cannot write into new store (0.2861ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:7:99)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:8:1
+✖ dirty view blocks ordinary navigation until user explicitly discards (1.4604ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:8:90)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:9:1
+✖ identity or authorization invalidation clears private nodes and dirty state (0.3922ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:9:106)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:10:1
+✖ external cancellation cleans up and cannot be revived (0.375ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:10:99)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:11:1
+✖ same context does not dispose a healthy view or erase a dirty draft (0.3409ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:11:89)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:12:1
+✖ double disposal is harmless and cannot clear the next view (0.2932ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:12:89)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-view-lifecycle.test.js:13:1
+✖ context is immutable and contains no implicit credentials or persistent storage (0.2755ms)
+  AssertionError [ERR_ASSERTION]: missing lifecycle implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:5:30)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-view-lifecycle.test.js:13:101)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

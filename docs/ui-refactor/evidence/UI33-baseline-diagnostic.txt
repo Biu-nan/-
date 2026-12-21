@@ -1,0 +1,83 @@
+DIAGNOSTIC_IMAGE {"stage":"FAILED","error":"this.ai.generatedImageLastSrc is not a function"}
+▶ standard listing image generation
+  ✖ does not hard-stop image generation on storyboard or prompt-pack QC failures (7.7019ms)
+✖ standard listing image generation (8.9904ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-baseline-diagnose-NDi3o0\product-facts.json'
+DIAGNOSTIC_LISTING {"stage":"FAILED","error":"MVP5 产物校验未通过（03_SEO_KEYWORDS.md=12字(<200)；04_LISTING_CONTENT.md=15字(<500)），已阻止标记完成"}
+▶ standard listing SEO and content handoff
+  ✖ sends listing content with a stable backend fingerprint (32.9892ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-baseline-diagnose-NDi3o0\product-facts.json'
+DIAGNOSTIC_IMAGE {"stage":"RECOVERING_RESEARCH"}
+  ✖ recovers listing content from previously sent Chinese listing prompts (11.8883ms)
+✖ standard listing SEO and content handoff (45.2751ms)
+▶ standard listing interruption recovery
+  ✔ uses one short recovery prompt when ChatGPT stops without output (0.6698ms)
+  ✔ keeps an active workflow stage when checking browser health (0.393ms)
+  ✔ keeps an active workflow stage when browser health checking fails (0.2514ms)
+  ✔ maps a pause received during a response wait to PAUSED (0.918ms)
+✔ standard listing interruption recovery (2.5357ms)
+ℹ tests 7
+ℹ suites 3
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 321.2344
+
+✖ failing tests:
+
+test at F:\yikuaborder-deploy\.worktrees\yikua-ui-v1\.superpowers\sdd\2026-11-13-yikua-ui-refactor-v1\diagnose-listing.test.mjs:114:5
+✖ does not hard-stop image generation on storyboard or prompt-pack QC failures (7.7019ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/.superpowers/sdd/2026-11-13-yikua-ui-refactor-v1/diagnose-listing.test.mjs:145:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1533:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at F:\yikuaborder-deploy\.worktrees\yikua-ui-v1\.superpowers\sdd\2026-11-13-yikua-ui-refactor-v1\diagnose-listing.test.mjs:157:5
+✖ sends listing content with a stable backend fingerprint (32.9892ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'MVP4' !== 'MVP5'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/.superpowers/sdd/2026-11-13-yikua-ui-refactor-v1/diagnose-listing.test.mjs:173:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1533:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MVP4',
+    expected: 'MVP5',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at F:\yikuaborder-deploy\.worktrees\yikua-ui-v1\.superpowers\sdd\2026-11-13-yikua-ui-refactor-v1\diagnose-listing.test.mjs:176:5
+✖ recovers listing content from previously sent Chinese listing prompts (11.8883ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/.superpowers/sdd/2026-11-13-yikua-ui-refactor-v1/diagnose-listing.test.mjs:190:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

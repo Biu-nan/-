@@ -1,0 +1,2422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一跨 OS · 全系统界面图册</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas: #f5f5f7; --paper: #fff; --nav: #fafafa; --ink: #1d1d1f;
+    --muted: #616168; --line: #e2e2e7; --active: #edf4ff; --accent: #005cb9;
+    --focus: #a6500f; --warn-ink: #824608; --warn-bg: #fff1dc;
+    --good-ink: #235e46; --good-bg: #e5f2eb; --risk-ink: #962c34; --risk-bg: #fbecef;
+    font: 14px/1.55 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--ink); background: var(--canvas);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  h1,h2,h3,p,dl,dd { margin: 0; }
+  h1 { font-size: 32px; line-height: 1.2; letter-spacing: -.035em; }
+  h2 { font-size: 18px; line-height: 1.35; }
+  h3 { font-size: 15px; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .muted, small { color: var(--muted); }
+  small { font-size: 12px; }
+  td { font-variant-numeric: tabular-nums; }
+  .review-bar { min-height: 48px; background: #fff; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: center; padding: 7px 24px; }
+  .review-bar strong { white-space: nowrap; }
+  .review-bar label { margin-inline-start: auto; }
+  .review-bar select { font: inherit; color: var(--ink); border: 1px solid #8b9fa5; background: white; border-radius: 6px; min-height: 32px; padding: 2px 5px; max-width: 180px; }
+  .review-bar .micro { padding: 3px 7px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 5px; font-size: 12px; white-space: nowrap; }
+  .skip { position: absolute; top: 8px; left: 8px; z-index: 10; background: white; padding: 10px; transform: translateY(-160%); }
+  .skip:focus { transform: none; }
+  .shell { display: grid; grid-template-columns: 212px minmax(0,1fr); min-height: calc(100dvh - 48px); }
+  .sidebar { position: sticky; top: 0; align-self: start; min-height: calc(100dvh - 48px); background: var(--nav); border-right: 1px solid var(--line); color: var(--ink); padding: 26px 15px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 9px 18px; font-size: 22px; font-weight: 750; letter-spacing: -.05em; }
+  .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; background: #252528; color: #fff; border-radius: 8px; font-size: 16px; }
+  .sidebar nav { display: grid; gap: 3px; }
+  .sidebar p { margin: 16px 10px 4px; color: var(--muted); font-size: 11px; }
+  .sidebar a { display: flex; align-items: center; min-height: 42px; padding: 8px 12px; color: var(--ink); text-decoration: none; border-radius: 7px; }
+  .sidebar a:hover { background: #eeeef2; }
+  .sidebar a[aria-current] { background: #e8e8ed; font-weight: 700; }
+  .sidebar .domain-nav { display: grid; margin-left: 11px; border-left: 1px solid var(--line); padding-left: 6px; }
+  .sidebar .domain-nav a { color: var(--muted); font-size: 12px; min-height: 33px; }
+  .content { min-width: 0; }
+  .topbar { min-height: 56px; padding: 8px 28px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .scope { display: inline-flex; align-items: center; min-height: 36px; border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; font-weight: 620; }
+  .topbar a,.topbar .button { margin-inline-start: 10px; }
+  main { display: block; min-width: 0; max-width: 1510px; margin: auto; padding: 25px 30px 34px; }
+  main:focus { outline-offset: -4px; }
+  .breadcrumb { color: var(--muted); font-size: 12px; margin-bottom: 9px; }
+  .hero { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 20px; margin-bottom: 20px; }
+  .hero p { color: var(--muted); margin-top: 7px; }
+  .tabs { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 17px; border-bottom: 1px solid var(--line); }
+  .tabs a,.tabs span { padding: 8px 9px; min-height: 40px; display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+  .tabs .selected { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .tabs a:hover { background: var(--active); }
+  .stack { display: grid; min-width: 0; gap: 15px; align-content: start; }
+  .columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(224px, .39fr); gap: 16px; align-items: start; }
+  .panel { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .panel h2 { margin-bottom: 10px; }
+  .panel p + p { margin-top: 8px; }
+  .panel > p:last-child { color: var(--muted); }
+  .notice { border-left: 3px solid var(--accent); background: var(--active); color: #164473; border-radius: 0 7px 7px 0; padding: 10px 13px; }
+  .notice.warn { border-color: #b47220; color: var(--warn-ink); background: var(--warn-bg); }
+  .notice.risk { border-color: var(--risk-ink); color: var(--risk-ink); background: var(--risk-bg); }
+  .notice a { color: inherit; }
+  .pill { display: inline-block; border-radius: 5px; padding: 2px 7px; font-size: 12px; font-weight: 620; background: #edf1f3; color: #455c68; white-space: nowrap; }
+  .pill.good { color: var(--good-ink); background: var(--good-bg); }
+  .pill.warn { color: var(--warn-ink); background: var(--warn-bg); }
+  .pill.risk { color: var(--risk-ink); background: var(--risk-bg); }
+  .pill.info { color: #164473; background: var(--active); }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; border: 1px solid #a6b8bb; border-radius: 7px; padding: 7px 12px; background: white; color: var(--ink); font: inherit; font-weight: 650; text-decoration: none; }
+  a.button,button.button { cursor: pointer; }
+  a.button:hover,button.button:hover { background: var(--active); }
+  .button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  a.button.primary:hover,button.button.primary:hover { background: #064d93; }
+  .button[aria-disabled=true],button.button:disabled { background: #edf1f3; color: #526671; border-color: var(--line); cursor: default; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rows { display: grid; }
+  .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; min-height: 49px; padding: 8px 0; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row p { color: var(--muted); font-size: 13px; }
+  .row a { font-weight: 650; }
+  .table-scroll { max-width: 100%; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 10px 9px; vertical-align: middle; }
+  th { color: var(--muted); background: #f6f6f8; font-size: 12px; font-weight: 690; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(130px,100%),1fr)); gap: 10px; }
+  .facts dt { font-size: 12px; color: var(--muted); }
+  .facts dd { margin-top: 3px; font-weight: 650; overflow-wrap: anywhere; }
+  .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .field { display: inline-flex; align-items: center; min-height: 36px; padding: 5px 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+  .edit-value { display: inline-block; background: #fff; border: 1px solid #a6b8bb; border-radius: 5px; padding: 5px 8px; min-width: 45px; }
+  .sector-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 17px; }
+  .sector { min-width: 0; padding: 14px 8px 14px 0; border-top: 1px solid var(--line); }
+  .sector h3 { margin-bottom: 4px; }
+  .sector p { color: var(--muted); margin-top: 5px; }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li { border-left: 2px solid #becddf; padding: 2px 0 15px 15px; margin-left: 5px; position: relative; }
+  .timeline li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; position: absolute; top: 6px; left: -6px; background: var(--accent); }
+  .timeline li:last-child { padding-bottom: 2px; }
+  .timeline p { color: var(--muted); }
+  .results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .results > div { border-left: 2px solid var(--line); padding-left: 10px; }
+  .results p { margin-top: 4px; }
+  .design-note { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 11px; color: var(--muted); font-size: 12px; }
+  .phone { width: min(100%,390px); color: #192722; background: #f2f4ef; border: 1px solid #dce5dc; border-radius: 13px; padding: 10px; display: grid; gap: 8px; }
+  .phone header { padding: 15px; color: white; background: #193d32; border-radius: 9px; }
+  .phone header small,.phone header p { color: #e1eee5; }
+  .phone h2 { margin-block: 4px; font-size: 22px; }
+  .phone .panel { padding: 10px 12px; }
+  .phone .row { min-height: 40px; padding: 4px 0; }
+  .phone .row p { margin: 0; }
+  .phone.target-mobile { color: var(--ink); background: #f5f5f7; border-color: var(--line); }
+  .phone.target-mobile header { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .phone.target-mobile header small,.phone.target-mobile header p { color: var(--muted); }
+  .phone .bottom-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 9px; background: #f5f5f7; border-top: 1px solid var(--line); }
+  .three-column { display: grid; grid-template-columns: minmax(145px,.27fr) minmax(0,1fr) minmax(188px,.35fr); gap: 12px; align-items: start; }
+  .topbar .scope-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .work-entry { margin-bottom: 16px; display: grid; gap: 11px; }
+  .work-entry-header { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
+  .work-entry-header h2 { margin: 0; }
+  .work-entry .actions { justify-content: flex-start; }
+  .workflow-view[hidden] { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
+  .workflow-switch { display: flex; flex-wrap: wrap; gap: 6px 17px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .workflow-switch button { font: inherit; color: var(--muted); border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 9px 5px; min-height: 42px; cursor: pointer; }
+  .workflow-switch button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .scenario-heading { display: flex; align-items: start; gap: 8px 16px; flex-wrap: wrap; justify-content: space-between; }
+  .scenario-heading h2 { font-size: 21px; margin: 0; }
+  .scenario-heading p { margin-top: 4px; }
+  .scenario-choices { min-width: 0; border: 0; margin: 13px 0 0; padding: 0; }
+  .scenario-choices legend { color: var(--muted); margin-bottom: 6px; font-size: 12px; }
+  .scenario-options { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scenario-options label { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 1px solid #b3bec7; border-radius: 7px; padding: 5px 9px; }
+  .scenario-options label:has(input:checked) { background: var(--active); border-color: #779fc9; color: #164473; font-weight: 650; }
+  .scenario-options input { margin: 0; accent-color: var(--accent); }
+  .scenario-columns { display: grid; grid-template-columns: minmax(0,1.28fr) minmax(0,1fr); gap: 14px; align-items: stretch; }
+  .scenario-decision { border-top: 3px solid var(--accent); }
+  .scenario-decision h2,.scenario-evidence h2 { margin-bottom: 8px; }
+  .scenario-line { display: flex; gap: 6px 11px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .scenario-line strong { font-size: 19px; line-height: 1.3; }
+  .scenario-decision .actions { margin-top: 11px; }
+  .scenario-evidence .row { min-height: 42px; }
+  .scenario-evidence .row:first-child { padding-top: 2px; }
+  .scenario-rhythm { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px 12px; }
+  .scenario-rhythm > div { min-width: 0; padding: 2px 0 2px 9px; border-left: 2px solid var(--line); }
+  .scenario-rhythm p { color: var(--muted); font-size: 13px; }
+  .cockpit-goals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) minmax(0,1.18fr); gap: 12px; }
+  .cockpit-kpi { display: grid; align-content: start; gap: 5px; padding: 12px 14px; }
+  .cockpit-kpi h2 { margin: 0; color: var(--muted); font-size: 13px; }
+  .cockpit-value { font-size: 23px; letter-spacing: -.03em; line-height: 1.3; }
+  .cockpit-kpi p,.cockpit-kpi a { font-size: 12px; }
+  .cockpit-milestone { background: #f1f6ff; border-color: #d4e2f4; }
+  .cockpit-milestone strong { font-size: 19px; color: #163f70; }
+  .cockpit-replay { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 14px; }
+  .cockpit-replay .scenario-choices { margin: 0; }
+  .cockpit-replay .scenario-options label { min-height: 37px; }
+  .cockpit-summary { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(225px,.8fr); gap: 12px; }
+  .cockpit-summary .panel { padding: 13px 15px; }
+  .cockpit-summary h2 { margin: 0 0 5px; }
+  .cockpit-summary h3 { margin-bottom: 4px; }
+  .cockpit-summary .actions { margin-top: 8px; }
+  .cockpit-summary .button { min-height: 35px; padding: 5px 9px; font-size: 12px; }
+  .cockpit-decision { background: #fffaf2; border-color: #ecd9be; }
+  .cockpit-oversight { background: #f2f7fe; border-color: #d7e5f5; }
+  .cockpit-main { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(260px,1fr); gap: 12px; align-items: start; }
+  .cockpit-main .panel { padding: 13px 15px; }
+  .cockpit-header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+  .cockpit-header h2 { margin: 0; }
+  .cockpit-header small { display: block; }
+  .cockpit-task-list,.cockpit-events { margin: 10px 0 0; padding: 0; list-style: none; }
+  .cockpit-task-list > li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .cockpit-task-list > li:last-child { padding-bottom: 0; border-bottom: 0; }
+  .cockpit-task-list p { font-size: 13px; }
+  .cockpit-task-list p + p { margin-top: 2px; }
+  .cockpit-task-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 3px 7px; }
+  .cockpit-task-head a { font-weight: 700; }
+  .cockpit-meta { color: var(--muted); }
+  .cockpit-events > li { display: grid; grid-template-columns: 41px minmax(0,1fr); gap: 7px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .cockpit-events > li:last-child { border: 0; }
+  .cockpit-events time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cockpit-events p { font-size: 13px; }
+  .cockpit-events details { font-size: 12px; }
+  .cockpit-events summary,.cockpit-sources summary,.cockpit-comparison summary { cursor: pointer; color: var(--accent); }
+  .cockpit-events details a { display: inline-block; margin-top: 5px; }
+  .cockpit-comparison { font-size: 13px; margin-top: 7px; }
+  .cockpit-comparison dl { display: grid; gap: 4px; margin-top: 6px; }
+  .cockpit-comparison dl > div { display: grid; grid-template-columns: 33px minmax(0,1fr); gap: 6px; }
+  .cockpit-comparison dt { color: #194574; font-weight: 650; }
+  .cockpit-sources summary { font-weight: 700; }
+  .plm-dimensions { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; margin: 10px 0 0; }
+  .plm-dimensions > div { min-width: 0; padding: 10px; border-radius: 8px; background: #f3f6fa; }
+  .plm-dimensions dt,.plm-dimensions small { color: var(--muted); font-size: 12px; }
+  .plm-dimensions dd { margin-top: 4px; font-weight: 700; overflow-wrap: anywhere; }
+  .plm-dimensions small { display: block; margin-top: 4px; }
+  .plm-stage { border-top: 3px solid var(--accent); }
+  .plm-stage-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 12px 0; gap: 10px; }
+  .plm-stage-grid > div { padding: 10px 12px; border: 1px solid #dfe7f1; border-radius: 8px; }
+  .plm-stage-grid dt { font-weight: 700; color: #1c4679; }
+  .plm-stage-grid dd { margin-top: 4px; }
+  .plm-stage .actions { margin-top: 10px; }
+  .plm-guidance { margin-top: 7px; font-size: 13px; }
+  .plm-agent-flow { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+  .plm-agent-flow li { padding: 8px 9px; border-radius: 7px; background: #f1f5fb; color: #1c4679; font-size: 13px; font-weight: 650; }
+  .plm-run-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 13px; }
+  .plm-run-columns .panel { padding: 13px 15px; }
+  .plm-intervention { border-inline-start: 3px solid var(--accent); }
+  .plm-intervention[data-urgent=true] { border-inline-start-color: #bd792b; background: #fffbf3; }
+  .plm-intervention .actions { margin-top: 9px; }
+  .plm-rules > summary { cursor: pointer; font-size: 16px; font-weight: 700; color: var(--accent); }
+  .plm-rules .plm-stage { margin-top: 12px; }
+  .management-layout { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(225px,1fr); gap: 15px; align-items: start; }
+  .management-record + .management-record { margin-top: 10px; }
+  .management-record > summary { cursor: pointer; padding: 9px 10px; border-radius: 7px; background: #f0f5fd; color: #194372; font-weight: 700; }
+  .management-record > summary small { margin-inline-start: 6px; font-weight: 500; }
+  .management-record > .stack { margin-top: 10px; }
+  .purchase-quantity { width: 90px; padding: 7px 8px; color: var(--ink); border: 1px solid #8b9fa5; border-radius: 7px; font: inherit; }
+  .purchase-quantity[aria-invalid=true] { border-color: var(--risk-ink); }
+  .purchase-checks { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+  .purchase-checks label { display: flex; align-items: start; gap: 8px; }
+  .calendar-agenda { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .calendar-agenda li { display: grid; grid-template-columns: minmax(68px,.26fr) minmax(0,1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .calendar-agenda li:last-child { border: 0; }
+  .calendar-agenda time { display: block; font-weight: 750; color: #194372; }
+  .calendar-agenda .muted { font-size: 13px; }
+  .agent-config-layout { display: grid; grid-template-columns: minmax(180px,.33fr) minmax(0,1fr); gap: 16px; align-items: start; }
+  .agent-config-directory { display: grid; gap: 7px; }
+  .agent-config-directory .button { display: grid; justify-content: start; gap: 3px; width: 100%; min-height: 52px; text-align: left; }
+  .agent-config-directory .button[aria-pressed=true] { background: var(--active); color: #164473; border-color: #779fc9; }
+  .agent-config-directory small,.agent-config-meta { color: var(--muted); font-size: 12px; }
+  .agent-config-fields { display: grid; gap: 7px; }
+  .agent-config-fields select { min-height: 42px; width: 100%; min-width: 0; font: inherit; color: var(--ink); border: 1px solid #8b9fa5; border-radius: 7px; background: white; padding: 6px 9px; }
+  .agent-config-fields code { overflow-wrap: anywhere; }
+  #agent-config-inspector[hidden] { display: none; }
+  .agent-config-preview { max-height: min(52vh,480px); overflow: auto; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 7px; background: #f7f9fb; font: 12px/1.65 ui-monospace,Consolas,monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .message-avatar { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: #e5eefc; color: #1c4379; font-size: 12px; font-weight: 750; }
+  .message-avatar[data-actor=human] { background: #f4ebdb; color: #63451e; }
+  .message-avatar[data-actor=purchase-inventory] { background: #e2f0e9; color: #215943; }
+  .message-avatar[data-actor=ae-product-design] { background: #eee8fc; color: #503781; }
+  .conversation-day { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+  .conversation-day::before,.conversation-day::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+  .conversation-link { display: inline-flex; align-items: center; gap: 5px; width: fit-content; min-height: 30px; padding: 3px 8px; background: white; border: 1px solid #d6e1f1; border-radius: 6px; color: #154b82; font-size: 12px; text-decoration: none; }
+  .conversation-link:hover { background: var(--active); text-decoration: underline; }
+  .agent-group-layout { display: grid; grid-template-columns: minmax(170px,.33fr) minmax(0,1fr); min-width: 0; border: 1px solid #dce2eb; border-radius: 15px; background: white; }
+  .agent-group-nav { display: grid; align-content: start; gap: 6px; padding: 13px 9px; background: #f8f9fc; border-inline-end: 1px solid #e1e6ee; border-radius: 15px 0 0 15px; }
+  .agent-group-nav h2 { margin: 0 6px 4px; color: var(--muted); font-size: 12px; }
+  .agent-group-nav a { display: grid; gap: 4px; padding: 9px; border: 1px solid transparent; border-radius: 9px; color: var(--ink); text-decoration: none; }
+  .agent-group-nav a:hover { background: #eff2f7; }
+  .agent-group-nav a[aria-current=page] { background: var(--active); color: #164473; border-color: #c9dbf2; }
+  .agent-group-nav small { overflow-wrap: anywhere; }
+  .agent-group-messages { min-width: 0; height: clamp(400px,calc(100dvh - 315px),740px); display: grid; grid-template-rows: auto auto minmax(0,1fr); }
+  .agent-group-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px 15px; padding: 12px 16px; border-bottom: 1px solid #e5eaf2; }
+  .agent-group-controls p { margin-top: 3px; color: var(--muted); font-size: 12px; }
+  .agent-group-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+  .agent-group-filter select { min-height: 37px; max-width: 100%; padding: 5px 8px; border: 1px solid #a6b6c8; border-radius: 8px; background: white; font: inherit; color: var(--ink); }
+  .agent-group-tools .button { min-height: 37px; font-size: 12px; padding: 5px 8px; }
+  .agent-group-scroll { overflow: auto; min-height: 0; padding: 12px 16px 18px; overscroll-behavior: contain; }
+  .agent-group-stream { display: grid; list-style: none; gap: 13px; margin: 11px 0 0; padding: 0; }
+  .agent-group-stream > li { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 8px; align-items: start; min-width: 0; }
+  .agent-group-stream > li[hidden] { display: none; }
+  .agent-message-head,.agent-message-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; }
+  .agent-message-head time,.agent-message-meta,.agent-route { color: var(--muted); font-size: 12px; }
+  .agent-message-body { min-width: 0; margin-top: 4px; padding: 8px 10px; border-radius: 3px 12px 12px 12px; background: #f4f6fa; overflow-wrap: anywhere; }
+  [data-event=HANDOFF] .agent-message-body { background: #edf4ff; }
+  [data-event=BLOCKED] .agent-message-body,[data-event=HUMAN_GATE] .agent-message-body { background: #fff6e8; }
+  .agent-message-meta { margin-top: 5px; }
+  .agent-message-details summary { min-height: 30px; padding: 4px 0; color: var(--accent); cursor: pointer; font-size: 12px; }
+  .agent-message-details pre { margin-top: 6px; }
+  .agent-message-details code { overflow-wrap: anywhere; }
+  .agent-group-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 12px; padding: 10px 16px; border-top: 1px solid #e1e6ee; border-radius: 0 0 15px; background: #fbfcfe; }
+  .agent-group-next > div { flex: 1 1 225px; }
+  .agent-group-next h3 { font-size: 13px; }
+  .agent-group-next p { color: var(--muted); font-size: 12px; }
+  .agent-group-next .button { min-height: 37px; font-size: 12px; }
+  .product-photo { display: block; width: min(100%,320px); aspect-ratio: 1; object-fit: contain; background: #f5f5f7; border-radius: 8px; }
+  .production-photo { display: flex; align-items: start; flex-wrap: wrap; gap: 16px 22px; }
+  .workflow-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .workflow-form legend { margin-bottom: 7px; font-weight: 700; }
+  .workflow-form label { display: grid; gap: 5px; font-weight: 620; }
+  .workflow-form input,.workflow-form select,.workflow-form textarea,.chat-composer textarea { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #8b9fa5; border-radius: 7px; font: inherit; color: var(--ink); background: #fff; }
+  .workflow-form textarea,.chat-composer textarea { resize: vertical; }
+  .workflow-form [aria-invalid=true] { border-color: var(--risk-ink); }
+  #ceo-dialog { position: fixed; inset: auto 20px 20px auto; margin: 0; padding: 0; width: min(480px,calc(100% - 40px)); max-width: none; height: min(620px,calc(100dvh - 40px)); max-height: none; border: 1px solid #cfdae4; border-radius: 16px; box-shadow: 0 14px 50px #202e4733; z-index: 20; color: var(--ink); background: white; overflow: hidden; }
+  #ceo-dialog[open] { display: grid; grid-template-rows: auto auto auto minmax(0,1fr) auto; }
+  #ceo-dialog[data-expanded] { width: min(750px,calc(100% - 40px)); height: min(760px,calc(100dvh - 40px)); }
+  .chat-header,.chat-header-title,.chat-header-actions { display: flex; align-items: center; gap: 8px; }
+  .chat-header { justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; }
+  .chat-header h2 { font-size: 16px; }
+  .chat-header .button,.chat-context .button { min-height: 34px; padding: 3px 8px; font-size: 12px; }
+  .chat-context { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 8px; padding: 8px 14px; background: #f3f7fc; border-block: 1px solid #e2e9f1; }
+  .chat-context p { display: grid; gap: 1px; }
+  .chat-context strong { font-size: 12px; overflow-wrap: anywhere; }
+  .chat-log { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 13px; padding: 13px 15px 17px; overscroll-behavior: contain; }
+  .chat-message { display: grid; grid-template-columns: 32px minmax(0,1fr); align-items: start; gap: 8px; align-self: flex-start; max-width: 100%; }
+  .chat-message[data-speaker=human] { display: block; align-self: flex-end; max-width: min(86%,550px); }
+  .chat-message-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; font-size: 12px; margin-bottom: 4px; }
+  .chat-message-head time { color: var(--muted); }
+  .chat-message[data-speaker=human] .chat-message-head { justify-content: flex-end; }
+  .chat-bubble { min-width: 0; background: #f4f6fa; border-radius: 3px 12px 12px 12px; padding: 8px 10px; overflow-wrap: anywhere; }
+  .chat-message[data-speaker=human] .chat-bubble { background: var(--active); border-radius: 12px 3px 12px 12px; white-space: pre-wrap; }
+  .chat-message a { margin-top: 6px; }
+  .chat-bottom { background: #fbfcfe; border-top: 1px solid #e5eaf2; display: grid; gap: 7px; padding: 9px 14px 10px; }
+  .chat-quick { gap: 5px; }
+  .chat-quick .button { min-height: 34px; padding: 4px 7px; font-size: 12px; border-color: #d4dfed; border-radius: 8px; font-weight: 550; }
+  .chat-composer { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; align-items: end; padding: 5px; border: 1px solid #a6b6c8; border-radius: 12px; background: white; }
+  .chat-composer:focus-within { border-color: var(--accent); }
+  .chat-composer textarea { min-height: 43px; max-height: 120px; resize: none; border: none; padding: 9px 7px; }
+  .chat-composer textarea:focus-visible { outline-offset: -2px; }
+  .chat-composer .button { min-height: 38px; align-self: end; }
+  .chat-key-hint { color: var(--muted); font-size: 11px; padding-inline: 5px; }
+  #ceo-dialog button[hidden] { display: none; }
+  .reference { display: block; width: min(100%,780px); height: auto; border: 1px solid var(--line); border-radius: 9px; }
+  .journey { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; list-style: none; }
+  .journey li { display: flex; gap: 7px; align-items: center; }
+  .journey li + li::before { content: "→"; color: var(--muted); }
+  @media (max-width: 1279px) { .columns,.three-column { grid-template-columns: 1fr; } .sidebar { padding-inline: 12px; } }
+  @media (max-width: 900px) { main { padding: 20px 17px 26px; } .shell { grid-template-columns: 170px minmax(0,1fr); } .sector-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 900px) {
+    .agent-group-layout { grid-template-columns: minmax(0,1fr); }
+    .plm-dimensions { grid-template-columns: repeat(auto-fit,minmax(min(112px,100%),1fr)); }
+    .agent-group-nav { display: flex; flex-wrap: wrap; align-items: center; padding: 8px; border-inline-end: 0; border-bottom: 1px solid #e1e6ee; border-radius: 15px 15px 0 0; }
+    .agent-group-nav a { padding: 5px 8px; }
+  }
+  @media (max-width: 768px) {
+    .shell { display: block; } .sidebar { position: static; padding: 9px 12px; min-height: auto; }
+    .brand { padding: 0 5px 8px; font-size: 18px; } .brand-mark { width: 26px; height: 26px; }
+    .sidebar nav { display: flex; gap: 4px; flex-wrap: wrap; } .sidebar p,.sidebar .domain-nav { display: none; }
+    .sidebar a { padding: 4px 8px; min-height: 36px; font-size: 12px; } .topbar { padding-inline: 14px; }
+    h1 { font-size: 27px; } .review-bar { padding: 8px 12px; gap: 8px 12px; flex-wrap: wrap; } .review-bar label { margin: 0; }
+    .panel { padding-inline: 12px; }
+    .agent-config-layout { grid-template-columns: minmax(0,1fr); }
+    .plm-agent-flow { grid-template-columns: repeat(auto-fit,minmax(min(110px,100%),1fr)); }
+    .cockpit-summary,.cockpit-main,.management-layout { grid-template-columns: minmax(0,1fr); }
+    .cockpit-goals { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .cockpit-milestone { grid-column: 1 / -1; }
+    .scenario-columns { grid-template-columns: 1fr; }
+    .scenario-rhythm { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #ceo-dialog { inset: auto 9px 9px auto; width: calc(100% - 18px); height: min(580px,calc(100dvh - 18px)); }
+    #ceo-dialog[data-expanded] { width: calc(100% - 18px); height: calc(100dvh - 18px); }
+    .agent-group-messages { height: clamp(430px,calc(100dvh - 170px),630px); }
+    .agent-group-controls,.agent-group-scroll,.agent-group-next { padding-inline: 11px; }
+    .chat-composer textarea { font-size: 16px; }
+  }
+  @media (max-width: 390px) { .sector-list,.results { grid-template-columns: 1fr; } .row { align-items: flex-start; } }
+  @media (max-width: 480px) { .plm-stage-grid,.plm-run-columns { grid-template-columns: minmax(0,1fr); } }
+  @media (max-width: 390px) { .cockpit-goals { grid-template-columns: minmax(0,1fr); } }
+  @media (pointer: coarse) { .sidebar a,.button,.tabs a,#ceo-dialog .button,.scenario-options label,.workflow-switch button { min-height: 44px; } .chat-key-hint { display: none; } }
+  .operating-goal,.replay-entry { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .operating-goal { background:#eaf3f0; border-color:#c7dcd3; }
+  .operating-goal h2 { font-size:clamp(25px,3.6vw,38px); margin:2px 0; }
+  .operating-goal p,.replay-entry p,.chat-delivery { color:var(--muted); font-size:13px; }
+  .operating-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; }
+  #home-rhythm p,#home-receipt .notice { margin:7px 0; }
+  .replay-entry { border-top:1px solid var(--line); padding:16px 0; }
+  .chat-delivery { padding:4px 15px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳至设计稿内容</a>
+<header class="review-bar" aria-label="设计评审工具栏">
+  <strong>一跨 OS 全系统界面图册</strong>
+  <span class="micro" id="gallery-mode">评审样例</span>
+  <label for="page-select">切换样张</label>
+  <select id="page-select"></select>
+  <a href="#operating-model">经营逻辑</a>
+  <a href="design.md" id="gallery-design">设计说明与验收</a>
+</header>
+<div class="shell">
+  <aside class="sidebar" aria-label="工作区">
+    <div class="brand"><span aria-hidden="true" class="brand-mark">跨</span> 一跨 OS</div>
+    <nav id="workspace-nav" aria-label="一级导航"></nav>
+  </aside>
+  <div class="content">
+    <div class="topbar">
+      <div class="scope-group"><span class="scope">公司 · 一跨 OPC</span><span class="scope" id="scope-store"></span></div>
+      <small><span id="scope-day"></span> <a href="#tasks">任务与通知</a> <a href="#agent-groups">Agent 协作群</a> <button type="button" id="ceo-open" class="button" data-open-ceo aria-haspopup="dialog" aria-controls="ceo-dialog">CEO 对话</button></small>
+    </div>
+    <main id="main" tabindex="-1" aria-labelledby="page-title"></main>
+  </div>
+</div>
+<dialog id="ceo-dialog" aria-labelledby="ceo-title" aria-describedby="ceo-mode">
+  <header class="chat-header">
+    <div class="chat-header-title"><span class="message-avatar" aria-hidden="true">CEO</span><h2 id="ceo-title" tabindex="-1">CEO 对话</h2><span class="pill" id="ceo-mode">演示对话 · WorkBuddy 待接入</span></div>
+    <div class="chat-header-actions"><button type="button" class="button" id="ceo-expand" aria-pressed="false" aria-label="宽屏模式">宽屏</button><button type="button" class="button" id="ceo-close" aria-label="收起 CEO 对话">收起</button></div>
+  </header>
+  <div class="chat-context"><p><small>当前讨论范围</small><strong id="ceo-context"></strong></p><button type="button" class="button" id="ceo-use-page" hidden>使用当前页面</button></div>
+  <p class="chat-delivery" id="ceo-delivery" role="status">当前为本地演练，消息仅在本页展示。</p>
+  <div id="ceo-log" class="chat-log" role="log" aria-label="对话消息" tabindex="0"></div>
+  <div class="chat-bottom">
+    <div class="actions chat-quick" id="ceo-quick" role="group" aria-label="快捷提问"></div>
+    <form class="chat-composer" id="ceo-form">
+      <label for="ceo-message" class="sr-only">消息</label><textarea id="ceo-message" rows="2" maxlength="600" required placeholder="向 CEO 提问或请他协调下一步"></textarea>
+      <button type="submit" class="button primary" id="ceo-send" disabled>发送</button>
+    </form>
+    <p class="chat-key-hint">Enter 发送 · Shift + Enter 换行</p>
+  </div>
+</dialog>
+<noscript>请启用 JavaScript 查看界面图册。<a href="design.md">查看完整设计说明</a></noscript>
+<script src="agent-config-snapshot.js"></script>
+<script src="agent-group-demo.js"></script>
+<script src="purchase-walkthrough.js"></script>
+<script>
+  const groups = [
+    ['经营', [['today','经营指挥台'],['goals','经营管理'],['business','业务中心']]],
+    ['协作', [['tasks','任务与协作中心'],['agents','Agent 与自动化中心']]],
+    ['治理', [['knowledge','数据与知识中心'],['settings','治理与系统中心']]],
+  ];
+  const pill = (value, tone = '') => `<span class="pill ${tone}">${value}</span>`;
+  const link = (id, label) => `<a href="#${id}">${label}</a>`;
+  const button = (id, label, primary = false) => `<a class="button ${primary ? 'primary' : ''}" href="#${id}">${label}</a>`;
+  const ceoButton = (label, context = '') => `<button type="button" class="button" data-open-ceo="${context}" aria-haspopup="dialog" aria-controls="ceo-dialog">${label}</button>`;
+  const disabled = value => `<span class="button" aria-disabled="true">${value}</span>`;
+  const panel = (title, content) => `<section class="panel"><h2>${title}</h2>${content}</section>`;
+  const notice = (value, tone = '') => `<p class="notice ${tone}">${value}</p>`;
+  const layout = (left, right) => `<div class="columns"><div class="stack">${left}</div><div class="stack">${right}</div></div>`;
+  const note = value => `<p class="design-note">${value}</p>`;
+  const actions = (...items) => `<div class="actions">${items.join('')}</div>`;
+  const rows = (...entries) => `<div class="rows">${entries.map(([title, detail, extra = '']) => `<div class="row"><div><strong>${title}</strong>${detail ? `<p>${detail}</p>` : ''}</div>${extra}</div>`).join('')}</div>`;
+  const table = (headers, entries, label = '资料表') => `<div class="table-scroll" role="region" aria-label="${label}" tabindex="0"><table><thead><tr>${headers.map(text => `<th scope="col">${text}</th>`).join('')}</tr></thead><tbody>${entries.map(entry => `<tr>${entry.map(text => `<td>${text}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const facts = entries => `<dl class="facts">${entries.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+  const tabs = (active, items) => `<nav class="tabs" aria-label="页面视角">${items.map(([id, title]) => id === active ? `<span class="selected" aria-current="page">${title}</span>` : id ? link(id, title) : `<span>${title}</span>`).join('')}</nav>`;
+  const workTabs = id => tabs(id, [['manual','人工操作'],['collaboration','协作进展'],['timeline','执行轨迹']]);
+  const purchaseValue = field => `<span data-purchase-field="${field}"></span>`;
+  const purchaseNextLink = '<a href="#manual" data-purchase-next></a>';
+  const purchaseSlot = '<div id="purchase-work-surface" class="stack"></div>';
+  const results = (run, verification, outcome) => panel('结果与后续观察', `<div class="results">${[['执行', run],['独立核验', verification],['经营效果', outcome]].map(([title, value]) => `<div><strong>${title}</strong><p>${value}</p></div>`).join('')}</div>`);
+  const history = steps => `<ol class="timeline">${steps.map(([title, detail]) => `<li><strong>${title}</strong><p>${detail}</p></li>`).join('')}</ol>`;
+  const filter = (...values) => `<div class="filters" aria-label="筛选布局示意">${values.map(value => `<span class="field">${value}</span>`).join('')}</div>`;
+  const journey = (...steps) => `<ol class="journey">${steps.map(([id, label]) => `<li>${button(id,label)}</li>`).join('')}</ol>`;
+  const pages = {};
+  function add(id, area, title, subtitle, body, action = '', crumb = '') {
+    pages[id] = { area, title, subtitle, body, action, crumb };
+  }
+  // Screen definitions
+  const business = [
+    ['product','商品业务','商品事实、SKU、素材与刊登草稿'],
+    ['sales','运营业务','店铺健康、区域定价、营销与订单运营'],
+    ['supply','供应链业务','供应商、补货、库存、质检与履约物流'],
+    ['finance','财务业务','结算、费用、利润与现金流'],
+    ['delivery','客服与风险','客户 Case、退款、退货与质量整改'],
+    ['market','增长与产品开发','市场机会、新品决策与增长实验'],
+  ];
+  const shopLabel = '纳物一店 400370';
+  const workExamples = {
+    listing: {
+      domain: 'product', object: '商品 P-018', task: 'PR-018 v1', owner: '商品经办人', source: '商品档案样例',
+      pages: ['production','listing-run','listing-draft','plan-preview'],
+      next: { status: '待核对输入', reason: '确认商品尺寸与来源后，才可运行所选 Listing 步骤。', route: 'listing-run', label: '手动运行 Listing' },
+    },
+    operations: {
+      domain: 'sales', object: 'SKU INSERT-S · 曝光观察', owner: '运营经办人', source: '原运营池与平台证据', pages: ['sales-item'],
+      next: { status: '待核对来源', reason: '先对齐店铺、站点及统计期间，再决定后续运营动作。', route: 'sales-item', label: '查看运营证据' },
+    },
+    purchase: {
+      domain: 'supply', object: '采购草稿 PD-027', task: 'PO-027', owner: '采购经办人', source: '图册当前演练记录',
+      pages: ['manual','collaboration','approval','timeline','acceptance','mobile-approval','mobile-handoff'],
+      next: { status: '待具体审批', reason: '沿用已有关联草稿，核对版本、SKU、店铺和有效期。', route: 'approval', label: '核对原审批' },
+    },
+    settlement: {
+      domain: 'finance', object: '结算 SETTLE-017', owner: '财务经办人', source: '原结算与成本记录', pages: ['reconciliation'],
+      next: { status: '待补成本证据', reason: '结算、采购和仓储费用仍待匹配，进入原财务渠道核对。', route: 'reconciliation', label: '查看对账缺口' },
+    },
+    customer: {
+      domain: 'delivery', object: '客户事项 CASE-031', owner: '客服经办人', source: 'AliExpress 原平台', pages: ['case'],
+      next: { status: '原平台人工办理', reason: '客户处理接口待接线。核对原订单、时限和证据，按原权限到 AliExpress 处理。', route: 'case', label: '查看原平台办理方式' },
+    },
+    opportunity: {
+      domain: 'market', object: '新品机会 OPP-018', owner: '增长经办人', source: '例行选款样例', pages: ['opportunity'],
+      next: { status: '待补证后采纳', reason: '先核对匹配店铺、可比样本、供应和质量证据。', route: 'opportunity', label: '查看机会证据' },
+    },
+  };
+  const operatingCases = {
+    supply: {
+      label: '现货不足', tone: 'warn', priority: '优先处理供给',
+      rationale: '已核对可用现货和到货时间。现货覆盖不足，确认在途又晚于需求，因此优先安排供给处置。',
+      evidence: [
+        ['付款件数','近 7 日低于前 7 日，两个期间口径一致。'],
+        ['仓库与采购','可用现货不足，确认到货晚于需求时点。'],
+        ['库存口径','仓库可用量低于需求，平台可售额度另行核对。'],
+      ],
+      judgments: [
+        ['供应链履约','按同一截点核对现货、占用、在途和到货。','确认能否调拨及覆盖时点，采购量沿用 C7 规则计算。'],
+        ['渠道运营','核对在售状态、已承诺订单和截止时间。','给出哪些订单或活动受影响、最晚何时要决定。'],
+        ['财务与经营智能','核对增量成本、资金占用和可用额度。','提供有出处的成本和资金影响，供 CEO 比较方案。'],
+      ],
+      plan: [
+        ['今天优先','核对可执行的调拨或补货方案','供应链履约','缺口、来源、到货日期与负责方齐全'],
+        ['暂缓','延后依赖该 SKU 的新增推广','营销增长','到货覆盖确认后重新排程'],
+        ['复查','到货方案确认时局部重排','CEO Agent','区分草稿、实际到货与缺货改善'],
+      ],
+      next: ['supply','进入供应链工作台'],
+      gate: '若进入采购草稿，按具体店铺、内容和版本独立审批。',
+    },
+    conversion: {
+      label: '转化下降', tone: 'info', priority: '先排查转化',
+      rationale: '现货覆盖充足，平台可售及可比曝光稳定，但转化下降。先核对商品和渠道变化，再决定是否做单项实验。',
+      evidence: [
+        ['付款件数','近 7 日低于前 7 日，两个期间口径一致。'],
+        ['供给与可售','已确认库存覆盖需求，平台可售状态稳定。'],
+        ['访客与转化','可比曝光稳定，转化下降，具体原因待核实。'],
+      ],
+      judgments: [
+        ['营销增长','按站点和流量来源拆曝光、点击及转化。','列出降幅集中在哪里，提出单项实验与观察条件。'],
+        ['商品经营','核对 Listing 的主图、标题、规格和近期评价。','列出已证实的变化、候选改动及需补证的地方。'],
+        ['渠道运营','比对价格、活动和可售状态的变更时间。','核对渠道变化是否与转化下滑处于同一观察窗。'],
+      ],
+      plan: [
+        ['今天优先','找出转化下降集中在哪一段','营销增长、商品经营','有来源的分段数据和一个可检验的假设'],
+        ['暂缓','保留现有库存与价格安排','渠道运营','价格变更须有收益依据与授权'],
+        ['复查','实验开展后，达到预设观察条件时','CEO Agent','单项变更有基线、主指标和停止条件'],
+      ],
+      next: ['product','进入商品工作台'],
+      gate: '提出实验计划后，具体商品和平台动作按原权限办理。',
+    },
+    conflict: {
+      label: '数据冲突', tone: 'risk', priority: '先核对数据口径',
+      rationale: '两份销量记录的统计窗口不同，且库存记录的截点未对齐。这一轮先安排补证，保留其他已核实事项的安排。',
+      evidence: [
+        ['付款件数','来源窗口不同，销量下滑信号待确认。'],
+        ['库存记录','仓库可用量与平台额度更新时间不同。'],
+        ['判断缺口','尚缺同一店铺、SKU、窗口和截点下的可比数据。'],
+      ],
+      judgments: [
+        ['渠道运营','查报表期间、订单口径与平台数据更新时间。','提供可对照的原记录和使用范围。'],
+        ['供应链履约','在同一截点重新读取仓库可用及确认在途。','给出可核验的库存口径、时间和来源。'],
+        ['财务与经营智能','比对权威来源与分母，标出冲突和缺项。','对齐后重新判断销量、成本与经营影响。'],
+      ],
+      plan: [
+        ['今天优先','补齐同口径销量和库存证据','渠道运营、供应链履约','两类原记录可追溯，时间与范围均对齐'],
+        ['暂缓','推迟依赖冲突指标的采购与推广建议','CEO Agent','保持待补数据，保留独立可证实的硬截止事项'],
+        ['复查','拿到同截点记录后重新诊断','财务与经营智能','记录差异原因及选用的权威来源'],
+      ],
+      next: ['knowledge','查看数据来源与质量'],
+      gate: '补证范围只针对受影响的判断，已核实事项沿原计划推进。',
+    },
+  };
+  const formalTaskLabel = work => work.task ? `任务 ${work === workExamples.purchase ? purchaseSummary().task : work.task}` : '未关联正式任务';
+  const responsibilities = [
+    ['goals','战略经营','目标、计划、预算和复盘'],
+    ['product','商品经营','商品事实、生产、质量与生命周期'],
+    ['sales','渠道运营','平台、活动、价运及销售订单'],
+    ['market','营销增长','增长机会、投放与实验'],
+    ['supply','供应链履约','供应、库存、采购与交付'],
+    ['finance','财务与经营智能','对账、利润、资金约束和经营分析'],
+  ];
+  const cockpitSalesTarget = '日均 500 件';
+  const cockpitCapacity = 240;
+  const stockCommitment = {
+    title: '核对 INSERT-S 可用现货和到货', route: 'supply', owner: '供应链履约', due: '10:42', minutes: 30,
+    purpose: '12 月销量准备 · 主力 SKU 供给保障', done: '同一截点的可用现货、需求及到货时点可追溯',
+  };
+  const profitCommitment = {
+    title: '补齐经营净利的成本桥', route: 'finance', owner: '财务与经营智能', due: '17:00', minutes: 60,
+    purpose: '净利护栏 · 核对采购、头程与包装成本', done: '按账期列出已核对成本和缺项',
+    progress: '尚缺完整成本凭证', state: '待补证', tone: 'warn',
+  };
+  const draftCommitment = {
+    title: '推进采购草稿 PO-027', route: 'collaboration', owner: '采购经办人', due: '11:30', minutes: 45,
+    purpose: '主力 SKU 供给保障 · PD-027 v2', done: '独立核验店小秘回执的店铺、SKU 与数量',
+  };
+  const observedStock = { ...stockCommitment, progress: '10:42 交付库存凭证', state: '证据已交付', tone: 'good' };
+  const cockpitEvents = [
+    ['09:00','CEO Agent','发布今日安排 v1','保留新增推广准备，先取得现货与到货依据，再核对推广前提。',['workflow-entry','查看经营判断']],
+    ['10:42','采购库存 Agent','交付库存证据','现货 24 件，需求 48 件，在途 12 件晚于需求时点。',['supply','核对库存截点']],
+    ['10:44','CEO Agent','重排为今日计划 v2','优先核对采购草稿，延期依赖 INSERT-S 的新增推广；成本核对仍按原安排推进。',['decisions','查看原决策']],
+    ['10:49','经营者','批准具体草稿创建','审批 APR-027 仅绑定 PD-027 v2，创建店小秘待审核草稿。',['timeline','核对审批与执行事件']],
+    ['10:51','执行服务','提交超时，查原操作','OP-027 结果未知，使用原操作号查询。',['timeline','核对原操作']],
+    ['10:57','店小秘渠道','回读到草稿，等待独立核验','DXM-D027 已返回。供给改善与销量效果留待观察。',['acceptance','查看独立验收']],
+  ];
+  const cockpitSnapshots = {
+    opening: {
+      label: '09:00 开工', version: 'v1', eventCount: 1, milestone: '核对供给条件',
+      focus: '先检查供给和推广条件', why: '今日安排核对库存、推广材料与成本缺项。取得库存证据后再判断是否保留推广安排。',
+      decision: '下一次检查', next: '等待 10:42 的库存截点和到货证据。', action: ['supply','查看库存工作台'],
+      tasks: [
+        { ...stockCommitment, progress: '等待库存证据', state: '已排入计划', tone: 'info' },
+        { title: '准备 INSERT-S 新增推广', route: 'sales-item', owner: '营销增长', due: '12:00', minutes: 60, purpose: '12 月销量准备 · 增长机会', done: '核对素材及供给条件，形成可审核方案', progress: '等待供给前提核对', state: '有前置条件', tone: 'info' },
+        profitCommitment,
+      ],
+    },
+    replan: {
+      label: '10:44 重排', version: 'v2', eventCount: 3, milestone: '采购草稿待审批',
+      focus: '现货不足，先保障主力 SKU', why: '10:42 的库存证据显示现货 24 件、需求 48 件，在途晚于需求。CEO 将新增推广准备移出今日承诺，原成本核对继续。',
+      decision: '待你裁决', next: '经营者 · 11:30 前核对 PD-027 v2，仅决定是否创建店小秘待审核草稿。', action: ['approval','查看采购草稿审批'],
+      chatStatus: 'PD-027 v2 待具体审批。请在 11:30 前核对店铺、SKU、数量和有效期。',
+      tasks: [{ ...draftCommitment, progress: '18 件建议已交付 · 等经营者审批', state: '待具体审批', tone: 'warn' }, observedStock, profitCommitment],
+    },
+    readback: {
+      label: '10:57 回读', version: 'v2', eventCount: 6, milestone: '采购草稿待独立核验',
+      focus: '回读到草稿，安排独立核验', why: '提交超时后按原操作 OP-027 查询，已取得草稿 DXM-D027。新增推广仍待确认到货覆盖后重排。',
+      decision: '当前等核验', next: '独立核验方 · 对照已批准草稿，逐项检查店铺、SKU 与数量。经营效果待观察。', action: ['acceptance','打开独立验收'],
+      chatStatus: 'PD-027 v2 已回读到店小秘草稿 DXM-D027，正在等待独立核验。原操作号 OP-027。',
+      tasks: [{ ...draftCommitment, route: 'timeline', progress: '10:57 草稿已回读 · 等独立核验', state: '待独立核验', tone: 'info' }, observedStock, profitCommitment],
+    },
+  };
+  const workflowReceiptUrl = 'http://127.0.0.1:8770/index.html#workflow-runs';
+  const workflowReceiptLink = caption => `<a href="${workflowReceiptUrl}">${caption}</a>`;
+  const procurementReceiptUrl = new URL('#procurement-receipts', workflowReceiptUrl).href;
+  const procurementReceiptLink = caption => `<a href="${procurementReceiptUrl}">${caption}</a>`;
+  const listingReceiptUrl = new URL('#listing-receipts', workflowReceiptUrl).href;
+  const listingReceiptLink = caption => `<a href="${listingReceiptUrl}">${caption}</a>`;
+  const rhythmUrl = new URL('#ceo-operating-rhythm', workflowReceiptUrl).href;
+  const rhythmLink = caption => `<a href="${rhythmUrl}">${caption}</a>`;
+  const connectedWorkflowView = location.origin === new URL(workflowReceiptUrl).origin;
+  if (connectedWorkflowView) document.getElementById('gallery-design').href = 'http://127.0.0.1:8769/design.md';
+  add('today','today','经营指挥台','纳物一店 400370 · 经营者视图',
+    `<div class="stack">
+      <section class="panel operating-goal"><div><p>2026 年 12 月 · 销量目标</p><h2>日均 500 件</h2><p>平台支付件数，含货通</p></div>${button('goals','目标与计划')}</section>
+      <div class="operating-grid">
+        <section class="panel"><h2>CEO 正在推进</h2><div id="home-rhythm" role="status">正在核对经营草案…</div></section>
+        <section class="panel"><h2>需要你决定</h2><strong>审批来源待接入</strong><p>当前无法确认正式待批事项。</p></section>
+      </div>
+      <section class="panel"><h2>CEO 协作事项</h2><div id="home-ceo-task" aria-live="polite">正在读取 CEO 任务账本与回执…</div></section>
+      <section class="panel"><h2>首店运营回报</h2><div id="home-receipt" role="status">正在读取运营日更…</div></section>
+      ${panel('其他工作流回执',actions(procurementReceiptLink('纳物多店采购'),listingReceiptLink('跨店 Listing 批次')))}
+      <aside class="replay-entry"><div><strong>采购协作演练</strong><p>查看 CEO 派工、专业岗交接、经营者审批和独立验收。</p></div>${button('cockpit-demo','进入演练')}</aside>
+    </div>`);
+  add('cockpit-demo','today','采购协作演练','纳物一店 400370 · 当前演练与 11 月 20 日历史回放',
+    `<div class="stack">
+      <div class="cockpit-goals">
+        <section class="panel cockpit-kpi"><h2>12 月销量目标</h2><strong class="cockpit-value">${cockpitSalesTarget}</strong><p>平台支付件数 · 含货通</p><p class="cockpit-meta">12 月实际值与差距 · 统计期未开始</p></section>
+        <section class="panel cockpit-kpi"><h2>12 月净利护栏</h2><strong class="cockpit-value">¥12,000</strong><p>经营净利参考线</p><p class="cockpit-meta">实际值与差距 · 待核对成本口径</p></section>
+        <section class="panel cockpit-kpi cockpit-milestone"><h2>本周里程碑 · 11 月 16–22 日</h2><strong>主力 SKU 供给保障</strong><p id="cockpit-milestone-status"></p><div class="actions">${link('supply','查看库存与到货凭证')}${link('product-lifecycle','查看商品生命周期')}</div></section>
+      </div>
+      <section class="panel cockpit-replay" aria-label="经营快照">${pill('经营演示','info')}
+        <fieldset class="scenario-choices"><legend>当前事项和历史回放</legend><div class="scenario-options"><label><input type="radio" name="cockpit-snapshot" value="current">当前演练</label>${Object.entries(cockpitSnapshots).map(([key,snapshot]) => `<label><input type="radio" name="cockpit-snapshot" value="${key}">${snapshot.label}</label>`).join('')}</div></fieldset>
+      </section>
+      <p id="cockpit-announcement" class="sr-only" role="status"></p><div id="cockpit-content" class="stack"></div>
+      ${panel('其他在途与例行工作',rows(
+        [rhythmLink('查看 CEO 经营节奏'),'纳物一店 · 查看当前输入对应的经营草案'],
+        [workflowReceiptLink('查看三店运营日更回执'),'真实流程 · 由现有 Windows 计划任务执行'],
+        [procurementReceiptLink('查看纳物每日采购回执'),'真实流程 · 采集、发送与后续凭证'],
+        [listingReceiptLink('查看 Listing 批次回执'),'真实流程 · 内容交付与店小秘草稿回读'],
+        [link('production','复核商品生产资料'),'商品 P-018 · 平台草稿前校验'],[link('market','复核今日选款候选'),'内胆包型雷达 · 候选已生成'],
+        [link('product','核对批量 Listing 草稿'),'批次 B-218 · 逐 SKU 核对渠道回读'],[link('supply','核对今日履约异常'),'沿用原平台人工渠道'],[link('tasks','查看完整任务队列'),'例行、审批、异常及结果']))}
+      <details class="panel cockpit-sources"><summary>数据来源与口径</summary>${rows(['销量目标','首店 400370 的历史确认目标。旧工程配置仍需核对版本。'],['净利与现金流','成本与财务事实待核对，差距暂无可用值。',link('finance','查看财务来源')],['今日安排与回执','预设经营案例，按样张时间回放。',link('knowledge','查看数据与证据')])}</details>
+    </div>`, button('goals','查看目标与计划'));
+
+  add('workbuddy-bridge','agents','WorkBuddy 连接测试','一跨 OS 与本地助理 · 合成履约事项',
+    '<div id="wb-probe" class="stack" aria-live="polite">正在读取连接状态…</div>',button('today','返回指挥台'));
+
+  const managementTabs = id => tabs(id,[['goals','目标与计划'],['calendar','活动日历'],['decisions','决策记录'],['review','经营复盘']]);
+  const managementCrumb = link('goals','经营管理');
+
+  add('goals','goals','经营管理','纳物一店 · 目标、计划、资源和经营复盘',
+    managementTabs('goals') + layout(
+      panel('店铺月目标',`<div class="stack">${facts([['销量目标',cockpitSalesTarget+' · 平台支付件数（含货通）'],['目标期间','2026 年 12 月 · 纳物一店 400370'],['净利护栏','¥12,000 参考线 · 成本口径待核对'],['实际值与差距','12 月销量统计期未开始；净利差距待复算']])}${notice('经营演示沿用首店历史确认目标，正式目标版本与数据接线待核实。','warn')}</div>`) +
+      panel('本周里程碑 · 11 月 16–22 日',rows(['主力 SKU 供给保障','计划演练 · 核对同截点需求、现货和到货；到货覆盖核实后再排新增推广。',link('decisions','查看重排依据')])) +
+      panel('今日行动与截止',table(['事项','目标或约束','经办人','期限','状态'],[
+        [link('collaboration','采购草稿 PO-027'),'缺货保障',purchaseValue('owner'),'待确认',purchaseValue('status')],[link('delivery','核对履约异常'),'平台履约','人工经办人','查原平台时限','待核对'],[link('market','复核候选'),'商品机会','经营者','今日','待复核']], '今日行动')),
+      panel('资源约束',rows(['人员工时','按人员当日可用时间看容量'],['可购买工时','按另批可购工时展示'],['同时在办','上限 3 项 · 硬风险可完整查阅'])) +
+      panel('延期与活动',rows([link('decisions','查看重排记录'),'INSERT-S 新增推广 · 等到货覆盖核实'],[link('calendar','查看活动日历'),'报名状态和活动来源待核对']))),
+    button('today','查看今日执行',true));
+
+  add('calendar','goals','活动日历','纳物一店 400370 · 未来 30 天 · 2026 年 11 月 20 日至 12 月 19 日',
+    managementTabs('calendar') + `<div class="management-layout">
+      ${panel('已排定的经营节点',`<ol class="calendar-agenda">
+        <li><div><time datetime="2026-11-20T11:30:00+08:00">11月20日<br>11:30</time><small>北京时间</small></div><div><h3>采购草稿审批到期</h3><p class="muted">PD-027 v2 · 历史回放</p><p>当前演练的时限以正在办理的审批为准。</p>${link('approval','查看当前审批版本')}</div></li>
+        <li><div><time datetime="2026-12-01">12月1日</time><small>北京时间</small></div><div><h3>12 月目标观察开始</h3><p class="muted">首店销量目标 · 平台支付件数（含货通）</p><p>保留 12 月统计窗口，实际值按平台日界和已核实口径取数。</p>${link('goals','查看目标与口径')}</div></li>
+      </ol>`)}
+      <div class="stack">
+        ${panel('平台活动待核实',rows(['12 月平台营销活动','适用活动、商品资格、报名状态、平台时区及各阶段期限待源页面确认。',pill('未排期','warn')]) + actions(button('sales','查看运营核对入口'),button('knowledge','查看事实来源')))}
+        ${panel('活动如何进入计划',history([['核对平台活动','记录店铺、活动 ID、适用 SKU 和原规则。'],['确认硬截止','同时记录平台原时间和北京时间；核对报名与供给条件。'],['倒排前置任务','按可用工时安排备货、素材与审核；规则变化时重排受影响事项。']]) + link('today','查看今日安排'))}
+      </div>
+    </div>`, '', `${managementCrumb} / 活动日历`);
+
+  add('decisions','goals','决策记录','纳物一店 400370 · 记录经营取舍、依据与复查条件',
+    managementTabs('decisions') + `<div class="management-layout">
+      ${panel('11 月 20 日 · 决策回放',`<details class="management-record" open><summary>10:44　优先处理供给，延后新增推广 <small>CEO Agent · 今日计划 v1 → v2</small></summary><div class="stack">
+        ${rows(['取舍依据',cockpitSnapshots.replan.why,link('supply','查看库存证据')],['比较的方案','先核对调拨或补货，或按原顺序准备推广。供给条件未满足，先保供给。'],['受影响的工作','新增采购草稿核对，延期 INSERT-S 新增推广，财务成本核对继续。'],['复查与授权','核对到货覆盖后再排推广。创建店小秘草稿需要单独批准。'])}
+        ${actions(button('today','对照今日计划'),button('agent-groups','查看跨 Agent 交接'))}
+      </div></details>
+      <details class="management-record"><summary>10:49　批准创建店小秘采购草稿 <small>经营者 · APR-027 · 演示记录</small></summary><div class="stack">
+        ${rows(['批准范围','纳物一店 400370 · PO-027 · PD-027 v2，具体批准有效至 11:30。'],['执行回执','提交超时后查询原操作 OP-027，10:57 回读到 DXM-D027（历史回放）。'],['下一步','独立核对 SKU、数量和店铺；到货后另行复评经营效果。'])}
+        ${actions(button('timeline','查看当前办理轨迹'),button('review','查看当前经营复盘'))}
+      </div></details>`)}
+      ${panel('关联目标与原事项',rows([link('goals','12 月店铺目标'),'销量目标与净利护栏'],[link('collaboration','PO-027 · 原采购事项'),'经办、审批和核验保留原版本'],[link('calendar','活动与硬截止'),'经核实的时间节点进入排程']))}
+    </div>`, '', `${managementCrumb} / 决策记录`);
+
+  add('business','business','业务中心','按店铺查看六大业务域和专业工作台',
+    panel('业务领域', `<div class="sector-list">${business.map(([id,title,detail]) => `<article class="sector"><h3>${link(id,title)}</h3><p>${detail}</p></article>`).join('')}</div>`) +
+    `<div style="height:15px"></div>` + panel('继续工作', rows(
+      [link('collaboration','采购草稿 PD-027'),`供应链履约 · ${purchaseValue('task')}`,pill(purchaseValue('status'),'info')],
+      [link('production','继续商品生产 P-018'),'商品业务 · 查看资料与当前阶段',pill('待核对','info')])) ,
+    button('workflow-entry','查看经营判断与业务办理'));
+
+  add('workflow-entry','business','经营判断与业务办理','看清 CEO 为什么调整安排，再进入相应的业务工作台',
+    `<nav class="workflow-switch" aria-label="工作入口视图">
+      <button type="button" data-workflow-view="operating" aria-pressed="true" aria-controls="operating-view">经营判断</button>
+      <button type="button" data-workflow-view="business" aria-pressed="false" aria-controls="direct-work-view">按对象办理</button>
+    </nav>
+    <section id="operating-view" class="workflow-view stack" aria-label="经营判断">
+      <section class="panel" aria-labelledby="operating-signal">
+        <div class="scenario-heading"><div><h2 id="operating-signal">主力 SKU 销量下滑</h2><p class="muted">纳物一店 · SKU INSERT-S</p></div>${pill('演示案例')}</div>
+        <fieldset class="scenario-choices"><legend>选择本次巡检证据</legend><div class="scenario-options">${Object.entries(operatingCases).map(([key,example]) => `<label><input type="radio" name="operating-case" value="${key}">${example.label}</label>`).join('')}</div></fieldset>
+      </section>
+      <p id="operating-announcement" class="sr-only" role="status"></p>
+      <div id="operating-case-result" class="stack"></div>
+      ${panel('经营节奏',`<div class="scenario-rhythm"><div><strong>开工巡检</strong><p>按店铺范围核对风险和未结事项</p></div><div><strong>日间重排</strong><p>有关键变化时更新受影响任务</p></div><div><strong>日终核对</strong><p>确认回执、阻塞及次日安排</p></div><div><strong>周复盘</strong><p>${link('review','看结果与下周计划')}</p></div></div>`)}
+    </section>
+    <section id="direct-work-view" class="workflow-view stack" aria-label="按对象办理" hidden>${panel('入口与职责',table(['入口','处理的事','衔接方式'],[
+      [link('business','业务台'),'找对象、核对输入、直接办理','进入当前对象及可执行步骤'],
+      [ceoButton('CEO 对话'),'问进度、提目标、协调依赖','打开同一事项或预览协作计划'],
+      [link('tasks','任务与协作中心'),'续办、审批、接管、回读和验收','定位原任务、运行与回执'],
+      [link('workflows','Workflow 目录'),'查看能力、流程版本、条件和在途运行','从原业务台选择对象再发起']], '入口与职责'))}
+    ${panel('六个业务域的下一步','<div id="work-examples"></div>')}</section>`, '', '业务中心 / 工作入口');
+
+  add('market','business','增长与产品开发','机会雷达、新品立项和增长实验', layout(
+    panel('候选对象',filter('纳物一店','待确认','今日采集') + table(['候选','来源','状态','下一步'],[
+      [link('opportunity','通勤包内胆'),'每日选款 · 09:00',pill('待确认','warn'),'核对价格带与差异'],['可拆卸挂饰','爆款拆解',pill('待证据'),'补齐可比商品']], '选品候选')) +
+    panel('当前候选 · 通勤包内胆',facts([['适用店铺','纳物一店'],['证据','类目样本与候选产物'],['决定','待人工记录'],['原事项','例行选款记录']])) ,
+    panel('专业入口',rows(['选品看板','候选与人工去留'],['每日选款','内胆包型雷达'],['爆款拆解','类目和竞品证据'])) +
+    panel('最近例行运行',rows(['09:00 · 每日选款','候选产物已就绪',pill('待人工确认','info')]))),
+    '', '业务中心 / 增长与产品开发');
+
+  add('product','business','商品业务','商品生命周期、生产队列、Listing 与平台草稿', layout(
+    panel('生命周期待跟进 · 回放样例',rows(
+      ['INSERT-S · 当日采集缺数','11 月 21 日仓库快照未到，待补齐后重判。', '<a href="#product-lifecycle" data-show-lifecycle="missing">查看缺数依据</a>'],
+      ['INSERT-S · 供给干预','11 月 20 日交供应链核对到货，入仓后复评可售日。','<a href="#product-lifecycle" data-show-lifecycle="intervention">查看干预与复评</a>'])) +
+    panel('商品生产队列',table(['商品 / Product ID','生产阶段','负责人','下一步','商品生命周期'],[
+      [link('production','通勤内胆包 · P-018'),'<span data-listing-summary>待核对输入</span>','商品经办人',link('listing-run','手动运行 Listing'),link('product-lifecycle','查看生命周期 Agent')],['箱包配件 · P-022','批次 B-218','商品经办人','逐项查草稿','待关联刊登及周期记录']], '商品生产队列')) +
+    panel('批次 B-218 · 草稿逐项核对', table(['SKU','商品事实','素材与 SEO','渠道草稿'],[
+      ['CHARM-M01',pill('已校验','good'),'样张 6 张 · 文案已确认',pill('草稿已回读','good')],
+      ['CHARM-M02',pill('待补材质','warn'),'首图待校验',pill('待处理')],
+      ['CHARM-M03',pill('已校验','good'),'素材已核对',pill('结果待确认','warn')]], '商品草稿批次')) +
+    panel('批次下一步',notice('原操作结果待确认。先查询 CHARM-M03 的平台结果，再继续处理该项。','warn')),
+    panel('原专业入口',rows([listingReceiptLink('查看真实 Listing 批次'),'来源、内容产物与草稿审核'],['标准上品','事实 → 素材 → 文案'],['奢侈品内胆','包型与兼容信息'],['箱包配件','装配和实拍校验'],['仅 SEO 与文案','复用已有商品事实'],['批量制作 / 批量上架','来源与逐项结果']))),
+    button('product-lifecycle','查看生命周期 Agent 样张'), '业务中心 / 商品业务');
+
+  add('sales','business','运营业务','店铺健康、区域定价、营销活动与销售订单', layout(
+    panel('运营池',filter('纳物一店','所有商品状态','本周') + table(['对象','问题或机会','下一步','观察状态'],[
+      [link('sales-item','SKU INSERT-S'),'近两周曝光待对齐','核对来源期间',pill('证据待复核')],
+      ['通勤配件组','活动窗口有变化','查看报名条件',pill('待确认','info')]], '销售运营事项')) +
+    panel('行动记录',rows(['活动复查','保留原平台店铺、任务与回执',link('knowledge','查看复盘样张')])),
+    panel('经营护栏',rows(['曝光量','需同一店铺、同一统计窗'],['转化率','需同口径与样本'],['计划观察','窗口结束后再评价'])) +
+    panel('专业入口',rows(['原运营池与平台活动','核对店铺、期限和授权'],['区域定价与运费模板','查目标国家、利润下限和授权'],['销售订单','确认订单后交供应链履约']))),
+    '', '业务中心 / 运营业务');
+
+  add('supply','business','供应链业务','供应商、备货、多仓库存和物流交付', layout(
+    panel('库存及需求 · 同截点',filter('纳物一店','全部仓库','11 月 20 日 10:30') + table(['SKU / 仓库','物理可用','已确认在途','平台额度','需求'],[
+      ['INSERT-S / 自建仓','24 件','12 件','—','48 件'],['INSERT-M / 官仓','16 件','6 件','50 件','28 件']], '多仓库存')) +
+    panel('当前采购事项',rows([link('collaboration','采购草稿 PD-027'),`${purchaseValue('task')} · 采购经办人`,pill(purchaseValue('status'),'info')],
+      ['晚间差异复盘','到记录完整时核对计划与实际',link('knowledge','查看复盘')])),
+    panel('证据与边界',rows(['库存截点','11 月 20 日 10:30 · 样例'],['物理库存与平台额度','各用独立口径'],['写入范围','店小秘采购草稿创建',pill('具体审批','warn')])) +
+    panel('供应链工作入口',rows(['供应商与质检','收货、检验、入库及对账'],['订单履约与清关','物流、期限、单证与签收']))),
+    '', '业务中心 / 供应链业务');
+
+  add('delivery','business','客服与风险','客户消息、纠纷退款、退货与质量整改', layout(
+    panel('客服工作队列',table(['检查项','核对内容','执行渠道','来源状态'],[
+      ['咨询与售后','平台对话、责任人、回复期限','AliExpress',pill('原入口')],
+      [link('case','纠纷与退款'),'原凭证、金额口径、授权','AliExpress',pill('原入口')],
+      ['退货与质量整改','退件身份、仓库质检和缺陷证据','客服 / 仓库 / 商品',pill('待接线')]], '客服工作队列')) +
+    panel('处理步骤', history([['核对平台对象','核对原订单或纠纷 ID 与店铺'],['按权限处理并留证','回到原任务记录对应回执'],['独立核验','回读平台状态，必要时按原截止跟进']])),
+    panel('数据与权限', notice('客户对象与逆向记录待接线。请从原平台核对待处理列表和实际期限。','warn'))),
+    '', '业务中心 / 客服与风险');
+
+  add('finance','business','财务业务','按账期和口径核对结算、利润与现金约束', layout(
+    panel('经营事实与缺口',filter('纳物一店','人民币','2026 年 11 月') + table(['口径','当前状态','核对来源'],[
+      ['平台净收入',pill('按账单核对'),'平台扣费后的收入口径'],
+      ['采购 / 头程 / 包装',pill('成本桥待接线','warn'),'店小秘、仓储和成本记录'],
+      ['经营净利',pill('待独立复算','warn'),'查成本完整性与归口'],
+      ['现金流与账期',pill('待核实'),'账户和账单源按有效权限读取']], '财务事实')),
+    panel('人工对账',history([['对齐账期和币种','核对店铺、同一期间和现金约束'],['核对成本费用','查原系统材料缺项'],['在原系统留证','保存原证据及核验结果']])) +
+    panel('目标与风险',rows(['净利目标','复算通过后用于评估差距',link('goals','查看目标')]))) ,
+    '', '业务中心 / 财务业务');
+
+  const purchaseCrumb = `${link('supply','供应链业务')} / 采购草稿`;
+  add('manual','business','核对采购草稿','PO-027 · PD-027 · 人工办理演练',workTabs('manual') + purchaseSlot, '', purchaseCrumb);
+  add('collaboration','tasks','任务协作室 · 采购草稿','PO-027 · PD-027 · 责任、状态和交接',workTabs('collaboration') + purchaseSlot,
+    button('agent-groups-purchase','查看采购事项群消息'), purchaseCrumb);
+  add('timeline','tasks','采购草稿 · 执行轨迹','PO-027 · PD-027 · 按原操作号核对',workTabs('timeline') + purchaseSlot, '', purchaseCrumb);
+  add('approval','tasks','核对采购草稿审批','纳物一店 · 仅演练创建待审核采购草稿',purchaseSlot,
+    button('collaboration','返回协作进展'), `${link('collaboration','协作进展')} / 具体审批`);
+
+  add('workflows','agents','Workflow 与技能','查看定义、执行记录与有效版本',
+    tabs('workflows',[['workflows','流程目录'],['','草稿与验证'],['release','发布与回退']]) + layout(
+      panel('流程目录',table(['流程','登记来源','运行版本','状态'],[
+        [workflowReceiptLink('三店运营日更'),'Windows · YikuaDailyOps','现有运行入口',pill('实跑回执','good')],
+        ['例行选款','原例行登记','未取得绑定版本',pill('来源可读','good')],
+        [listingReceiptLink('Listing 内容与店小秘草稿'),'ecom-translator · 批次与商品审计','现有运行入口',pill('实跑回执','good')],
+        ['库存核对与采购草稿','工程快照','待正式绑定',pill('待接线','warn')],
+        [procurementReceiptLink('纳物每日采购'),'原采集与发送日志','现有运行入口',pill('实跑回执','good')]], '流程目录')) +
+      panel('采购流程定义',history([['读取同截点库存与需求','输入须有仓库、SKU 与来源'],['草稿明细及校验','人工经办或受控建议'],['具体批准和创建','由原审批与执行服务处理'],['原操作回读与独立核验','以回执确认为准']])),
+      panel('定义与运行',rows(['定义草稿','待权威草稿服务'],['测试与影响','引用原测试报告'],[link('timeline','查看 Run 样张'),'实际事件与计划节点分开']))),
+    button('release','查看版本发布',true), `${link('agents','Agent 与自动化中心')} / Workflow 与技能`);
+
+  add('workflow-runs','agents','三店运营日更','真实运行回执 · Windows 计划任务 YikuaDailyOps',
+    `<div id="workflow-receipt" class="stack" aria-live="polite"></div>`,
+    '<a class="button primary" href="#workflows">返回流程目录</a>',
+    '<a href="#workflows">Workflow 与技能</a> / 运营日更');
+
+  add('procurement-receipts','agents','纳物每日采购','真实运行回执 · 纳物与店小秘采集、ChatGPT 发送及 C7 凭证',
+    `<div id="procurement-receipt" class="stack" aria-live="polite"></div>`,
+    '<a class="button primary" href="#workflows">返回流程目录</a>',
+    '<a href="#workflows">Workflow 与技能</a> / 纳物每日采购');
+
+  add('listing-receipts','agents','Listing 批次回执','真实运行回执 · ecom-translator',
+    `<div id="listing-receipt" class="stack" aria-live="polite"></div>`,
+    '<a class="button primary" href="#workflows">返回流程目录</a>',
+    '<a href="#workflows">Workflow 与技能</a> / Listing 批次回执');
+
+  add('ceo-operating-rhythm','goals','CEO 经营节奏','纳物一店 400370 · 本机模型验证 · 待审阅草案',
+    `<div id="ceo-rhythm-plan" class="stack" aria-live="polite"></div>`,
+    connectedWorkflowView ? '<button type="button" class="button primary" data-rhythm-generate>生成经营节奏</button>' : '',
+    `${link('goals','经营管理')} / CEO 经营节奏`);
+
+  add('release','agents','流程版本发布与回退','库存核对与采购草稿 · 发布门禁样张',
+    tabs('release',[['workflows','流程目录'],['','草稿与验证'],['release','发布与回退']]) + layout(
+      panel('变更与影响',`<div class="stack">${facts([['原定义','v1.2 · 样例'],['候选草稿','v1.3 · 样例'],['生效时点','待原服务回执'],['影响','仅后续新运行']])}${table(['节点','原定义','候选'],[['库存核对','单一仓库来源','按有效仓库来源核对'],['回执核验','查看渠道记录','逐项核对 SKU 和数量']], '定义差异')}${notice('在途运行使用原绑定版本。外部补偿须在对应业务事项办理。')}</div>`) +
+      panel('测试与审批',rows(['依赖和权限校验','待绑定原测试证据',pill('待验证','warn')],['版本批准','待有权批准',pill('待审批','warn')]) + actions(disabled('发布草稿'),disabled('申请回退'))),
+      panel('操作结果',rows(['发布回执','尚无记录'],['回退要求','当前版本、目标版本及独立批准']))),
+    '', `${link('workflows','流程管理')} / 版本发布`);
+
+  const agentConfigEntries = globalThis.agentConfigSnapshot ?? [];
+  add('agents','agents','Agent 与自动化中心','管理 Agent、Workflow、模型路由与运行质量',
+    tabs('agents',[['agents','目录与配置'],['workflows','Workflow 与技能'],['agent-ops','运行与成本'],['','模型与路由'],['','成长候选与评测']]) +
+    `<div class="stack">
+      <div class="agent-config-layout">
+        ${panel('Agent 目录', `<div class="agent-config-directory" role="group" aria-label="选择要查看的 Agent">${agentConfigEntries.map(agent => `<button type="button" class="button" data-config-agent="${agent.id}" aria-pressed="false" aria-controls="agent-core-config"><strong>${agent.name}</strong><small>${agent.role}</small></button>`).join('')}</div>${agentConfigEntries.length ? '' : notice('当前无法载入配置快照。','warn')}`)}
+        <section class="panel" id="agent-core-config" aria-labelledby="agent-core-title">
+          <h2 id="agent-core-title">核心配置</h2>
+          <div class="stack" id="agent-config-inspector" hidden>
+            <div><strong id="agent-config-name"></strong><p id="agent-config-status" class="agent-config-meta"></p></div>
+            <div id="agent-runtime-summary"></div>
+            <div class="agent-config-fields">
+              <label for="agent-config-file">配置文件</label>
+              <select id="agent-config-file"></select>
+              <p class="agent-config-meta" id="agent-config-source"></p>
+              <code class="agent-config-meta" id="agent-config-path"></code>
+            </div>
+            <pre class="agent-config-preview" id="agent-config-content" tabindex="0" role="region" aria-label="配置文件内容" aria-describedby="agent-config-source"></pre>
+          </div>
+          <p class="sr-only" id="agent-config-announcement" role="status"></p>
+        </section>
+      </div>
+      <div id="purchase-config-difference" hidden>${panel('配置差异 · 库存与补货',table(['字段','现状','候选'],[
+        ['职责','库存和建议','增加回执核对要求'],['模型 / 指令','正式来源待确认','待授权配置来源'],['技能、工具与知识','按既有策略','需校验引用']], '配置差异') + actions(disabled('保存配置草稿')))}</div>
+      ${layout(panel('版本与权限',rows(['运行配置','按正式登记确认生效版本'],['授权策略','独立批准与版本'],['凭据与身份','展示授权引用和有效范围'])), panel('成长候选',rows(['草稿差异案例','待独立评测 · 样本范围待确认'],['发布条件','关联原始案例、回归和批准'])))}
+    </div>`,
+    actions(button('agent-groups','查看 Agent 协作群'),button('agent-ops','查看运行与成本',true)));
+
+  add('agent-ops','agents','Agent 运行与成本','按店铺、能力和 Run 核对进度、占用与账期',
+    tabs('agent-ops',[['agents','目录与配置'],['agent-ops','运行与成本'],['','成长候选与评测']]) + layout(
+      panel('近期运行',table(['运行','状态','配置版本','控制'],[
+        [link('timeline','R-027 · 采购草稿'),pill('待独立核验','warn'),'按原来源核对','查询原记录'],['每日选款 · 例行',pill('待人工确认','info'),'未绑定','打开原例行记录']], '近期 Agent 运行')) +
+      panel('运行控制',notice('运行时控制状态待接线。当前可查看原事件和派发记录。','warn')),
+      panel('模型及第三方调用',rows(['批准政策','¥50 / 北京时间自然日'],['已用 / 剩余','实际费用待核实',pill('未知')],['服务端硬限额','执行状态待核实',pill('未验证','warn')],['收费自动调用','当前条件不足',pill('停用')]))),
+    '', `${link('agents','Agent 中心')} / 运行与成本`);
+
+  add('review','goals','经营复盘','纳物一店 400370 · 对照原计划、回读结果与下一轮安排',
+    managementTabs('review') + `<div class="management-layout"><div class="stack">
+      ${panel('日终复盘 · 当前演练',table(['原承诺','实际进展','独立核验','经营效果'],[
+        [link('timeline','采购草稿 PO-027'),`${purchaseValue('draft')} · ${purchaseValue('execution')}`,purchaseValue('verification'),'供给与销量待观察'],
+        ['INSERT-S 新增推广','历史计划 10:44 延期','等待到货覆盖证据','待重排'],
+        [link('finance','成本桥核对'),'成本凭证仍有缺项','待补证','净利差距待复算']], '日终事项复盘'))}
+      ${panel('接续安排',rows([purchaseNextLink,purchaseValue('reason')],[link('decisions','回看延期与重排决定'),'到货覆盖确认后重新安排推广。'],[link('today','回看今日承诺'),'保留早上承诺及重排依据。']))}
+    </div><div class="stack">
+      ${panel('周经营效果复评',rows(['观察指标','实际到货、有效可售天数、缺货天数与同口径支付件数'],['基线与窗口','到货后再按同店铺、同 SKU 对照；当前基线和观察窗待确认。'],['结论','证据齐备后决定继续、调整或停止。',pill('待观察','warn')]))}
+      ${panel('待评审的改进',rows(['库存回读检查项','候选改进：复核同截点和原操作号，减少未知结果时的误判。',pill('候选','info')],['相关知识','查原证据、适用范围及候选版本。',link('knowledge','查看相关知识与证据')]))}
+    </div></div>`, button('timeline','查看原事项证据',true), `${managementCrumb} / 经营复盘`);
+
+  add('knowledge','knowledge','数据与知识中心','核对权威来源、指标口径、数据质量和正式知识',
+    tabs('knowledge',[['knowledge','来源与质量'],['','指标字典'],['','证据档案'],['','SOP 与案例']]) + layout(
+      panel('数据来源',table(['来源','范围','数据时间','状态'],[
+        ['原系统总账','纳物一店','10:42',pill('可读','good')],['原例行任务','店铺工作台','10:41',pill('可读','good')],
+        ['CEO 目标 / 计划投影','首店','待确认',pill('待接线','warn')],['经营净利成本桥','首店','待复算',pill('口径待核对','warn')]], '数据来源')) +
+      panel('口径与修复入口',rows(['指标数据字典','来源、期间、单位与计算版本',link('finance','查看财务口径')],['原数据导入','按店铺数据范围检查输入与回执'])) ,
+      panel('知识库',rows(['库存回读检查项','关联原证据与适用场景',pill('候选','info')],['正式 SOP','以发布版本及适用范围为准'],['影子知识目录','来源代码快照',pill('影子')]))),
+    button('review','查看经营复盘'));
+
+  add('settings','settings','治理与系统中心','身份权限、审批规则、审计、连接与异常恢复',
+    tabs('settings',[['settings','权限与策略'],['','系统健康'],['','审计与风控'],['','连接管理']]) + layout(
+      panel('身份与操作权限',table(['主体 / 对象','有效范围','状态'],[
+        ['经营店铺','纳物一店 · 400370',pill('平台映射待核准','warn')],['采购经办人','自己的已授权草稿事项',pill('待权威确认')],['CEO V1 兼容','经营快照和优先建议',pill('只读','info')]], '身份与权限')) +
+      panel('审计与系统恢复',rows(['连接状态','按原连接器及最新探测结果'],['执行急停','权限及运行控制待接线',disabled('请求暂停')],['恢复条件','核对在途与外部结果后，由授权主体操作'])) ,
+      panel('审批策略',rows(['业务写入','原动作、店铺、对象、参数、版本和有效期'],['配置优化','按 OA 等级与授权策略分流'],[link('queue','打开审批与异常'),'逐笔处理由任务与协作中心承接']))),
+    button('queue','打开待处理审批',true));
+
+  add('mobile','settings','移动端 · 经营工作台','纳物一店 · 移动 V1 只读样张', layout(
+    `<div class="phone"><header><small>一跨 OS · 店铺 400370</small><h2>经营工作台</h2><p>只读 · 北京时间</p></header>
+    ${panel('经营上下文',rows(['首店 12 月净利目标','口径待复核 · 更新 10:42']))}
+    ${panel('优先事项',rows(['核对采购草稿 PD-027','待处理 · 11 月 20 日']))}
+    ${panel('现有任务',rows(['复核今日选款候选','待确认 · 每日选款']))}
+    ${panel('Agent 进度与回执',rows(['采购协同','草稿已准备 · 更新 10:42']))}
+    ${panel('核心经营指标',rows(['经营净利','暂不可用 · 成本口径待核实']))}
+    ${panel('当前商品',rows(['通勤包内胆示例','待复核 · 选品']))}</div>`,
+    panel('移动端展示范围', rows(['数据时间','区块展示原更新时间'],['指标时效','有有效数据时显示采集与有效期'],['处理工作','回到桌面的原工作入口']))) +
+    note('此样张依据隔离 V1 当前只读契约。') + actions(button('mobile-approval','查看移动审批目标态'),button('mobile-handoff','查看移动接管目标态')),
+    '', `${link('today','经营指挥台')} / 移动经营快照`);
+
+  add('tasks','tasks','任务与协作中心','查看同一个任务账本中的我的工作、公司任务和审批',
+    tabs('tasks',[['tasks','我的工作与公司任务'],['agent-groups','Agent 协作群'],['queue','审批与异常'],['acceptance','结果与验收']]) + layout(
+      panel('工作队列',filter('我负责','我发起','我审批','我关注','公司任务') + table(['Task / 业务对象','负责','状态','下一步'],[
+        [link('production','PR-018 v1 · 商品 P-018'),'商品经办人',pill('<span data-listing-summary>待核对输入</span>','info'),'<span data-listing-next>核对输入</span>'],
+        [link('collaboration',`${purchaseValue('task')} · 采购草稿 PD-027`),'采购经办人',pill(purchaseValue('status'),'info'),purchaseNextLink],
+        [link('market','例行选款'),'增长经办人',pill('待人工确认','info'),'确认候选去留']], '任务中心工作队列')),
+      panel('跨域依赖',rows(['任务 PR-018','商品事实校验 → Listing 校验 → ERP 草稿'],['任务 PO-027','同截点库存证据 → 具体批准 → 回读'],['例行任务','按原例行源保留运行、跳过和漏跑']))),
+    button('queue','打开审批与异常',true));
+
+  const agentGroupExamples = globalThis.agentGroupDemo ?? [];
+  const handoffTypes = {
+    INTENT: ['经营要求','info'], DELEGATED: ['派发任务','info'], ACCEPTED: ['确认接收','good'],
+    DELIVERED: ['已交付 · 待核验','info'], HANDOFF: ['跨 Agent 交接','info'],
+    BLOCKED: ['待补资料','warn'], HUMAN_GATE: ['请求人工审批','warn'],
+  };
+  const evidencePages = {
+    'demo:inventory/400370/INSERT-S/1030': ['supply','查看截点库存样例'],
+    'demo:proposal/PO-027/v2': ['manual','查看 v2 草稿样例'],
+  };
+  const actorMarks = { 'demo-owner': '人', 'ceo-agent': 'CEO', 'purchase-inventory': '采', 'ae-product-design': '设' };
+  const asText = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
+  function agentGroupMessage(event, events) {
+    const [label, tone] = handoffTypes[event.type];
+    const parent = events.find(entry => entry.eventId === event.parentEventId);
+    const references = event.evidence.map(evidence => {
+      const [route, title] = evidencePages[evidence.ref];
+      return `<a class="conversation-link" href="#${route}">${title}</a>`;
+    }).join('');
+    const actor = event.from.kind === 'human' ? 'human' : event.from.id;
+    return `<li data-event="${event.type}" data-sender="${event.from.id}" data-recipient="${event.to.id}">
+      <span class="message-avatar" data-actor="${actor}" aria-hidden="true">${actorMarks[event.from.id]}</span>
+      <div>
+        <div class="agent-message-head"><strong>${event.from.label}</strong><span class="agent-route"><span aria-hidden="true">→</span><span class="sr-only">发给</span> ${event.to.label}</span><time datetime="${event.ts}">${event.ts.slice(11,16)}</time></div>
+        <div class="agent-message-body"><p>${event.note}</p><div class="agent-message-meta">${pill(label,tone)}${event.type === 'HANDOFF' ? pill('CEO 已确认','good') : ''}${references}</div>
+          <details class="agent-message-details"><summary>交接明细</summary><p>第 ${event.seq} 条${parent ? ` · 接续第 ${parent.seq} 条` : ''}</p><p>事件 <code>${event.eventId}</code> · 事项 <code>${event.taskId}</code> · 运行 <code>${event.runId}</code></p><pre class="agent-config-preview" tabindex="0">${asText(JSON.stringify(event.payload,null,2))}</pre></details>
+        </div>
+      </div>
+    </li>`;
+  }
+
+  for (const group of agentGroupExamples) {
+    const members = new Map(group.events.flatMap(event => [event.from,event.to]).map(actor => [actor.id,actor.label]));
+    const groupNav = `<nav class="agent-group-nav" aria-label="事项群"><h2>事项群</h2>${agentGroupExamples.map(item => `<a href="#${item.route}"${group.route === item.route ? ' aria-current="page"' : ''}><strong>${item.title}</strong><small>${item.route === 'agent-groups-purchase' ? purchaseValue('status') : item.state}</small></a>`).join('')}</nav>`;
+    const day = group.events[0].ts.slice(0,10);
+    const dayLabel = new Intl.DateTimeFormat('zh-CN',{ timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric' }).format(new Date(group.events[0].ts));
+    add(group.route,'tasks',group.route === 'agent-groups' ? 'Agent 协作群' : 'Agent 协作群 · 采购草稿','按业务事项查看 Agent 间的委托、交接、接收和等待',
+      `<div class="agent-group-layout">${groupNav}
+          <section class="agent-group-messages" aria-labelledby="group-subject">
+            <div class="agent-group-controls"><div><h2 id="group-subject">${group.title}</h2><p>${group.route === 'agent-groups-purchase' ? `纳物一店 · ${purchaseValue('task')} · ${purchaseValue('draft')} · 当前演练` : `${group.subject} · 协作演示`}</p></div><div class="agent-group-tools"><label class="agent-group-filter" for="agent-group-member"><span class="sr-only">按成员查看</span><select id="agent-group-member"><option value="">全部成员</option>${Array.from(members, ([id,name]) => `<option value="${id}">${name}</option>`).join('')}</select></label><button class="button" type="button" data-group-latest>最新消息</button></div></div>
+            <p class="sr-only" id="agent-group-message-count" role="status"></p>
+            <section class="agent-group-next" aria-labelledby="agent-group-next-title"><div><h3 id="agent-group-next-title">等${group.owner}处理 ${pill(group.state,'warn')}</h3><p>${group.next}</p></div>${button(...group.action)}</section>
+            <div class="agent-group-scroll" id="agent-group-scroll" role="region" aria-label="群消息" tabindex="0"><div class="conversation-day"><time datetime="${day}">${dayLabel} · 北京时间</time></div><ol class="agent-group-stream" id="agent-group-stream">${group.events.map(event => agentGroupMessage(event,group.events)).join('')}</ol></div>
+          </section>
+      </div>`, '', `${link('tasks','任务与协作中心')} / Agent 协作群`);
+  }
+
+  add('queue','tasks','审批与异常队列','采购协作演练 · 按当前责任人办理',
+    tabs('queue',[['tasks','我的工作与公司任务'],['queue','审批与异常'],['acceptance','结果与验收']]) +
+    '<div id="purchase-queue" class="stack"></div>');
+
+  add('acceptance','tasks','任务结果与验收','PO-027 · 回执、独立核验与效果观察',
+    tabs('acceptance',[['tasks','我的工作与公司任务'],['queue','审批与异常'],['acceptance','结果与验收']]) + purchaseSlot,
+    '', `${link('tasks','任务与协作中心')} / 结果与验收`);
+
+  const productDetailTabs = id => tabs(id,[['product-lifecycle','商品生命周期'],['production','商品事实与图片'],['listing-run',id === 'listing-run' ? '手动运行 Listing' : '关键词与 Listing'],['listing-draft','ERP 计划与回读']]);
+  const lifecycleRuns = {
+    enrollment: {
+      label: '11/17 上架回读', batch: 'PLM-DEMO-1117', time: '11 月 17 日 · 收到刊登回执', previous: '未入观察',
+      sellableDays: 1, sales: 2, stock: { available: 48, demand: 24, inbound: 0, late: false },
+      trigger: '上品 Workflow 回读刊登成功且已可售，建立商品、店铺、Listing 与 SKU 的关联。',
+    },
+    daily: {
+      label: '11/19 每日采集', batch: 'PLM-DEMO-1119', time: '11 月 19 日 · 日快照齐备', previous: 'E 新品观察',
+      sellableDays: 3, sales: 6, stock: { available: 48, demand: 32, inbound: 0, late: false },
+      trigger: '平台销售量与刊登记录、仓库可用量及到货证据按同一日界对齐。',
+    },
+    intervention: {
+      label: '11/20 供给干预', batch: 'PLM-DEMO-1120', time: '11 月 20 日 · 10:30 库存截点', previous: 'E 新品观察',
+      sellableDays: 3, sales: 6, stock: { available: 24, demand: 48, inbound: 12, late: true },
+      trigger: '收到当日库存变化；可售天数和销量仍采用已完整采集至 11 月 19 日的记录。',
+    },
+    missing: {
+      label: '11/21 采集缺数', batch: 'PLM-DEMO-1121', time: '11 月 21 日 · 当日快照不完整', previous: 'E 新品观察',
+      sellableDays: null, sales: null, stock: null,
+      trigger: '平台已回读刊登，仓库日快照未到；当期有效可售日与可比销量窗口待核对。',
+    },
+  };
+  const productStages = {
+    unresolved: {
+      label: '待判定', owner: '生命周期 Agent · 渠道运营及供应链履约补证',
+      check: '同一店铺、Listing 与 SKU 的刊登回执和逐日可售证据待核对。',
+      act: '先核对平台刊登状态、实际可售记录及销量口径。供给异常沿原授权处理。',
+      verify: '能回查原刊登 ID、回执时间、SKU 映射及可售日证据；仍缺的证据单独登记。',
+      review: '证据齐备后按已批准策略重新评估。待判定期间保留可核实的正式记录。',
+      next: ['listing-draft','查看刊登前的 ERP 草稿与回读'],
+    },
+    observation: {
+      label: 'E 新品观察', owner: '商品经营 · 渠道运营与供应链履约协作',
+      check: '有上架回执且已可售，核对实际有效可售日。草案默认观察 21 个有效可售日。',
+      act: '记录累计支付件数、近 7 日趋势和断货日。根据真实需求做小批供给准备。',
+      verify: '保留同口径销量、可售日、缺货记录和已批补货回执。',
+      review: '满足经批准的毕业条件可进入 G；观察期结束后依证据评估 C、D 或延长观察。',
+      next: ['sales-item','查看经营信号与观察窗'],
+    },
+    growth: {
+      label: 'G 成长', owner: '商品经营 · 供应链履约与营销增长协作',
+      check: '观察期证据及销量趋势支持成长；从长尾或沉睡回升时同样核对恢复证据。',
+      act: '按趋势核对供货能力、库存覆盖和履约风险，分辨流量、转化和断供。',
+      verify: '回读到货、实际可售与履约，按同口径复查销量及利润护栏。',
+      review: '增长保持则继续。持续下滑时按批准的观察窗复查，必要时进入降级评估。',
+      next: ['supply','查看供给和库存证据'],
+    },
+    longtail: {
+      label: 'C 长尾', owner: '商品经营 · 财务与经营智能及供应链履约协作',
+      check: '有效可售天数、尾量需求及成本数据可复核，符合长尾条件。',
+      act: '按真实需求与利润核对尾量补货；出现恢复信号时安排小范围验证。',
+      verify: '留存尾量销量、缺货、利润口径和本轮供给处置结果。',
+      review: '尾量稳定则维持；恢复信号进入增长观察，持续低迷再评估沉降。',
+      next: ['finance','查看成本及利润口径'],
+    },
+    dormant: {
+      label: 'D 沉睡', owner: '商品经营 · 供应链履约、客服与财务协作',
+      check: '有足够可售证据支持沉降，已核对供给或采集异常。',
+      act: '按获批的沉睡策略停止主动备货，核对余货、未完订单及售后。',
+      verify: '检查采购策略、库存和售后收尾；涉及下架或库存处置时查具体批准和平台回执。',
+      review: '出现恢复信号则重新观察；另行决定停售时，完成订单、库存、售后和结算收尾后归档。',
+      next: ['delivery','查看售后与质量反馈入口'],
+    },
+  };
+
+  add('product-lifecycle','business','商品生命周期','通勤内胆包 P-018 · SKU INSERT-S · 纳物一店 400370',
+    productDetailTabs('product-lifecycle') + `<div class="stack">
+      <section class="panel" aria-labelledby="plm-run-title">
+        <div class="scenario-heading"><div><h2 id="plm-run-title">商品生命周期 Agent</h2><p class="muted">商品经营负责 · 刊登回读后建档，每日数据齐备时按规则更新候选标签</p></div>${pill('影子回放样例','info')}</div>
+        <ol class="plm-agent-flow" aria-label="单品经营流程"><li>刊登回读</li><li>每日采集</li><li>规则判定与贴标</li><li>运营干预</li><li>回执与效果复评</li></ol>
+        <fieldset class="scenario-choices"><legend>回看 Agent 的运行记录</legend><div class="scenario-options">${Object.entries(lifecycleRuns).map(([id,run]) => `<label><input type="radio" name="lifecycle-run" value="${id}">${run.label}</label>`).join('')}</div></fieldset>
+      </section>
+      <p class="sr-only" role="status" id="plm-run-announcement"></p><div class="stack" id="plm-run-result"></div>
+      <section class="panel" aria-labelledby="plm-current-title">
+        <div class="scenario-heading"><div><h2 id="plm-current-title">商品现有记录</h2><p class="muted">正式阶段待判定 · 正式规则与数据待接入</p></div></div>
+        <dl class="plm-dimensions">
+          <div><dt>开发与生产</dt><dd data-listing-summary>待核对输入</dd><small>任务 PR-018 v1</small></div>
+          <div><dt>平台刊登</dt><dd>待核验</dd><small>需要平台 Listing ID 与状态回执</small></div>
+          <div><dt>商品生命周期</dt><dd>待判定</dd><small>需要逐日可售与销量证据</small></div>
+          <div><dt>经营诊断</dt><dd>供给异常样例</dd><small>${link('supply','查看同截点库存')}</small></div>
+          <div><dt>库存策略</dt><dd>正式策略待核对</dd><small>采购沿用原规则与授权</small></div>
+        </dl>
+      </section>
+      <details class="panel plm-rules">
+        <summary>查看 E / G / C / D 阶段规则</summary>
+        <fieldset class="scenario-choices"><legend>查看阶段规则</legend><div class="scenario-options">${Object.entries(productStages).map(([id,stage]) => `<label><input type="radio" name="product-stage" value="${id}">${stage.label}</label>`).join('')}</div></fieldset>
+        <p class="plm-guidance">PLM F0 草案默认观察 21 个有效可售日；E→G 的近 7 日阈值和 C/D 分流边界待确认。</p>
+        <p class="sr-only" role="status" id="plm-announcement"></p><div id="plm-stage-result"></div>
+      </details>
+      <div id="plm-intervention-example" hidden>${panel('示例 · INSERT-S 供给异常如何闭环', history([
+        ['发现缺口', '10:30 样例截点显示现货 24 件、需求 48 件，到货时间晚于需求。<br>'+link('supply','查看原库存样张')],
+        ['决定及办理', 'CEO 提高供给优先级，采购经办人沿用 PO-027 和 PD-027 v2。具体采购草稿须由经营者批准。<br>'+link('agent-groups-purchase','查看交接')+' · '+link('approval','查看审批样张')],
+        ['回读和验收', '按原操作回读 DXM-D027 后，独立核对店铺、SKU 与数量。样例仍待独立核验。<br>'+link('acceptance','打开验收样张')],
+        ['效果复评', '到货后记录缺货天数、有效可售日和同口径支付件数，按原计划窗口复评阶段并记录下一轮动作。<br>'+link('review','查看经营复盘')],
+      ]))}</div>
+      ${panel('刊登前后关联工作',rows(
+        [link('opportunity','选品与立项'),'保留 OPP-018 的候选证据、批准记录与商品关联。'],
+        [link('production','开发、事实与质检'),'在 PR-018 内核对样品、规格、图片与兼容证据。'],
+        [link('listing-draft','刊登与平台回读'),'保留草稿和平台 Listing 的各自 ID 与回执。'],
+        [link('delivery','售后与质量反馈'),'退件和投诉带原订单与 SKU 回到商品整改，整改结果进入下轮观察。']))}
+    </div>`, button('production','打开商品生产详情'), `${link('product','商品业务')} / 商品生命周期`);
+
+  add('production','business','商品生产详情','P-018 · PR-018 v1 · 通勤内胆包 · 纳物一店',
+    productDetailTabs('production') + layout(
+      panel('当前处理 · 商品图片',`<div class="production-photo"><img class="product-photo" src="sample-product.jpg" alt="黑色内胆包俯视图"><div class="stack"><div><strong>内胆包俯视图</strong><p class="muted">原项目图片 · 评审样例</p></div>${facts([['已确认','图片与对象对应'],['待核对','尺寸与兼容证据']])}${filter('保留原图','翻译','局部优化','重新设计','补图')}</div></div>`) +
+      panel('后续生产阶段',history([['关键词与 Listing','确认目标词与平台必填字段'],['质量验收与 ERP 计划','核对商品身份、标题、SKU 与素材映射'],['店小秘待审核草稿','原执行器按授权保存，只读回 Draft ID 及字段供核验']])),
+      panel('事实检查器',rows(['商品身份','已锁定 P-018',pill('样例','info')],['SKU / BOM','关联 INSERT-S'],['Listing 状态','<span data-listing-summary>待核对输入</span>',link('listing-run','查看当前步骤')],['当前专业协助','使用当前商品、店铺与任务',disabled('唤起商品 Agent')])) +
+      panel('任务与风险',rows([link('tasks','回到任务与协作中心'),'按原 PR-018 跟进']) + notice('草稿创建与平台发布有各自授权与回执。'))),
+    '', `${link('product','商品业务')} / 商品生产`);
+
+  add('listing-run','business','手动运行 Listing','本地演练 · 纳物一店 400370 · 通勤内胆包 P-018 · 任务 PR-018 v1',
+    productDetailTabs('listing-run') + layout(
+      '<div id="listing-controls" class="stack"></div>',
+      panel('工作流与对象',facts([['业务责任','商品经营'],['发起方式','人工选择并启动已授权步骤'],['商品 / SKU','P-018 / INSERT-S'],['运行范围','演示任务，不连接真实运行服务']])) +
+      panel('店小秘草稿',rows(['本页产物','Listing 内容与校验结果'],['后续处理','草稿写入走具体审批及外部回读']))),
+    button('production','返回商品详情'), `${link('product','商品业务')} / ${link('production','商品生产')} / 手动运行`);
+
+  add('listing-draft','business','商品草稿 · ERP 计划与回读','P-018 · PR-018 v1 · 纳物一店 · 商品生产首条验证链',
+    productDetailTabs('listing-draft') + layout(
+      panel('ERP 字段计划',`<div class="stack">${facts([['商品','P-018 · 通勤内胆包'],['责任角色','商品经营'],['渠道对象','纳物一店 · AliExpress'],['计划范围','店小秘待审核草稿']])}${table(['字段或对象','计划值','证据','状态'],[
+        ['目标店铺','400370','店铺身份权威','待核准'],['标题','<span data-listing-erp-title>Felt Bag Organizer Insert</span>','商品事实与 Listing v1','待复核'],['SKU','INSERT-S','商品和 SKU 映射','待核验'],['素材','内胆图 · 俯视','图片及 SKU 映射','待核验']], 'ERP 字段计划')}${actions(disabled('申请草稿保存批准'),button('queue','查看审批队列样张'))}</div>`) +
+      panel('外部回读与独立验收',rows(['待回读对象','Draft ID、真实店铺、标题、SKU、素材映射'],['待保存前','草稿目标和映射需核对，查看原计划差异'],['部分成功或超时','保持原操作号，回读各项；已有草稿保留原记录'])),
+      panel('独立治理检查',rows(['实际执行','复用授权的确定性服务与原业务流程'],['具体批准','对象、动作、参数、有效期与版本'],['市场发布','继续由人工按平台现有流程裁决'],['回执状态','演示计划 · 未提交平台',pill('未执行')]))),
+    button('production','返回商品生产'), `${link('product','商品业务')} / ERP 草稿计划`);
+
+  add('opportunity','business','新品机会详情','OPP-018 · 通勤包内胆 · 等待采纳决定', layout(
+    panel('机会与证据',facts([['信号','每日选款候选'],['证据等级','待补可比样本'],['适用店铺','纳物一店'],['预计动作','核对尺寸、价格带及供给']])) +
+    panel('立项检查',rows(['市场依据','核对平台样本与数据期间'],['供应和质量','供应商报价、样品和合规材料'],['采纳后','按同一机会关联 Product ID',link('production','查看商品生产样张')])),
+    panel('决策',notice('补齐供给和质量证据后，由经营者裁决采纳、搁置或退回。','warn') + actions(disabled('记录决定')))),
+    '', `${link('market','增长与产品开发')} / 新品机会`);
+
+  add('sales-item','business','运营动作详情','SKU INSERT-S · 曝光异常与后续观察', layout(
+    panel('事实与拟议动作',rows(['事实','两周曝光的来源期间尚未对齐',pill('待核查','warn')],['分析假设','活动变化可能影响流量'],['下一步','核对活动、站点、曝光及转化率再决定'])) +
+    panel('效果观察',facts([['基线','待同口径复核'],['主指标','曝光、转化'],['护栏','贡献利润与投放成本'],['观察窗','由原计划确定']])),
+    panel('操作范围',rows(['活动与运营池','从原渠道执行'],['定价与投放','提交须检查权限、范围与预算'],[link('review','查看经营复盘'),'对照原计划与实际证据']))),
+    '', `${link('sales','运营业务')} / 运营动作`);
+
+  add('case','business','客户问题详情','CASE-031 · 关联订单与退件证据样张', layout(
+    panel('客户事项',facts([['原平台','AliExpress'],['订单','ORDER-091 · 样例'],['当前状态','待补证据'],['负责','客服经办人']])) +
+    panel('处理与反馈',history([['客户问题','平台配件质量反馈'],['退件质检','关联退件 ID 与证据，等待仓库'],['根因与改进','缺陷核实后关联商品整改任务'],['平台结果','按原渠道回读处置结论并独立核验']])),
+    panel('证据与权限',rows(['客户信息','只展示必要业务摘要'],['退款或处置','按原审批范围'],['联系人','客服经办人，仓库与商品协作']))),
+    '', `${link('delivery','客服与风险')} / 客户问题`);
+
+  add('reconciliation','business','结算对账详情','SETTLE-017 · 账期与成本桥样张', layout(
+    panel('核对明细',table(['科目','来源','当前结果'],[['平台结算','结算账单','待匹配原订单'],['采购与包装','采购 / 仓储','部分成本缺项'],['净利与现金流','财务权威','口径待核准']], '结算对账明细')) +
+    panel('差异处置',history([['锁定口径','同店铺、币种、账期与结算对象'],['补齐成本','关联 SKU/BOM、费用归集和凭证'],['对账复核','由独立主体复算与留证']])),
+    panel('经营使用',rows(['目标差距','待成本和账期完整'],['现金风险','有原数据后再判断'],[link('goals','查看经营管理'),'返回目标和资源决策']))),
+    '', `${link('finance','财务业务')} / 结算对账`);
+
+  add('mobile-approval','tasks','移动端 · 具体审批','目标态设计 · 审批对象与桌面使用同一权威记录', layout(
+    `<div class="phone target-mobile"><header><small>纳物一店 400370 · PO-027</small><h2>核对采购草稿</h2><p>APR-027 · PD-027 v2 · 11:30 到期</p></header>
+    ${panel('本次允许',rows(['创建店小秘采购草稿','18 件 · 保存后按原操作回读']))}
+    ${panel('参数及证据',rows(['INSERT-S · 12 件','10:30 同截点库存与需求'],['INSERT-M · 6 件','10:30 同截点库存与需求'],['影响','草稿等待核验，后续采购另授权']))}
+    ${notice('内容、店铺、版本或有效期变化后重新审批。','warn')}
+    <div class="bottom-actions">${disabled('退回补证')}${disabled('批准本草稿')}</div></div>`,
+    panel('审批连续性',rows([link('approval','对应桌面审批 APR-027'),'同一 Task ID、草稿版本与审批主体'],['当前移动 V1','只读快照；此页是产品目标态'],['批准反馈','以权威批准回执更新，执行状态独立']))),
+    button('mobile','返回移动工作台'));
+
+  add('mobile-handoff','tasks','移动端 · 异常与接管','目标态设计 · 先核实在途，再办理接管', layout(
+    `<div class="phone target-mobile"><header><small>纳物一店 400370 · PO-027</small><h2>外部操作结果待确认</h2><p>执行者持有 · OP-027</p></header>
+    ${panel('最近证据',rows(['10:51 · 请求超时','店小秘渠道结果待回读'],['安全点','在途尚未核清']) )}
+    ${panel('接管状态',notice('当前等待核清原操作。权威确认安全点后才能移交。','warn'))}
+    <div class="bottom-actions">${disabled('查询原操作')}${disabled('申请人工接管')}</div></div>`,
+    panel('恢复路径',rows([link('timeline','查看桌面运行轨迹'),'核对原操作及独立证据'],['完成移交','显示实际持有者与交接回执'],['交回','重读最近版本及有效权限']))),
+    button('mobile','返回移动工作台'));
+
+  add('plan-preview','goals','经营计划预览','CEO 协作目标态 · 纳物一店 · 商品生产计划样例', layout(
+    panel('计划和验收标准',facts([['对象','P-018 · PR-018'],['企业经营者','审批目标及范围'],['CEO Agent','计划和跨角色协调'],['验收','店小秘待审核草稿及独立回读']])) +
+    panel('任务分工',table(['阶段','业务责任','执行能力','前置门禁'],[
+      ['事实与素材核对','商品经营','商品经办人 / 专业 Agent','尺寸证据与商品身份'],['Listing 与 ERP 字段计划','商品经营 · 渠道运营协作','生产 Workflow','草稿字段及映射验收'],['保存草稿与回读','商品经营','获授权的确定性执行服务','单独批准具体店铺、内容与有效期']], '计划预览分工')),
+    panel('独立治理',rows(['人工作出重大决定','目标、预算、安全线及授权范围'],['当前依赖','正式 Task、派单和授权接线'],['批准计划','按有权主体范围核验'],['业务审批','外部保存另按具体操作批准']) + actions(disabled('确认并授权计划')))),
+    button('tasks','查看任务中心样张'), `${link('goals','经营管理')} / 计划预览`);
+
+  add('operating-model','today','AI 原生 OPC 公司经营逻辑','以经营责任和独立治理串联七个区域的工作', layout(
+    panel('经营关系图','<img class="reference" src="operating-model-reference.png" alt="Human 企业经营者与 CEO Agent 双向协同。CEO Agent 协调六个业务责任角色，使用专业 Agent、Workflow 和确定性执行服务连接真实经营系统。独立治理控制层贯穿所有角色与执行过程。">') +
+    panel('三大用户旅程',`<div class="stack"><div><h3>CEO 经营管理</h3><div class="actions">${button('today','经营事实')}${ceoButton('CEO 对话')}${button('goals','Human 经营决策')}${button('review','经营复盘')}</div></div><div><h3>CEO 组织协作</h3>${journey(['plan-preview','预览计划'],['tasks','任务和责任'],['collaboration','交接与执行'],['queue','审批与异常'],['acceptance','独立验收'])}</div><div><h3>直接进入业务台</h3>${journey(['business','业务中心'],['product','商品工作队列'],['listing-run','手动运行 Listing'],['listing-draft','ERP 计划与回读'])}</div></div>`),
+    panel('六个业务责任角色', rows(...responsibilities.map(([id,name,detail]) => [link(id,name),detail]))) +
+    panel('贯穿各环节',rows([link('settings','独立治理控制层'),'身份、权限、审批、审计、风险拦截、暂停和人工接管'],[link('agents','执行能力'),'专业 Agent、Workflow、确定性执行服务'],[link('knowledge','经营系统与证据'),'店铺、商品、订单、库存、采购、物流、客户与财务']))),
+    button('today','进入经营指挥台',true));
+  // End screen definitions
+  const navigation = document.getElementById('workspace-nav');
+  const picker = document.getElementById('page-select');
+  const main = document.getElementById('main');
+  const listingRun = { scope: 'full', dimensions: '', evidence: '', status: 'setup', title: '', description: '' };
+  const listingStatus = () => ({setup: '待核对输入', review: 'Listing 待人工校验', saved: 'Listing 样例已保存'}[listingRun.status]);
+  let workflowView = 'operating';
+  let operatingCase = 'supply';
+  let cockpitSnapshot = 'current';
+  let productStage = 'unresolved';
+  let lifecycleRun = 'intervention';
+  let selectedConfigAgent = agentConfigEntries[0]?.id;
+  const selectedConfigFiles = new Map();
+
+  let purchaseStorage;
+  try { purchaseStorage = window.sessionStorage; } catch { /* Restricted storage is optional for a gallery. */ }
+  const purchaseWalkthrough = globalThis.createPurchaseWalkthrough(purchaseStorage);
+  const purchaseClock = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const purchaseTime = value => purchaseClock.format(new Date(value));
+  const purchaseStatus = {
+    draft: ['草稿已保存 · 待提审','manual','核对并提交审批','采购经办人','核对已保存数量及库存证据后，发起具体审批。'],
+    pending: ['待具体审批','approval','打开采购草稿审批','经营者','核对店铺、SKU、数量、版本和有效期后决定是否批准。'],
+    approved: ['已批准 · 待模拟提交','approval','打开已批准草稿','采购经办人','批准已绑定这版草稿。由经办人另行确认模拟提交。'],
+    unknown: ['结果未知','timeline','按原操作号查询','执行服务','模拟请求超时。查同一个操作号，等待回读。'],
+    readback: ['草稿已回读 · 待独立核验','acceptance','打开独立核验','独立核验员','逐项对照批准范围与回执的店铺、草稿版本、SKU 和数量。'],
+    verified: ['独立核验通过','acceptance','查看已核验结果','商品经营','草稿已核验。实际供给和销量留待观察。'],
+  };
+  const purchaseEventNames = {
+    saved: ['草稿保存','采购经办人','CEO Agent'], requested: ['请求具体审批','CEO Agent','经营者'],
+    approved: ['批准指定版本','经营者','采购经办人'], returned: ['退回修改','经营者','采购经办人'],
+    unknown: ['模拟提交结果未知','采购经办人','执行服务'], readback: ['按原操作回读草稿','执行服务','独立核验员'],
+    verified: ['独立核验通过','独立核验员','CEO Agent'],
+  };
+
+  function purchaseSummary() {
+    const state = purchaseWalkthrough.getState();
+    const [status,route,label,owner,reason] = purchaseStatus[state.stage];
+    const receipt = state.operation?.receipt;
+    return {
+      ...state, status, route, label, owner, reason,
+      task: `${state.taskId} v${state.version}`, draft: `${state.draftId} v${state.version}`,
+      deadline: state.request ? `${purchaseTime(state.request.expiresAt)}${state.expired ? ' · 已到期' : ''}` : '待发起',
+      execution: receipt ? `${receipt.id} 已回读` : state.operation ? `${state.operation.id} · 结果未知` : '等待模拟提交',
+      verification: state.checked ? '独立核验通过' : receipt ? '待独立核验' : '待回读',
+    };
+  }
+
+  function purchaseAction(id, label, view, primary = false) {
+    return `<button type="button" class="button${primary ? ' primary' : ''}" data-purchase-action="${id}" data-version="${view.version}" data-request="${view.request?.id ?? ''}" data-operation="${view.operation?.id ?? ''}">${label}</button>`;
+  }
+
+  function purchaseHistory(view) {
+    return history(view.events.map(entry => {
+      const [title, actor] = purchaseEventNames[entry.type];
+      const detail = entry.detail ? ` · ${entry.type === 'saved' ? '旧审批已失效 ' : ''}${asText(entry.detail)}` : '';
+      return [`${purchaseTime(entry.at)} · ${title}`,`${actor} · PD-027 v${entry.version}${detail}`];
+    }));
+  }
+
+  function renderPurchaseSurface(view) {
+    const slot = document.getElementById('purchase-work-surface');
+    if (!slot) return;
+    const action = (id,label,primary) => purchaseAction(id,label,view,primary);
+    const next = () => button(view.route,view.label,true);
+    const quantityTable = (quantities, editable = false) => table(['SKU','数量（件）','依据'],view.skus.map((sku,index) => [sku,
+      editable ? `<input class="purchase-quantity" type="text" inputmode="numeric" maxlength="16" aria-label="${sku} 数量" data-purchase-quantity="${index}" data-version="${view.version}">` : quantities[index],
+      '同截点库存与需求']), '采购草稿明细');
+    const header = `<section class="panel" aria-label="当前采购演练"><div class="scenario-heading"><div><h2>${view.task} · ${view.draft}</h2><p class="muted">纳物一店 ${view.storeId} · 当前演练</p></div>${pill(view.status,view.checked ? 'good' : 'info')}</div><p id="purchase-feedback" role="status">${view.dirty ? '有未保存的数量调整。' : view.reason}</p>${actions(ceoButton('问 CEO 这项进度','purchase'))}</section>`;
+    let body = '';
+    if (activePage === 'manual') {
+      const controls = view.canEdit ? actions(action('validate','校验明细'),action('save','保存草稿',true),action('reset','恢复已保存数量'),
+        view.stage === 'draft' ? action('request','提交审批') : button('approval','查看当前审批')) : actions(next());
+      body = layout(panel('补货明细',`<div class="stack">${quantityTable(view.quantities,view.canEdit)}${controls}</div>`),panel('库存凭证',rows([link('supply','查看原库存样张'),'10:30 · 自建仓与官仓'])+notice('演练校验数量格式。正式采购上限和数量策略由原业务服务校验。')));
+    }
+    if (activePage === 'approval') {
+      const request = view.request;
+      const approvals = view.stage === 'pending' ? actions(action('approve','批准这份草稿',true),action('return','退回修改'),button('manual','回到人工编辑'))
+        : view.stage === 'approved' ? actions(action('submit','模拟提交店小秘草稿',true),button('manual','回到人工编辑'))
+          : view.stage === 'draft' ? actions(button('manual','返回草稿并提审',true)) : actions(next());
+      body = layout(panel('具体审批内容',`<div class="stack">${facts([['绑定草稿',view.draft],['审批编号',request?.id ?? '尚未申请'],['有效期',view.deadline],['允许动作','仅创建店小秘待审核草稿（演练）']])}${quantityTable(request?.quantities ?? view.quantities)}${approvals}</div>`),
+        panel('批准和执行',rows(['审批版本',view.draft],['当前办理',view.status],['当前责任',view.owner]) + notice('保存新版本会使旧审批失效。批准后由经办人另行模拟提交。','warn')));
+    }
+    if (activePage === 'collaboration' || activePage === 'timeline') {
+      const nextAction = view.stage === 'unknown' ? action('lookup','查询原操作',true) : next();
+      const first = activePage === 'timeline' ? '办理事件' : '工作交接';
+      body = layout(`<div class="stack">${panel(first,purchaseHistory(view))}${results(view.execution,view.verification,'待观察')}</div>`,
+        panel('当前等谁处理',rows([view.owner,view.reason],['原操作号',view.operation?.id ?? '尚未提交'])+actions(nextAction,button('acceptance','查看结果与验收'))));
+    }
+    if (activePage === 'acceptance') {
+      const receipt = view.operation?.receipt;
+      const evidence = receipt ? facts([['操作号',view.operation.id],['样例原回执',receipt.id],['批准店铺 / 版本',`${view.storeId} / v${view.request.version}`],['回读店铺 / 版本',`${receipt.storeId} / v${receipt.version}`]]) +
+        table(['SKU','批准数量（件）','回读数量（件）'],view.skus.map((sku,index) => [sku,view.request.quantities[index],receipt.quantities[index]]),'批准与回读对照') : notice('原回执尚未取得。请沿当前办理步骤继续。','warn');
+      const verify = view.stage === 'readback' ? `<fieldset class="purchase-checks"><legend>独立核验员（演练）</legend><label><input type="checkbox" id="purchase-check-store">店铺、草稿身份及版本与批准一致</label><label><input type="checkbox" id="purchase-check-qty">SKU 与数量逐项一致</label></fieldset>${actions(action('verify','记录独立核验',true))}` : actions(view.checked ? button('review','查看经营复盘') : next());
+      body = layout(`<div class="stack">${results(view.execution,view.verification,'待观察')}${panel('回执与核对',`<div class="stack">${evidence}${verify}</div>`)}</div>`,
+        panel('经营效果复评',rows(['观察条件','到货后核对库存覆盖、缺货与同口径销售量。'],[link('timeline','查看原操作轨迹'),'验收草稿与验证经营效果各保留证据。'])));
+    }
+    slot.innerHTML = header + body;
+    for (const field of slot.querySelectorAll('[data-purchase-quantity]')) field.value = view.edits[Number(field.dataset.purchaseQuantity)];
+  }
+
+  function renderPurchaseViews() {
+    const view = purchaseSummary();
+    for (const field of main.querySelectorAll('[data-purchase-field]')) field.textContent = view[field.dataset.purchaseField];
+    for (const anchor of main.querySelectorAll('[data-purchase-next]')) {
+      anchor.href = '#' + view.route;
+      anchor.textContent = view.label;
+    }
+    const queue = document.getElementById('purchase-queue');
+    if (queue) {
+      const pending = view.stage === 'pending';
+      const item = rows([view.draft,view.owner+' · '+view.status],['下一步',view.reason],['审批时限',view.deadline]);
+      queue.innerHTML = panel('需要你决定',pending ? item + button('approval','核对本版申请',true) : '<p>当前演练没有等待经营者批准的申请。</p>')
+        + panel('岗位正在办理', pending ? '采购经办人等待本版审批结果。' : item + button('collaboration','查看原事项'))
+        + panel('只需关注',rows([link('listing-draft','PR-018 · 商品草稿'),'商品经办人补齐事实与店铺依据'],[link('product','批次 B-218 · SKU 结果待确认'),'按原操作回读后再判断是否介入']));
+    }
+    renderPurchaseSurface(view);
+    renderPurchaseGroup(view);
+  }
+
+  function renderPurchaseGroup(view) {
+    if (activePage !== 'agent-groups-purchase') return;
+    const picker = document.getElementById('agent-group-member');
+    const members = [...new Set(view.events.flatMap(entry => purchaseEventNames[entry.type].slice(1)))];
+    picker.replaceChildren(new Option('全部成员',''),...members.map(name => new Option(name,name)));
+    document.querySelector('.conversation-day').textContent = '当前办理记录 · 北京时间';
+    document.getElementById('agent-group-stream').innerHTML = view.events.map(entry => {
+      const [title,from,to] = purchaseEventNames[entry.type];
+      return `<li data-event="${entry.type}" data-sender="${from}" data-recipient="${to}">
+        <span class="message-avatar" aria-hidden="true">${from === 'CEO Agent' ? 'CEO' : from[0]}</span><div>
+        <div class="agent-message-head"><strong>${from}</strong><span class="agent-route">→ ${to}</span><time>${purchaseTime(entry.at)}</time></div>
+        <div class="agent-message-body"><strong>${title}</strong><p>PD-027 v${entry.version}${entry.detail ? ` · ${asText(entry.detail)}` : ''}</p><details class="agent-message-details"><summary>办理明细</summary><p>${view.taskId} · ${asText(entry.at)}</p>${link('timeline','查看当前事项的办理事件')}</details></div></div>
+      </li>`;
+    }).join('');
+    document.querySelector('.agent-group-next').innerHTML = `<div><h3 id="agent-group-next-title">${view.owner} ${pill(view.status,'info')}</h3><p>${view.draft} · ${view.reason}</p></div>${button(view.route,view.label)}`;
+  }
+
+  function renderLifecycleRun(announce = false) {
+    const run = lifecycleRuns[lifecycleRun];
+    const { stock, sellableDays, sales } = run;
+    const complete = stock !== null && sellableDays !== null && sales !== null;
+    const stillObserving = complete && sellableDays < 21 && sales < 10;
+    const lifecycleTag = stillObserving ? 'E 新品观察' : '待判定';
+    const shortage = complete ? Math.max(0,stock.demand - stock.available - (stock.late ? 0 : stock.inbound)) : 0;
+    const ruleReason = !complete
+      ? '日快照缺项，阻断本轮正式变更。保留上次可核对的标签和证据。'
+      : stillObserving ? '有效可售日不足 21 天且累计销量不足 10 件，按草案继续 E 期。' : '进入转段复核，等待已批准阈值和完整证据。';
+    const intervention = !complete
+      ? { title: '补齐当日数据', text: '交给数据采集流程补回当日仓库快照，再运行同一窗口。现有事项按原证据跟进。', action: ['knowledge','查看数据来源与质量'] }
+      : shortage > 0
+        ? { title: '供给干预 · PO-027', text: `需求时点缺口 ${shortage} 件，交供应链履约核对到货与补货。沿用 PD-027 v2，按原审批办理；到货后复查覆盖和有效可售日。`, action: ['approval','查看原采购草稿审批'] }
+        : { title: '继续每日观察', text: '本轮可覆盖需求。保留观察记录，待下一次日快照或库存变化重新判断。', action: ['sales-item','查看经营观察入口'] };
+    const stockEvidence = complete
+      ? `可用 ${stock.available} 件 · 需求 ${stock.demand} 件 · 确认在途 ${stock.inbound} 件${stock.late ? '（晚于需求）' : ''}`
+      : '仓库当日快照缺失 · 需求覆盖待核对';
+    document.getElementById('plm-intervention-example').hidden = shortage === 0;
+    document.getElementById('plm-run-result').innerHTML = `<section class="panel plm-intervention" aria-labelledby="plm-intervention-title" data-urgent="${!complete || shortage > 0}">
+      <div class="scenario-heading"><div><h2 id="plm-intervention-title">${intervention.title}</h2><p>${intervention.text}</p></div>${pill('Agent 下一步','info')}</div>${actions(button(...intervention.action,shortage > 0))}
+    </section><div class="plm-run-columns">
+      <section class="panel" aria-labelledby="plm-evidence-title"><h2 id="plm-evidence-title">本次采集证据</h2><p>${run.time} · ${run.batch}</p><p class="muted">${run.trigger}</p>${rows(
+        ['平台刊登','回读样例 DEMO-L-018',link('listing-draft','查看回读要求')],
+        ['有效可售日 / 累计销量',complete ? `${sellableDays} 天 / ${sales} 件` : '当期窗口待核实'],
+        ['可用库存 / 需求',stockEvidence,link(complete ? 'supply' : 'knowledge','查看来源样张')])}</section>
+      <section class="panel" aria-labelledby="plm-tags-title"><h2 id="plm-tags-title">规则命中与标签</h2><p class="muted">PLM F0 草案 · 本轮候选结果</p>${rows(
+        ['商品阶段',`${run.previous} → ${lifecycleTag}`,pill(lifecycleTag,stillObserving ? 'info' : 'warn')],
+        ['经营诊断',!complete ? '数据缺失' : shortage > 0 ? '供给受阻' : '供给暂可覆盖'],
+        ['判定依据',ruleReason])}</section>
+    </div>`;
+    if (announce) document.getElementById('plm-run-announcement').textContent = `${run.label}，${lifecycleTag}。${intervention.title}。`;
+  }
+
+  function renderProductStage(announce = false) {
+    const stage = productStages[productStage];
+    document.getElementById('plm-stage-result').innerHTML = `<section class="panel plm-stage" aria-labelledby="plm-stage-title">
+      <div class="scenario-heading"><div><h2 id="plm-stage-title">${stage.label} · ${productStage === 'unresolved' ? '补证路径' : '阶段闭环'}</h2><p class="muted">${stage.owner}</p></div></div>
+      <dl class="plm-stage-grid"><div><dt>进入条件与证据</dt><dd>${stage.check}</dd></div><div><dt>本阶段经营动作</dt><dd>${stage.act}</dd></div><div><dt>完成凭证</dt><dd>${stage.verify}</dd></div><div><dt>复评与下一阶段</dt><dd>${stage.review}</dd></div></dl>
+      ${actions(button(...stage.next,true))}
+    </section>`;
+    if (announce) document.getElementById('plm-announcement').textContent = `已展示 ${stage.label} 的条件、动作、完成凭证和复评路径。`;
+  }
+
+  function renderCockpit(announce = false) {
+    const current = cockpitSnapshot === 'current';
+    const purchase = purchaseSummary();
+    const snapshot = current ? {
+      ...cockpitSnapshots.replan, label: '当前演练', version: 'v2', milestone: purchase.status,
+      focus: '主力 SKU 供给保障', why: '供给优先于新增推广。当前采购进展沿同一事项记录更新。',
+      decision: purchase.stage === 'pending' ? '待你裁决' : '当前等谁处理', next: `${purchase.owner} · ${purchase.draft} · ${purchase.reason}`,
+      action: purchase.stage === 'pending' ? ['approval','核对本版申请'] : ['collaboration','查看事项进展'], chatStatus: purchase.status,
+      tasks: [{ ...draftCommitment, due: purchase.request ? purchase.deadline : '以提审为准', purpose: `主力 SKU 供给保障 · ${purchase.draft}`,
+        progress: purchase.execution, state: purchase.status, tone: purchase.checked ? 'good' : 'info' }, observedStock, profitCommitment],
+    } : cockpitSnapshots[cockpitSnapshot];
+    const plannedMinutes = snapshot.tasks.reduce((sum, task) => sum + task.minutes, 0);
+    const commitments = snapshot.tasks.map(task => `<li>
+      <div class="cockpit-task-head">${link(task.route,task.title)}${pill(task.state,task.tone)}</div>
+      <p class="cockpit-meta">${task.owner} · ${task.due} · 预计 ${task.minutes} 分钟</p>
+      <p>${task.purpose}</p><p><strong>已发生</strong>　${task.progress}</p><p class="cockpit-meta">验收　${task.done}</p>
+    </li>`).join('');
+    const events = cockpitEvents.slice(0,snapshot.eventCount).map(([time,actor,title,evidence,[route,label]]) => `<li>
+      <time datetime="2026-11-20T${time}:00+08:00">${time}</time><div><strong>${title}</strong><p class="cockpit-meta">${actor}</p><details><summary>依据与关联记录</summary><p>${evidence}</p>${link(route,label)}</details></div>
+    </li>`).join('');
+    const comparison = !current && snapshot.version === 'v2' ? `<details class="cockpit-comparison"><summary>查看 v1 → v2 的变更</summary><dl>
+      <div><dt>新增</dt><dd>采购草稿 PO-027；等待具体审批。</dd></div><div><dt>移出</dt><dd>INSERT-S 新增推广；到货覆盖确认后重排。</dd></div><div><dt>继续</dt><dd>财务核对采购、头程与包装成本。</dd></div>
+    </dl></details>` : '';
+    document.getElementById('cockpit-milestone-status').textContent = snapshot.milestone;
+    document.getElementById('cockpit-content').innerHTML = `${current ? '' : notice(`11 月 20 日历史回放。当前 ${purchase.task} 的状态为「${purchase.status}」。`, 'warn')}<div class="cockpit-summary">
+      <section class="panel" aria-labelledby="cockpit-priority"><div class="cockpit-header"><h2 id="cockpit-priority">CEO 今日判断</h2>${pill(`今日计划 ${snapshot.version}`,'info')}</div><h3>${snapshot.focus}</h3><p>${snapshot.why}</p>${comparison}</section>
+      <section class="panel ${cockpitSnapshot === 'replan' ? 'cockpit-decision' : 'cockpit-oversight'}" aria-labelledby="cockpit-decision-title"><h2 id="cockpit-decision-title">${snapshot.decision}</h2><p>${snapshot.next}</p>${actions(button(...snapshot.action,true),snapshot.chatStatus ? ceoButton('问 CEO 这项进度','purchase') : '')}</section>
+    </div>
+    <div class="cockpit-main">
+      <section class="panel" aria-labelledby="cockpit-commitments"><div class="cockpit-header"><div><h2 id="cockpit-commitments">今日承诺与实际进展</h2><small>人工安排估算 ${plannedMinutes} / ${cockpitCapacity} 分钟 · 应急预留 60 分钟</small></div></div><ol class="cockpit-task-list">${commitments}</ol></section>
+      <section class="panel" aria-labelledby="cockpit-events-title"><div class="cockpit-header"><h2 id="cockpit-events-title">推进时间线</h2>${link('review','查看日终复盘')}</div>${current ? purchaseHistory(purchase) : `<ol class="cockpit-events">${events}</ol>`}</section>
+    </div>`;
+    if (announce) document.getElementById('cockpit-announcement').textContent = `已查看 ${snapshot.label}，今日计划 ${snapshot.version}。${snapshot.decision}。`;
+  }
+
+  function renderAgentConfigFile(agent, announce) {
+    const file = agent.files.find(entry => entry.path === selectedConfigFiles.get(agent.id)) ?? agent.files[0];
+    document.getElementById('agent-config-source').textContent = `${file.title} · ${file.source}${file.version ? ` · 文件版本 ${file.version}` : ''}`;
+    document.getElementById('agent-config-path').textContent = file.path;
+    const preview = document.getElementById('agent-config-content');
+    preview.textContent = file.text;
+    preview.scrollTop = 0;
+    if (announce) document.getElementById('agent-config-announcement').textContent = `正在查看 ${agent.name} 的 ${file.name}。`;
+  }
+
+  function renderAgentConfig(announce = false) {
+    const agent = agentConfigEntries.find(entry => entry.id === selectedConfigAgent);
+    if (!agent) return;
+    for (const control of main.querySelectorAll('[data-config-agent]')) {
+      control.setAttribute('aria-pressed', String(control.dataset.configAgent === agent.id));
+    }
+    document.getElementById('agent-config-inspector').hidden = false;
+    document.getElementById('purchase-config-difference').hidden = agent.id !== 'purchase-inventory';
+    document.getElementById('agent-config-name').textContent = agent.name;
+    document.getElementById('agent-config-status').textContent = agent.status;
+    document.getElementById('agent-runtime-summary').innerHTML = facts([['岗位职责',agent.role],['生效授权','待运行端确认'],['最近运行与在办事项','尚未取得岗位回执']]);
+    const picker = document.getElementById('agent-config-file');
+    picker.replaceChildren(...agent.files.map(file => new Option(file.name, file.path)));
+    picker.value = selectedConfigFiles.get(agent.id) ?? agent.files[0].path;
+    renderAgentConfigFile(agent, announce);
+  }
+
+  function renderOperatingCase(announce = false) {
+    const result = document.getElementById('operating-case-result');
+    if (!result) return;
+    const example = operatingCases[operatingCase];
+    const [route, label] = example.next;
+    result.innerHTML = `<div class="scenario-columns">
+      <section class="panel scenario-decision" aria-labelledby="operating-decision">
+        <h2 id="operating-decision">CEO 判断</h2>
+        <div class="scenario-line">${pill(example.label,example.tone)}<strong>${example.priority}</strong></div>
+        <p>${example.rationale}</p>
+        ${actions(button(route,label,true))}
+      </section>
+      <section class="panel scenario-evidence" aria-labelledby="operating-evidence"><h2 id="operating-evidence">巡检证据</h2>${rows(...example.evidence)}</section>
+    </div>
+    ${panel('专业角色怎样判断',table(['业务责任角色','专业核对','给 CEO 的结论或材料'],example.judgments,'专业判断依据'))}
+    ${panel('今日安排与验收',table(['安排','下一步','负责方','验收或恢复条件'],example.plan,'本次经营安排') + notice(example.gate))}`;
+    if (announce) document.getElementById('operating-announcement').textContent = `${example.label}，${example.priority}。已更新证据和今日安排。`;
+  }
+
+  function renderWorkflowView() {
+    const operating = document.getElementById('operating-view');
+    if (!operating) return;
+    operating.hidden = workflowView !== 'operating';
+    document.getElementById('direct-work-view').hidden = workflowView !== 'business';
+    for (const control of main.querySelectorAll('[data-workflow-view]')) {
+      control.setAttribute('aria-pressed', String(control.dataset.workflowView === workflowView));
+    }
+  }
+
+  const workflowTime = value => value ? new Intl.DateTimeFormat('zh-CN', {
+    timeZone:'Asia/Shanghai', dateStyle:'medium', timeStyle:'medium',
+  }).format(new Date(value)) : '未记录';
+
+  async function renderWorkflowReceipt() {
+    const target = document.getElementById('workflow-receipt');
+    if (!connectedWorkflowView) {
+      target.innerHTML = panel('运行回执',workflowReceiptLink('打开已连接的本地页面'));
+      return;
+    }
+    target.textContent = '正在读取原运行记录…';
+    try {
+      const response = await fetch('/api/workflows/daily-ops');
+      if (!response.ok) throw new Error('RECEIPT_UNAVAILABLE');
+      const { run, summary } = await response.json();
+      const status = {
+        complete: ['采集与建库完成','good'],
+        partial: ['部分结果待核对','warn'],
+        failed: ['本次运行失败','warn'],
+        incomplete: ['缺少运行结论','warn'],
+      }[run.status];
+      const step = value => ({
+        ok: pill('已采集','good'), unconfirmed: pill('待核对','warn'), unrecorded: pill('未记录'),
+      })[value];
+      target.innerHTML = panel('最近一次有记录的执行',
+        rows(['状态',pill(...status)],['启动时间',workflowTime(run.startedAt)],['结束时间',workflowTime(run.finishedAt)],
+          ['采集回执',`${run.collected} / ${run.expected} 项`],['运营数据建库',run.buildOk ? '已完成' : '未确认'],
+          ['运行记录','data/metrics/pipeline-cron.log'])
+      ) + panel('按店铺查看采集回执',table(['店铺','店铺概况','销售排行','商品数据','运营指标'],
+        run.shopResults.map(({store,steps}) => [store,step(steps['store-overview']),step(steps['sales-rank']),
+          step(steps['ae-items']),step(steps['ae-metrics'])]),'采集回执'
+      )) + panel('同次运营日报',summary
+        ? '<details><summary>展开原报告</summary><pre id="daily-ops-report" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>'
+        : notice('暂无可与这次运行对应的日报。'));
+      if (summary) target.querySelector('#daily-ops-report').textContent = summary.text;
+    } catch {
+      target.innerHTML = panel('运行回执暂不可用',notice('暂未读到原运行记录。请刷新重试。'));
+    }
+  }
+
+  async function renderProcurementReceipt() {
+    const target = document.getElementById('procurement-receipt');
+    if (!connectedWorkflowView) {
+      target.innerHTML = panel('运行回执',procurementReceiptLink('打开已连接的本地页面'));
+      return;
+    }
+    target.textContent = '正在读取原运行记录…';
+    try {
+      const response = await fetch('/api/workflows/nawu-procurement');
+      if (!response.ok) throw new Error('RECEIPT_UNAVAILABLE');
+      const { day, collectionStartedAt, inventory, shops, exports: dxmExports, attempts } = await response.json();
+      const shopStatus = {ok: ['已采集','good'], login: ['登录异常','warn'], failed: ['采集失败','warn']};
+      const sendStatus = {sent: ['已发送','good'], failed: ['发送失败','warn'], unverified: ['待确认','warn']};
+      const reportNames = {warehouseProduct: '仓库清单', product: '商品管理', entryexit: '出入库记录'};
+      target.innerHTML = panel('最近一次有记录的业务日',rows(
+        ['业务日期',day],['采集开始',workflowTime(collectionStartedAt)],
+        ['纳物库存汇总',inventory ? `${inventory.stores} 店 · ${inventory.rows} 行` : '待确认']
+      )) + panel('采集与导出',table(['店铺或来源','数据','状态'],[
+        ...shops.map(({store,rows,state}) => [store, rows === null ? '—' : `库存 ${rows} 行`, pill(...shopStatus[state])]),
+        ...dxmExports.map(({type,rows}) => ['店小秘', `${reportNames[type]} · ${rows} 行`, pill('已落盘','good')]),
+      ],'原采集回执') + (!shops.length && !dxmExports.length ? notice('当前日志未提供采集结果。') : ''))
+      + panel('发送给 ChatGPT 的尝试',attempts.length
+        ? table(['尝试','开始与结束','状态','回读与附件'],attempts.map((attempt,index) => [
+          `第 ${index + 1} 次 · ${attempt.mode === 'reuse' ? '沿用已有文件' : '原发送流程'}`,
+          `${workflowTime(attempt.startedAt)}<br>${workflowTime(attempt.finishedAt)}`,
+          pill(...sendStatus[attempt.status]),
+          [
+            attempt.observedMessages === null ? '未记录匹配消息' : `新增 ${attempt.observedMessages} 条匹配消息`,
+            attempt.attachments === null ? '' : `${attempt.attachments} 个附件`,
+            attempt.sameFileNames ? '复用同名当日文件，文件指纹待核对' : '',
+            attempt.observedMessages > 1 ? pill('可能重复提交','warn') : '',
+          ].filter(Boolean).join('<br>'),
+        ]),'发送尝试') : notice('当前日志未提供发送回执。'))
+      + panel('C7 后续凭证',rows(
+        ['正式算量','待核对同批输入与 C7 结果',pill('待凭证','warn')],
+        ['计划冻结','待核对原计划和实际保存时间',pill('待凭证','warn')],
+        ['晚间复盘','待核对同批计划与实际采购记录',pill('待凭证','warn')]
+      )) + panel('数据来源',rows(['原运行日志','纳物采购最新数据 / logs · 时间为北京时间']));
+    } catch {
+      target.innerHTML = panel('运行回执暂不可用',notice('暂未读到原采购运行记录。请刷新重试。'));
+    }
+  }
+
+  async function renderListingReceipt() {
+    const target = document.getElementById('listing-receipt');
+    if (!connectedWorkflowView) {
+      target.innerHTML = panel('运行回执',listingReceiptLink('打开已连接的本地页面'));
+      return;
+    }
+    target.textContent = '正在读取原 Listing 批次…';
+    try {
+      const response = await fetch('/api/workflows/listing');
+      if (!response.ok) throw new Error('RECEIPT_UNAVAILABLE');
+      const {batchId,storeId,storeLabel,startedAt,finishedAt,status,items} = await response.json();
+      const identity = [storeLabel,storeId].filter(Boolean).join(' · ') || '所属店铺待核对';
+      if (target.isConnected) document.getElementById('scope-store').textContent = 'Listing · '+identity;
+      const batchState = {
+        RUNNING: ['源批次记录为运行中','info'], COMPLETED: ['批次处理结束','good'],
+        COMPLETED_WITH_EXCEPTIONS: ['批次处理结束 · 有待复核项','warn'], UNKNOWN: ['待确认','warn'],
+      };
+      const itemState = {
+        DRAFT_VERIFIED: ['原批次记录草稿已核验','good'], DRAFT_REVIEW: ['草稿待复核','warn'],
+        REVIEW: ['待人工复核','warn'], ERROR: ['处理失败','warn'], BLOCKED: ['处理阻塞','warn'],
+        PENDING: ['待处理','info'], RETRY: ['待重试','warn'], FILLING: ['源记录为填写中','info'], UNKNOWN: ['待确认','warn'],
+      };
+      const stageNames = {PRODUCT_FACTS:'商品事实',MARKET_RESEARCH_VOC:'市场调研',SEO_KEYWORDS:'SEO 关键词',LISTING_CONTENT:'Listing 文案'};
+      const stageState = ({status,present}) => present ? pill('产物已核对','good') : {
+        SUCCESS: pill('产物待核对','warn'), ERROR: pill('阶段失败','warn'), RUNNING: pill('源记录为进行中','info'),
+        UNKNOWN: pill('暂无阶段凭证'),
+      }[status];
+      target.innerHTML = panel('最近的原批次',rows(
+        ['所属店铺',asText(identity)],['批次编号',batchId],['批次状态',pill(...batchState[status])],
+        ['开始与结束',`${workflowTime(startedAt)} 至 ${workflowTime(finishedAt)}`],
+        ['批次范围',`${items.length} 件商品 · 内容生成与店小秘草稿`]
+      )) + panel('商品逐项回执',items.map(({productId,status,updatedAt,content,draft},index) =>
+        `<details class="management-record"><summary>商品 ${productId ?? `第 ${index + 1} 项`}${pill(...itemState[status])}
+          <small>${content?.stages.filter(stage => stage.present).length ?? 0} / 4 项内容产物 · ${draft?.found ? '原审计已查到草稿' : '待查草稿审计'}</small></summary>
+          <div class="stack">${content ? table(['阶段','产物','凭证'],content.stages.map(stage =>
+            [stageNames[stage.stage],stage.artifact,stageState(stage)]),'Listing 内容产物')
+            : notice('当前缺少该商品的内容审计。')}
+          ${rows(['更新记录',workflowTime(updatedAt)],['店小秘回读',draft?.found ? '原审计确认草稿已找到' : '待核对草稿凭证'],
+            ['复核提示',draft?.attentionCount == null ? '待核对' : `${draft.attentionCount} 条原审计提示`],
+            ['平台刊登状态',pill('待独立回读','warn')])}</div></details>`
+      ).join('') || notice('当前批次暂无商品记录。'))
+      + panel('数据来源',rows(
+        ['原批次','ecom-translator / work / erp / batches'],
+        ['商品凭证','同商品内容审计及产物，草稿审计按批次计划指纹与执行时间核对']
+      ));
+    } catch {
+      target.innerHTML = panel('运行回执暂不可用',notice('暂未读到原 Listing 批次。请刷新重试。'));
+    }
+  }
+
+  const beijingDisplayDay = () => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+  const noRhythm = '当前输入暂无可用草案';
+  const rhythmTiming = 'WorkBuddy 调度待接入，下次巡检时间待确认。';
+
+  const ceoTaskStatus = {
+    RUNNING: '进行中', PARTIAL: '部分验收', VERIFIED: '已验收',
+    COMPLETED: '已交付', BLOCKED: '有阻塞', PENDING: '待处理',
+  };
+
+  function ceoEvidence(evidence) {
+    const location = asText(evidence.file) + (evidence.line ? ' · 第 '+evidence.line+' 行' : ' · 首条派单事件');
+    return `<details><summary>查看依据</summary><p><code>${location}</code></p><p>${asText(evidence.excerpt)}</p></details>`;
+  }
+
+  async function renderCeoTaskEvidence() {
+    const view = document.getElementById('home-ceo-task');
+    if (!connectedWorkflowView) {
+      view.innerHTML = '<a href="http://127.0.0.1:8770/index.html#today">打开已连接的工作台</a>';
+      return;
+    }
+    try {
+      const response = await fetch('/api/ceo/task-evidence');
+      if (!response.ok) throw new Error('CEO_TASK_EVIDENCE_UNAVAILABLE');
+      const task = await response.json();
+      const execution = asText(ceoTaskStatus[task.status] ?? task.status);
+      const acceptance = asText(ceoTaskStatus[task.acceptance] ?? task.acceptance);
+      view.innerHTML = `<p><strong>${asText(task.taskId)} · ${asText(task.title)}</strong></p>`
+        + facts([['任务执行',execution],['CEO 验收',acceptance]])
+        + '<p>纳物一店 · 2026 年 11 月 27 日协作记录</p>'
+        + `<details><summary>展开派单、交付和验收</summary><ol>${task.steps.map(step => {
+          const time = step.at ? workflowTime(step.at) : asText(step.date);
+          return `<li><p><strong>${step.title} · ${asText(step.actor)}</strong></p><p>${time} · ${asText(step.id)}</p>${ceoEvidence(step.evidence)}</li>`;
+        }).join('')}</ol><p><strong>后续行动</strong></p><p>${asText(task.next.excerpt.replace(/^- 下一步：/,''))}</p>${ceoEvidence(task.board)}</details>`;
+    } catch {
+      view.textContent = '任务账本或回执暂不可用，当前状态待核对。';
+    }
+  }
+
+  function renderLiveCockpit() {
+    const summary = document.getElementById('home-rhythm');
+    const receipt = document.getElementById('home-receipt');
+    if (!connectedWorkflowView) {
+      summary.innerHTML = rhythmLink('前往已连接的经营节奏');
+      receipt.innerHTML = workflowReceiptLink('前往真实运营日更回执');
+      return;
+    }
+    requestRhythm(false).then(plan => {
+      summary.innerHTML = plan
+        ? `<strong>本机草案 · 待审阅</strong><p>${asText(plan.id)} · ${workflowTime(plan.generatedAt)}</p><p>${asText(plan.actions[0]?.title ?? '暂无当日行动')}</p>`
+        : `<strong>${noRhythm}</strong>`;
+      summary.innerHTML += `<p>${rhythmTiming}</p>${link('ceo-operating-rhythm','查看经营节奏')} · ${link('workbuddy-bridge','检查 WorkBuddy 连接')}`;
+    }).catch(() => { summary.innerHTML = notice('草案服务暂不可用。','warn') + link('ceo-operating-rhythm','核对经营节奏'); });
+    fetch('/api/workflows/daily-ops').then(response => {
+      if (!response.ok) throw new Error('RECEIPT_UNAVAILABLE');
+      return response.json();
+    }).then(({run,summary:report}) => {
+      const store = run.shopResults.find(item => item.store === '400370');
+      const steps = store ? Object.values(store.steps) : [];
+      const count = steps.filter(step => step === 'ok').length;
+      const issue = report?.text.split('\n').find(line => /^- \[P[012]\] \S+ env:400370\s/.test(line));
+      const riskLine = issue?.replace(/^- \[(P[012])\] (STOCKOUT|URGENT) env:400370 (\d+):?\s*/, (_,level,kind,sku) => `${level} · ${kind === 'STOCKOUT' ? '缺货' : '库存紧张'} · 商品 ${sku} · `);
+      receipt.innerHTML = facts([['首店采集',store ? `${count} / ${steps.length} 项有成功回执` : '未取得本店明细'],['本轮结束',workflowTime(run.finishedAt)]])
+        + (issue ? notice('日报告警 · '+asText(riskLine.replace(/^- /,'')),'warn') : '')
+        + workflowReceiptLink('打开日更原回执');
+    }).catch(() => { receipt.innerHTML = notice('运营回执暂不可用，采集进度待确认。','warn') + workflowReceiptLink('核对原回执'); });
+  }
+
+  const rhythmSlots = { opening:'开工', daytime:'日间', close:'日终' };
+  const rhythmEvidence = {
+    daily: [workflowReceiptLink, '运营日更'],
+    purchase: [procurementReceiptLink, '采购回执'],
+    listing: [listingReceiptLink, 'Listing 回执'],
+  };
+
+  async function renderBridge(action, id) {
+    const slot = document.getElementById('wb-probe');
+    if (!connectedWorkflowView) {
+      slot.innerHTML = '<a href="http://127.0.0.1:8770/index.html#workbuddy-bridge">前往本机连接测试</a>';
+      return;
+    }
+    const base = '/api/workbuddy/';
+    const labels = {prepared:'一跨已登记',unconfirmed:'发送结果未知',accepted:'WorkBuddy 接口已受理',returned:'本地助理回复已核对'};
+    const errors = {AUTH_REQUIRED:'需要先完成账号授权。', BUDGET_UNVERIFIED:'收费边界尚未确认。', OFFLINE:'WorkBuddy 本地助理离线。',
+      STATUS_UNAVAILABLE:'暂时无法核实本地助理是否在线。',DELIVERY_UNKNOWN:'发送结果未知，请查原消息。',READBACK_UNAVAILABLE:'暂时无法读取回复，可稍后重查。'};
+    const control = (verb,title,enabled=true) => `<button class="button" type="button" data-wb-action="${verb}" ${enabled?'':'disabled'}>${title}</button>`;
+    try {
+      for (const b of slot.querySelectorAll('button')) b.disabled=true;
+      let feedback='';
+      if (action) {
+        const response=await fetch(base+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(id?{id}:{})});
+        if (!response.ok) {
+          const result=await response.json().catch(()=>({}));
+          feedback=errors[result.error] ?? '操作未获确认，请查看当前状态。';
+        }
+      }
+      const response=await fetch(base+'status');
+      if(!response.ok) throw new Error();
+      const {configured,authorized,budgetControl,item,callback}=await response.json();
+      slot.dataset.id=item?.id??'';
+      slot.innerHTML=panel('连接条件',rows(['开放平台应用',configured?'应用配置已读取':'本机服务未配置应用'],
+        ['账号授权',authorized?'本地助理读写已授权':'待授权',configured&&!authorized?'<a class="button" href="/api/workbuddy/authorize">前往 WorkBuddy 授权</a>':''],
+        ['测试费用',budgetControl==='no-charge'?'已配置零增量费用条件':budgetControl==='shared-cap'?'已配置全渠道共享日限额':'费用保障待核实，发送已停用']))+
+        panel('履约回读测试',`<p>8 笔合成订单，其中 6 笔有交运凭证。请本地助理计算已交运和未结数量。</p>`+
+          (item?rows(['事项编号',asText(item.id)],['当前状态',labels[item.stage]],['一跨登记',workflowTime(item.created)],
+            ['平台受理',item.sent?workflowTime(item.sent)+' · '+asText(item.messageId):'等待凭证'],['回复编号',item.replyId?asText(item.replyId):'待回传'],['助理回复',item.result?`已交运 ${item.result.delivered} 笔 · 未结 ${item.result.pending} 笔 · ${workflowTime(item.returned)}`:'等待匹配本事项的回复']):
+            '<p>尚未登记测试事项。</p>')+
+          actions(!item?control('prepare','在一跨登记测试事项'):item.stage==='prepared'?control('send','发送合成测试',authorized&&Boolean(budgetControl)):
+            item.stage==='returned'?'':control('sync','核对原消息回执',authorized),control('status','刷新状态'))+
+          (feedback?notice(feedback,'warn'):''))+
+        `<details class="panel"><summary>开放平台接入信息</summary><p>回调地址 <code>${asText(callback)}</code></p><p>需要 user.localassistant.readable 和 user.localassistant.invokable 两项权限。</p><a href="https://open.workbuddy.cn/docs/openapi" target="_blank" rel="noreferrer">查看官方接口说明</a></details>`;
+    } catch {
+      slot.innerHTML=panel('连接状态暂不可用',notice('请重新查询本机服务记录。')+control('status','刷新状态'));
+    }
+  }
+
+  async function requestRhythm(generate) {
+    const response = await fetch('/api/ceo/operating-rhythm', generate ? {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:'{}', signal:AbortSignal.timeout(95_000),
+    } : {});
+    if (response.status === 204) return null;
+    if (!response.ok) throw new Error('RHYTHM_UNAVAILABLE');
+    return response.json();
+  }
+
+  async function renderRhythm(generate = false) {
+    const target = document.getElementById('ceo-rhythm-plan');
+    if (!connectedWorkflowView) {
+      target.innerHTML = panel('CEO 经营节奏',rhythmLink('打开本机 CEO 经营节奏'));
+      return;
+    }
+    const control = main.querySelector('[data-rhythm-generate]');
+    control.disabled = true;
+    target.textContent = generate ? 'CEO 正在读取回执并拟定节奏…' : '正在读取经营节奏草案…';
+    try {
+      const plan = await requestRhythm(generate);
+      if (!plan) {
+        target.innerHTML = panel(noRhythm,notice(rhythmTiming) + '<p>可使用最新回执生成本机草案，供经营者审阅。</p>');
+        return;
+      }
+      const { goal,sales,workflows,actions } = plan;
+      target.innerHTML = panel('经营目标与计划版本',rows(
+        ['首店目标',`${goal.period.from} 至 ${goal.period.to} · 日均 ${goal.dailyUnits} 支付件数（含货通）`],
+        ['计划编号与状态',`${plan.id} · ${plan.day} · 待审阅`],['生成时间',workflowTime(plan.generatedAt)],
+        ['人工用时估算',`${plan.minutes} / ${goal.availableMinutes} 分钟`],
+        ['生成来源',`本机模型 ${plan.model}`],['后台巡检',rhythmTiming]
+      )) + panel('经营证据',rows(
+        ['首店销量基线',sales ? `${sales.date} 平台截点 · ${sales.facts.map(fact => `近 ${fact.window.slice(0,-1)} 日 ${fact.units} 件`).join(' · ')}${sales.stale ? ' · 数据超过 48 小时' : ''}` : '同口径基线待核对'],
+        ['运营日更',workflows.daily ? `结束于 ${workflowTime(workflows.daily.finishedAt)} · 首店 ${workflows.daily.firstShopSteps} / 4 项采集回执` : '暂不可用',workflowReceiptLink('查看原回执')],
+        ['纳物采购',workflows.purchase ? `${workflows.purchase.day ?? ''} · C7 正式凭证待核对${workflows.purchase.duplicateSignal ? ' · 发送可能重复' : ''}` : '暂不可用',procurementReceiptLink('查看原回执')],
+        ['Listing',workflows.listing?.scope === 'first-store' ? '首店批次已定位 · 刊登待独立回读' : '首店批次待定位 · 已有批次仅供流程参考',listingReceiptLink('查看原回执')]
+      )) + panel('日内安排', table(['时段','核对事项与依据','责任角色与估时','验收'],actions.map(task => {
+        const [ref,label] = rhythmEvidence[task.source];
+        return [rhythmSlots[task.slot],`<strong>${task.title}</strong><p>${task.why}</p>${ref(label)}`,
+          `${task.role} · ${task.minutes} 分钟`,task.acceptance];
+      }),'日内安排')) + panel('周复盘',rows(['首要议题',plan.weeklyFocus],['验收','复核同口径结果、未结事项和下周调整建议。']));
+    } catch {
+      target.innerHTML = panel('经营节奏暂不可用',notice('首店目标、原回执或本机模型暂未得到有效结果。请重试。'));
+    } finally {
+      control.disabled = false;
+    }
+  }
+
+  main.addEventListener('click', event => {
+    const wbAction = event.target.closest('[data-wb-action]');
+    if (wbAction) {
+      const verb=wbAction.dataset.wbAction;
+      renderBridge(verb==='status'?null:verb,document.getElementById('wb-probe').dataset.id);
+      return;
+    }
+    const historyLink = event.target.closest('[data-show-lifecycle]');
+    if (historyLink && Object.hasOwn(lifecycleRuns,historyLink.dataset.showLifecycle)) lifecycleRun = historyLink.dataset.showLifecycle;
+    if (event.target.closest('[data-rhythm-generate]')) {
+      renderRhythm(true);
+      return;
+    }
+    const purchaseControl = event.target.closest('[data-purchase-action]');
+    if (purchaseControl) {
+      const { purchaseAction: action,version,request,operation } = purchaseControl.dataset;
+      const result = action === 'validate' ? purchaseWalkthrough.validate() : purchaseWalkthrough.apply(action,{
+        version: Number(version), requestId: request, operationId: operation,
+        checks: { store: document.getElementById('purchase-check-store')?.checked, quantities: document.getElementById('purchase-check-qty')?.checked },
+      });
+      if (result.ok && action !== 'validate') render(false);
+      const feedback = document.getElementById('purchase-feedback');
+      const success = {
+        validate: '数量格式校验通过。', save: '已保存。其他入口现已读取同一版草稿。', reset: '已恢复保存时的数量。',
+        request: '已提交演练审批，请打开对应审批页。', approve: '已批准指定版本。可另行模拟提交。', return: '演练审批已退回，采购经办人可修改。',
+        submit: '模拟请求超时。保留原操作号，请按原号查询。', lookup: '已按同一操作号取得样例回执，等待独立核验。', verify: '已记录独立核验；经营效果继续观察。',
+      };
+      feedback.textContent = result.ok ? success[action] : result.message;
+      if (result.index !== undefined) {
+        const field = main.querySelector(`[data-purchase-quantity="${result.index}"]`);
+        field?.setAttribute('aria-invalid','true');
+        field?.focus();
+      } else if (result.ok && action !== 'validate') {
+        feedback.tabIndex = -1;
+        feedback.focus({preventScroll:true});
+      }
+      return;
+    }
+    if (event.target.closest('[data-group-latest]')) {
+      const scroll = document.getElementById('agent-group-scroll');
+      scroll.scrollTop = scroll.scrollHeight;
+      return;
+    }
+    const agentControl = event.target.closest('[data-config-agent]');
+    if (agentControl) {
+      selectedConfigAgent = agentControl.dataset.configAgent;
+      renderAgentConfig(true);
+      return;
+    }
+    const switcher = event.target.closest('[data-workflow-view]');
+    if (!switcher) return;
+    workflowView = switcher.dataset.workflowView;
+    renderWorkflowView();
+  });
+
+  main.addEventListener('change', event => {
+    const field = event.target;
+    if (field.name === 'lifecycle-run' && Object.hasOwn(lifecycleRuns,field.value)) {
+      lifecycleRun = field.value;
+      renderLifecycleRun(true);
+      return;
+    }
+    if (field.name === 'product-stage' && Object.hasOwn(productStages,field.value)) {
+      productStage = field.value;
+      renderProductStage(true);
+      return;
+    }
+    if (field.name === 'cockpit-snapshot' && (field.value === 'current' || Object.hasOwn(cockpitSnapshots,field.value))) {
+      cockpitSnapshot = field.value;
+      renderCockpit(true);
+      return;
+    }
+    if (field.id === 'agent-group-member') {
+      let shown = 0;
+      for (const message of document.getElementById('agent-group-stream').children) {
+        message.hidden = Boolean(field.value) && message.dataset.sender !== field.value && message.dataset.recipient !== field.value;
+        if (!message.hidden) shown++;
+      }
+      document.getElementById('agent-group-scroll').scrollTop = 0;
+      document.getElementById('agent-group-message-count').textContent = `显示 ${shown} 条群消息。`;
+      return;
+    }
+    if (field.id === 'agent-config-file') {
+      const agent = agentConfigEntries.find(entry => entry.id === selectedConfigAgent);
+      selectedConfigFiles.set(agent.id, field.value);
+      renderAgentConfigFile(agent, true);
+      return;
+    }
+    if (field.name !== 'operating-case' || !Object.hasOwn(operatingCases,field.value)) return;
+    operatingCase = field.value;
+    renderOperatingCase(true);
+  });
+
+  function workForPage(page, includeQueue = false) {
+    return Object.entries(workExamples).find(([, work]) => work.pages.includes(page) || (includeQueue && work.domain === page));
+  }
+
+  function workNextStep(id, page) {
+    const work = workExamples[id];
+    if (id === 'purchase') return purchaseSummary();
+    if (page === 'plan-preview') {
+      return { status: '协作计划待授权', reason: '确认分工和授权范围后再派发。平台写入仍有具体审批。', route: 'plan-preview', label: '查看协作计划' };
+    }
+    if (id === 'listing' && listingRun.status === 'review') {
+      return { status: listingStatus(), reason: '已有产物，核对标题、描述和规格后保存。', route: 'listing-run', label: '继续校验 Listing' };
+    }
+    if (id === 'listing' && listingRun.status === 'saved') {
+      if (listingRun.scope === 'seo') return { status: listingStatus(), reason: '本次仅运行 SEO 与文案，产物可在原工作流查看。', route: 'listing-run', label: '查看已保存文案' };
+      return { status: listingStatus(), reason: '核对 ERP 字段和范围后，再按具体批准申请店小秘草稿。', route: 'listing-draft', label: '核对 ERP 计划' };
+    }
+    return work.next;
+  }
+
+  function renderWorkEntry() {
+    const match = workForPage(activePage, true);
+    if (match && !activePage.startsWith('mobile-') && !document.getElementById('purchase-work-surface')) {
+      const [id, work] = match;
+      const next = workNextStep(id, activePage);
+      const mainAction = [next.route,'listing-run'].includes(activePage) ? '' : button(next.route, next.label, true);
+      const title = activePage === work.domain ? '工作对象示例' : '当前事项';
+      document.getElementById('work-entry-slot').innerHTML = `<section class="panel work-entry" aria-label="${title}">
+        <div class="work-entry-header"><h2>${work.object}</h2>${pill(next.status, 'info')}</div>
+        <small>${shopLabel} · ${formalTaskLabel(work)} · ${work.owner} · ${work.source}</small>
+        <p>${next.reason}</p>${actions(mainAction,ceoButton('请 CEO 协作',id))}</section>`;
+    }
+    const allExamples = document.getElementById('work-examples');
+    if (allExamples) {
+      allExamples.innerHTML = table(['业务域','对象与任务','当前状态','下一步'], Object.entries(workExamples).map(([id,work]) => {
+        const [, domainTitle] = business.find(([domain]) => domain === work.domain);
+        const next = workNextStep(id, work.domain);
+        return [link(work.domain,domainTitle),`${work.object}<br><small>${formalTaskLabel(work)}</small>`,pill(next.status,'info'),link(next.route,next.label)];
+      }), '六域办理方式');
+    }
+  }
+
+  function renderListingRun() {
+    for (const badge of main.querySelectorAll('[data-listing-summary]')) badge.textContent = listingStatus();
+    for (const next of main.querySelectorAll('[data-listing-next]')) next.textContent = workNextStep('listing',activePage).label;
+    const erpTitle = main.querySelector('[data-listing-erp-title]');
+    if (erpTitle && listingRun.status === 'saved' && listingRun.scope === 'full') erpTitle.textContent = listingRun.title;
+    const controls = document.getElementById('listing-controls');
+    if (!controls) return;
+    if (listingRun.status === 'setup') {
+      controls.innerHTML = panel('核对输入', `<form id="listing-start" class="stack workflow-form" novalidate>
+        <label>运行范围<select name="scope"><option value="full">完整 Listing</option><option value="seo">仅 SEO 与商品文案</option></select></label>
+        ${rows(['商品素材','内胆包俯视图与 INSERT-S · 样例已关联',pill('已关联','good')])}
+        <label>商品尺寸（厘米，长 × 宽 × 高）<input name="dimensions" placeholder="例如 28 × 12 × 16" maxlength="60" aria-describedby="listing-start-status"></label>
+        <label>尺寸来源<input name="evidence" placeholder="例如 商品档案的规格实测记录" maxlength="100" aria-describedby="listing-start-status"></label>
+        <p id="listing-start-status" role="status" class="muted">请确认尺寸与原证据一致。</p>
+        ${actions('<button type="submit" class="button primary">开始运行样例</button>','<button type="button" class="button" data-listing-fill>填入演示资料</button>')}
+      </form>`) + panel('运行步骤',history([['核对输入','店铺、商品身份、SKU、素材与事实'],['运行选定范围','查看阶段状态与可重跑节点'],['人工校验','预览并保存 Listing 内容'] ]));
+      const form = controls.querySelector('form');
+      for (const key of ['scope','dimensions','evidence']) form.elements.namedItem(key).value = listingRun[key];
+      return;
+    }
+    const scope = listingRun.scope === 'seo' ? '仅 SEO 与商品文案' : '完整 Listing';
+    const saved = listingRun.status === 'saved';
+    const nextStep = listingRun.scope === 'seo' ? button('production','返回商品详情') : button('listing-draft','查看 ERP 计划',true);
+    controls.innerHTML = panel('运行回执 · LR-018 样例',rows(
+      ['运行范围', scope], ['发起人','人工经办人 · PR-018 v1'],
+      ['内容生成', '已生成样例产物，等待或保留人工核验',pill(listingStatus(),saved ? 'good' : 'warn')])) +
+      panel(saved ? '已保存的样例内容' : '人工校验 Listing', `<form id="listing-review" class="stack workflow-form" novalidate>
+      <label>商品标题<input name="title" maxlength="140"${saved ? ' readonly' : ''}></label>
+      <label>商品描述<textarea name="description" rows="3" maxlength="1800"${saved ? ' readonly' : ''}></textarea></label>
+      <p id="listing-review-status" role="status" class="muted">${saved ? '已在本次预览保存。' : '核对描述、规格和图片与商品事实一致后保存。'}</p>
+      ${saved ? actions(nextStep) : actions('<button type="submit" class="button primary">校验并保存样例</button>')}</form>`);
+    const form = controls.querySelector('form');
+    for (const key of ['title','description']) form.elements.namedItem(key).value = listingRun[key];
+  }
+
+  function showListingError(field, statusId, message) {
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', statusId);
+    document.getElementById(statusId).textContent = message;
+    field.focus();
+  }
+
+  main.addEventListener('input', event => {
+    const field = event.target;
+    if (field.hasAttribute('data-purchase-quantity')) {
+      purchaseWalkthrough.apply('edit',{version:Number(field.dataset.version),index:Number(field.dataset.purchaseQuantity),value:field.value});
+      field.removeAttribute('aria-invalid');
+      document.getElementById('purchase-feedback').textContent = purchaseSummary().dirty ? '有未保存的数量调整。' : '数量与当前保存版本一致。';
+      return;
+    }
+    if (!field.closest('.workflow-form')) return;
+    listingRun[field.name] = field.value;
+    field.removeAttribute('aria-invalid');
+  });
+
+  main.addEventListener('submit', event => {
+    const form = event.target;
+    if (!['listing-start','listing-review'].includes(form.id)) return;
+    event.preventDefault();
+    if (form.id === 'listing-start' && listingRun.status === 'setup') {
+      const dimensions = form.elements.namedItem('dimensions');
+      const evidence = form.elements.namedItem('evidence');
+      const sizes = dimensions.value.trim().split(/\s*[xX×*]\s*/);
+      if (sizes.length !== 3 || sizes.some(value => !/^\d+(?:\.\d+)?$/.test(value) || Number(value) <= 0)) {
+        showListingError(dimensions, 'listing-start-status', '请按长 × 宽 × 高填写三个大于零的尺寸值。');
+        return;
+      }
+      if (!evidence.value.trim()) {
+        showListingError(evidence, 'listing-start-status', '请填写商品尺寸的证据来源。');
+        return;
+      }
+      listingRun.scope = form.elements.namedItem('scope').value;
+      listingRun.status = 'review';
+      listingRun.title = 'Bag Organizer Insert for Everyday Bags';
+      listingRun.description = `Organizer insert with separate pockets. Sample dimensions: ${sizes.join(' × ')} cm.`;
+      renderListingRun();
+      renderWorkEntry();
+      document.querySelector('#listing-review input').focus();
+    } else if (form.id === 'listing-review' && listingRun.status === 'review') {
+      for (const [key, label] of [['title','商品标题'],['description','商品描述']]) {
+        const field = form.elements.namedItem(key);
+        if (!field.value.trim()) {
+          showListingError(field, 'listing-review-status', `请填写${label}。`);
+          return;
+        }
+        listingRun[key] = field.value.trim();
+      }
+      listingRun.status = 'saved';
+      renderListingRun();
+      renderWorkEntry();
+      document.querySelector('#listing-review a').focus();
+    }
+  });
+
+  const ceoDialog = document.getElementById('ceo-dialog');
+  const ceoForm = document.getElementById('ceo-form');
+  const ceoInput = document.getElementById('ceo-message');
+  const ceoSend = document.getElementById('ceo-send');
+  const ceoLog = document.getElementById('ceo-log');
+  const ceoQuick = document.getElementById('ceo-quick');
+  const ceoExpand = document.getElementById('ceo-expand');
+  const usePage = document.getElementById('ceo-use-page');
+  const chatDay = new Intl.DateTimeFormat('zh-CN', { timeZone:'Asia/Shanghai', month:'long', day:'numeric' });
+  const chatClock = new Intl.DateTimeFormat('zh-CN', { timeZone:'Asia/Shanghai', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+  const chatThreads = new Map();
+  let activePage = 'today';
+  let activeChat = 'store';
+  let chatPage = 'today';
+  let chatOpener = null;
+  let ceoConnection = 'checking';
+  let pendingCeoRun = null;
+  let ceoSending = false;
+  const liveCeoMessages = [];
+  const ceoConnectionText = {
+    checking: '正在核对 DS Bot 连接。',
+    authorization_required: '等待 CEO-Musk 的 DS Bot 专用授权。可继续在 DS Bot 的 CEO-Musk 会话交流。',
+    target_unverified: '无法核实此授权仅对应 CEO-Musk。',
+    read_only: '已核对 CEO-Musk，当前授权为只读。',
+    budget_required: '已核对 CEO-Musk，待核实费用上限后开放发送。',
+    unavailable: 'DS Bot 接口暂未响应，可以重新检查连接。',
+    busy: 'CEO-Musk 正在工作。可稍后重查，或继续使用原会话。',
+    unconfirmed: '上次发送结果待确认。请先在 DS Bot 的 CEO-Musk 任务中核对。',
+    ready: '发送到 CEO-Musk 的后台任务，回复会回到这里。',
+  };
+
+  function paintCeoConnection() {
+    document.getElementById('ceo-mode').textContent = 'DS Bot · ' + (ceoConnection === 'ready' ? '已连接' : '连接状态');
+    document.getElementById('ceo-delivery').textContent = pendingCeoRun
+      ? '正在跟踪 DS Bot 回执 ' + pendingCeoRun
+      : ceoConnectionText[ceoConnection] ?? ceoConnectionText.unavailable;
+    ceoSend.disabled = ceoConnection !== 'ready' || ceoSending || Boolean(pendingCeoRun) || !ceoInput.value.trim();
+  }
+
+  async function checkCeoConnection() {
+    try {
+      const result = await fetch('/api/ceo-musk/status');
+      if (!result.ok) throw new Error();
+      const status = await result.json();
+      ceoConnection = status.state;
+      pendingCeoRun = status.activeRunId ?? pendingCeoRun;
+    } catch {
+      ceoConnection = 'unavailable';
+    }
+    paintCeoConnection();
+    if (pendingCeoRun) checkCeoReply();
+  }
+
+  function liveCeoMessage(speaker, text) {
+    const message = { speaker, text, at: Date.now(), dsbot: true };
+    liveCeoMessages.push(message);
+    if (ceoDialog.open) {
+      appendChatMessage(message);
+      ceoLog.scrollTop = ceoLog.scrollHeight;
+    }
+  }
+
+  async function checkCeoReply() {
+    const id = pendingCeoRun;
+    if (!id) return checkCeoConnection();
+    try {
+      const response = await fetch('/api/ceo-musk/runs/' + encodeURIComponent(id));
+      if (!response.ok) throw new Error();
+      const run = await response.json();
+      if (pendingCeoRun !== id) return;
+      if (run.status === 'waiting_human') {
+        document.getElementById('ceo-delivery').textContent = '这条任务正在等待人工处理，请在 DS Bot 中查看。';
+        return;
+      }
+      if (run.status === 'queued' || run.status === 'running') {
+        setTimeout(() => { if (ceoDialog.open && pendingCeoRun === id) checkCeoReply(); }, 3500);
+        return;
+      }
+      pendingCeoRun = null;
+      if (run.status === 'completed' && run.text) liveCeoMessage('ceo', run.text);
+      else liveCeoMessage('system', '未获得 CEO-Musk 的文本回复，可在 DS Bot 核对该次任务。');
+      await checkCeoConnection();
+    } catch {
+      document.getElementById('ceo-delivery').textContent = '暂时取不到回执。可点击「检查连接与回执」重查。';
+    }
+  }
+
+  async function sendToCeoMusk(text) {
+    if (ceoConnection !== 'ready' || ceoSending || pendingCeoRun) return;
+    ceoSending = true;
+    paintCeoConnection();
+    try {
+      const response = await fetch('/api/ceo-musk/messages', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, requestId: crypto.randomUUID(), context: shopLabel }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (result.code === 'SEND_UNCONFIRMED') liveCeoMessage('system', '发送待核对。请先在 DS Bot 查看是否已建立任务。');
+        return;
+      }
+      pendingCeoRun = result.id;
+      liveCeoMessage('human', text);
+      if (ceoInput.value.trim() === text) ceoInput.value = '';
+    } catch {
+      liveCeoMessage('system', '连接中断，发送结果待确认。请先在 DS Bot 核对。');
+    } finally {
+      ceoSending = false;
+      if (pendingCeoRun) {
+        paintCeoConnection();
+        checkCeoReply();
+      } else await checkCeoConnection();
+    }
+  }
+
+  const storeChat = {
+    label: `${shopLabel} · 经营范围`, focused: ['workflow-entry','查看各业务如何开始工作'],
+    greeting: '可以问我工作怎么开展或有哪些事项要跟进。从具体业务对象唤起对话时，我会带上该对象和已关联的任务。',
+    prompts: ['从哪里开始一项工作？','怎么开始做 Listing？'],
+  };
+
+  function chatContextForPage() {
+    return ['agent-groups-purchase','cockpit-demo'].includes(activePage) ? 'purchase' : workForPage(activePage)?.[0] ?? 'store';
+  }
+
+  function chatDetails(context) {
+    if (context === 'store') return storeChat;
+    const work = workExamples[context];
+    return {
+      label: `${shopLabel} · ${work.object} · ${formalTaskLabel(work)}`,
+      focused: [work.pages[0], '回到同一业务对象'],
+      greeting: work.task ? '已带入当前对象与原任务。可以问进度、待批事项或协调下一步。' : '已带入业务对象。当前没有正式任务引用，可以核对已有证据和下一步。',
+      prompts: context === 'listing' ? ['这件商品卡在哪一步？','请帮我协调完成这份 Listing'] : ['现在可以做哪一步？','这件事需要补什么证据？'],
+    };
+  }
+
+  function appendChatMessage(message) {
+    const time = new Date(message.at);
+    const day = chatDay.format(time);
+    if (ceoLog.lastElementChild?.dataset.day !== day) {
+      const separator = document.createElement('div');
+      separator.className = 'conversation-day';
+      separator.textContent = `${day} · 北京时间`;
+      ceoLog.append(separator);
+    }
+    const item = document.createElement('article');
+    item.className = 'chat-message';
+    item.dataset.speaker = message.speaker;
+    item.dataset.day = day;
+    if (message.speaker === 'ceo') {
+      const avatar = document.createElement('span');
+      avatar.className = 'message-avatar';
+      avatar.setAttribute('aria-hidden','true');
+      avatar.textContent = 'CEO';
+      item.append(avatar);
+    }
+    const content = document.createElement('div');
+    const header = document.createElement('div');
+    header.className = 'chat-message-head';
+    const speaker = document.createElement('strong');
+    speaker.textContent = message.speaker === 'human' ? '你' : message.speaker === 'system' ? '一跨 OS'
+      : message.dsbot ? 'CEO-Musk' : message.live ? 'CEO Agent · 经营草案' : 'CEO Agent';
+    const timestamp = document.createElement('time');
+    timestamp.dateTime = time.toISOString();
+    timestamp.textContent = chatClock.format(time);
+    header.append(speaker,timestamp);
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = message.text;
+    bubble.append(paragraph);
+    if (message.destination) {
+      const anchor = document.createElement('a');
+      anchor.className = 'conversation-link';
+      anchor.href = '#' + message.destination[0];
+      anchor.textContent = message.destination[1];
+      bubble.append(anchor);
+    }
+    content.append(header,bubble);
+    item.append(content);
+    ceoLog.append(item);
+  }
+
+  function selectChat(context) {
+    if (connectedWorkflowView) {
+      activeChat = context;
+      document.getElementById('ceo-title').textContent = 'CEO-Musk 对话';
+      document.getElementById('ceo-context').textContent = shopLabel;
+      usePage.hidden = true;
+      ceoLog.replaceChildren();
+      for (const message of liveCeoMessages) appendChatMessage(message);
+      const refresh = document.createElement('button');
+      refresh.type = 'button';
+      refresh.className = 'button';
+      refresh.textContent = '检查连接与回执';
+      refresh.addEventListener('click', checkCeoReply);
+      ceoQuick.replaceChildren(refresh);
+      ceoConnection = 'checking';
+      paintCeoConnection();
+      checkCeoReply();
+      return;
+    }
+    const previous = chatThreads.get(activeChat);
+    if (previous) previous.draft = ceoInput.value;
+    activeChat = context;
+    chatPage = context === chatContextForPage() || (activePage === 'today' && context === 'purchase') ? activePage : workExamples[context]?.domain ?? activePage;
+    const details = chatDetails(context);
+    if (!chatThreads.has(context)) {
+      chatThreads.set(context, { draft: '', messages: [{ speaker: 'ceo', text: details.greeting, destination: details.focused, at: Date.now() }] });
+    }
+    const thread = chatThreads.get(context);
+    document.getElementById('ceo-context').textContent = details.label;
+    ceoInput.value = thread.draft;
+    ceoSend.disabled = !ceoInput.value.trim();
+    ceoLog.replaceChildren();
+    for (const message of thread.messages) appendChatMessage(message);
+    ceoQuick.replaceChildren(...details.prompts.map(prompt => {
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'button';
+      choice.dataset.prompt = prompt;
+      choice.textContent = prompt;
+      return choice;
+    }));
+    if (context === 'store') {
+      const choice = document.createElement(connectedWorkflowView ? 'button' : 'a');
+      choice.className = 'button';
+      if (connectedWorkflowView) {
+        choice.type = 'button';
+        choice.dataset.ceoRhythm = '';
+        choice.textContent = thread.planning ? '正在生成经营节奏…' : '生成本机经营草案';
+        choice.disabled = Boolean(thread.planning);
+      } else {
+        choice.href = rhythmUrl;
+        choice.textContent = '打开真实经营节奏';
+      }
+      ceoQuick.append(choice);
+      const bridge = document.createElement('a');
+      bridge.className = 'button'; bridge.href = '#workbuddy-bridge'; bridge.textContent = 'WorkBuddy 连接测试';
+      bridge.addEventListener('click',()=>closeChat(false));
+      ceoQuick.append(bridge);
+    }
+    usePage.hidden = activeChat === chatContextForPage();
+    ceoLog.scrollTop = ceoLog.scrollHeight;
+  }
+
+  function openChat(opener, context = '') {
+    if (!ceoDialog.open) {
+      chatOpener = opener;
+      selectChat(context || chatContextForPage());
+      ceoDialog.show();
+      document.getElementById('ceo-open').setAttribute('aria-expanded', 'true');
+      ceoLog.scrollTop = ceoLog.scrollHeight;
+    } else if (context && context !== activeChat) {
+      selectChat(context);
+    }
+    document.getElementById('ceo-title').focus({preventScroll: true});
+  }
+
+  function closeChat(restoreFocus = true) {
+    ceoDialog.close();
+    document.getElementById('ceo-open').setAttribute('aria-expanded', 'false');
+    if (restoreFocus) (chatOpener?.isConnected ? chatOpener : document.getElementById('ceo-open')).focus({preventScroll: true});
+    chatOpener = null;
+  }
+
+  function sampleReply(message) {
+    if (activeChat === 'purchase' || /P[OD]-027/i.test(message)) {
+      const view = purchaseSummary();
+      return [`${view.task} · ${view.draft}，${view.status}。${view.reason}${view.operation ? ` ${view.execution}。` : ''}`, [view.route,view.label]];
+    }
+    if (activeChat === 'listing') {
+      if (/发布|上架|保存草稿/.test(message)) return ['店小秘草稿需要核对店铺、SKU 和图片映射，再取得具体批准。平台发布由经营者按原权限决定。',['listing-draft','查看 ERP 字段与审批范围']];
+      if (/协调|交给|帮我|代办|安排/.test(message)) return ['建议沿用 PR-018，由商品经营角色负责。先核对规格证据，再运行所选 Listing 步骤并人工确认内容。可以预览分工和授权范围。',['plan-preview','查看同一商品的协作计划']];
+    }
+    if (activeChat !== 'store') {
+      const next = workNextStep(activeChat, chatPage);
+      return [`当前${next.status}。${next.reason}`, [next.route, next.label]];
+    }
+    if (/listing|上品/i.test(message)) return ['进入商品业务，选中商品后点「手动运行 Listing」。需要协调时，从该对象打开 CEO 对话。', ['product','打开商品业务']];
+    return ['从业务台选中对象后查看可办理的下一步。已经在途的工作，也可在任务与协作中心打开原记录。', storeChat.focused];
+  }
+
+  document.getElementById('ceo-close').addEventListener('click', () => closeChat());
+  ceoExpand.addEventListener('click', () => {
+    const followLatest = ceoLog.scrollHeight - ceoLog.scrollTop - ceoLog.clientHeight < 8;
+    const expanded = ceoDialog.toggleAttribute('data-expanded');
+    ceoExpand.setAttribute('aria-pressed',String(expanded));
+    ceoExpand.textContent = expanded ? '还原' : '宽屏';
+    if (followLatest) ceoLog.scrollTop = ceoLog.scrollHeight;
+  });
+  ceoDialog.addEventListener('cancel', event => { event.preventDefault(); closeChat(); });
+  usePage.addEventListener('click', () => { selectChat(chatContextForPage()); ceoInput.focus(); });
+  ceoInput.addEventListener('input', () => {
+    if (connectedWorkflowView) paintCeoConnection();
+    else ceoSend.disabled = !ceoInput.value.trim();
+  });
+  ceoInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (!ceoSend.disabled) ceoForm.requestSubmit();
+    }
+  });
+  async function answerRhythm(thread) {
+    if (thread.planning) return;
+    thread.planning = true;
+    const choice = ceoQuick.querySelector('[data-ceo-rhythm]');
+    if (choice) {
+      choice.textContent = '正在生成经营节奏…';
+      choice.disabled = true;
+    }
+    const message = {speaker:'ceo', live:true};
+    try {
+      const plan = await requestRhythm(true);
+      message.text = `我已生成待审阅草案 ${plan.id}。${plan.actions.map(task => `${rhythmSlots[task.slot]}，${task.title}`).join('。')}。本周先${plan.weeklyFocus}。`;
+      message.destination = ['ceo-operating-rhythm','查看同一版经营节奏'];
+    } catch {
+      message.text = '经营节奏暂未生成。请到经营节奏页重试。';
+      message.destination = ['ceo-operating-rhythm','打开经营节奏'];
+    } finally {
+      thread.planning = false;
+      const current = chatThreads.get(activeChat) === thread && ceoQuick.querySelector('[data-ceo-rhythm]');
+      if (current) {
+        current.textContent = '生成本机经营草案';
+        current.disabled = false;
+      }
+    }
+    message.at = Date.now();
+    thread.messages.push(message);
+    if (ceoDialog.open && chatThreads.get(activeChat) === thread) {
+      appendChatMessage(message);
+      ceoLog.scrollTop = ceoLog.scrollHeight;
+    }
+  }
+
+  ceoForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = ceoInput.value.trim();
+    if (!text) return;
+    if (connectedWorkflowView) {
+      sendToCeoMusk(text);
+      return;
+    }
+    const thread = chatThreads.get(activeChat);
+    const at = Date.now();
+    const operatingRequest = activeChat === 'store' && /^(?:请)?(?:生成|起草)(?:真实|一版|一份)?(?:(?:运营|经营|日周)节奏|本机经营草案)[。！]?$/.test(text);
+    const replies = [{ speaker:'human',text,at }];
+    if (!operatingRequest) {
+      const [reply,destination] = sampleReply(text);
+      replies.push({speaker:'ceo',text:reply,destination,at});
+    }
+    for (const message of replies) {
+      thread.messages.push(message);
+      appendChatMessage(message);
+    }
+    if (operatingRequest && connectedWorkflowView) answerRhythm(thread);
+    if (operatingRequest && !connectedWorkflowView) window.location.href = rhythmUrl;
+    ceoInput.value = '';
+    ceoSend.disabled = true;
+    ceoLog.scrollTop = ceoLog.scrollHeight;
+    ceoInput.focus();
+  });
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-ceo-rhythm]')) {
+      ceoInput.value = '生成本机经营草案';
+      ceoForm.requestSubmit();
+      return;
+    }
+    const opener = event.target.closest('[data-open-ceo]');
+    if (opener) openChat(opener, opener.dataset.openCeo);
+    const quick = event.target.closest('[data-prompt]');
+    if (quick) {
+      ceoInput.value = quick.dataset.prompt;
+      ceoSend.disabled = false;
+      ceoForm.requestSubmit();
+    }
+    const originalTask = event.target.closest('.chat-message a');
+    if (originalTask) {
+      closeChat(false);
+      if (originalTask.hash === location.hash) document.getElementById('page-title').focus();
+    }
+    const fill = event.target.closest('[data-listing-fill]');
+    if (fill) {
+      const form = fill.form;
+      for (const [key, sample] of [['dimensions','28 × 12 × 16'],['evidence','商品档案 · 规格实测记录（样例）']]) {
+        const field = form.elements.namedItem(key);
+        field.value = sample;
+        listingRun[key] = sample;
+        field.removeAttribute('aria-invalid');
+      }
+      document.getElementById('listing-start-status').textContent = '已填入演示尺寸和来源，可以开始运行样例。';
+      form.querySelector('[type=submit]').focus();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && ceoDialog.open && !event.isComposing) {
+      event.preventDefault();
+      closeChat();
+    }
+  });
+
+  function renderNavigation(page, key) {
+    navigation.innerHTML = groups.map(([label, items]) => `<p>${label}</p>${items.map(([id, title]) => {
+      const section = id === page.area ? ' aria-current="location"' : '';
+      const subnav = id === 'business' && section ? `<div class="domain-nav">${business.map(([domain,name]) => `<a href="#${domain}"${key === domain ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</div>` : '';
+      return `<a href="#${id}"${section}>${title}</a>${subnav}`;
+    }).join('')}`).join('');
+  }
+  picker.innerHTML = Object.entries(pages).map(([id, page]) => `<option value="${id}">${page.title}</option>`).join('') + '<option value="ceo">CEO 对话浮窗</option>';
+  function render(focus) {
+    const id = location.hash.slice(1);
+    const key = id === 'ceo' ? activePage : Object.hasOwn(pages, id) ? id : 'today';
+    const page = pages[key];
+    activePage = key;
+    picker.value = key;
+    document.getElementById('gallery-mode').textContent = ['workflow-runs','procurement-receipts','listing-receipts'].includes(key)
+      ? '运行回执' : key === 'ceo-operating-rhythm' ? '经营草案' : '评审样例';
+    const listingPage = key === 'listing-receipts';
+    const multiStore = ['workflow-runs','procurement-receipts'].includes(key);
+    document.getElementById('scope-store').textContent = listingPage ? 'Listing · 批次店铺待核对' : multiStore ? '多店工作流' : 'AliExpress · 纳物一店 400370';
+    document.getElementById('scope-day').textContent = multiStore || listingPage ? '业务时间见原回执' : ['today','ceo-operating-rhythm'].includes(key) ? beijingDisplayDay() + ' · 北京时间' : '设计演练 · 北京时间';
+    document.getElementById('ceo-open').textContent = connectedWorkflowView ? 'CEO-Musk 对话'
+      : multiStore || listingPage ? '纳物一店 CEO 对话' : 'CEO 对话';
+    if (key === 'today') document.getElementById('gallery-mode').textContent = connectedWorkflowView ? '只读工作台' : '图册预览';
+    if (key === 'workbuddy-bridge') {
+      document.getElementById('gallery-mode').textContent = '连接测试';
+      document.getElementById('scope-store').textContent = '合成数据 · 独立测试';
+      document.getElementById('scope-day').textContent = beijingDisplayDay() + ' · 北京时间';
+    }
+    renderNavigation(page, key);
+    main.innerHTML = `${page.crumb ? `<p class="breadcrumb">${page.crumb}</p>` : ''}<div class="hero"><div><h1 id="page-title" tabindex="-1">${page.title}</h1><p>${page.subtitle}</p></div>${page.action}</div><div id="work-entry-slot"></div>${page.body}`;
+    renderListingRun();
+    renderWorkEntry();
+    renderPurchaseViews();
+    if (key === 'today') {
+      renderLiveCockpit();
+      renderCeoTaskEvidence();
+    }
+    if (key === 'workbuddy-bridge') renderBridge();
+    if (key === 'cockpit-demo') {
+      main.querySelector(`input[name="cockpit-snapshot"][value="${cockpitSnapshot}"]`).checked = true;
+      renderCockpit();
+    }
+    if (key === 'product-lifecycle') {
+      main.querySelector(`input[name="lifecycle-run"][value="${lifecycleRun}"]`).checked = true;
+      renderLifecycleRun();
+      main.querySelector(`input[name="product-stage"][value="${productStage}"]`).checked = true;
+      renderProductStage();
+    }
+    if (key === 'agents') renderAgentConfig();
+    if (key === 'workflow-runs') renderWorkflowReceipt();
+    if (key === 'procurement-receipts') renderProcurementReceipt();
+    if (key === 'listing-receipts') renderListingReceipt();
+    if (key === 'ceo-operating-rhythm') renderRhythm();
+    if (key === 'workflow-entry') {
+      main.querySelector(`input[name="operating-case"][value="${operatingCase}"]`).checked = true;
+      renderOperatingCase();
+      renderWorkflowView();
+    }
+    usePage.hidden = activeChat === chatContextForPage();
+    document.title = `${page.title} · 一跨 OS 界面图册`;
+    if (focus) {
+      window.scrollTo(0, 0);
+      document.getElementById('page-title').focus({preventScroll: true});
+    }
+    if (id === 'ceo') {
+      window.history.replaceState(null, '', '#' + key);
+      openChat(document.getElementById('ceo-open'));
+    }
+  }
+  picker.addEventListener('change', () => {
+    if (picker.value === 'ceo') {
+      picker.value = activePage;
+      openChat(picker);
+      return;
+    }
+    location.hash = picker.value;
+  });
+  document.querySelector('.skip').addEventListener('click', event => {
+    event.preventDefault();
+    main.focus();
+  });
+  window.addEventListener('hashchange', () => render(true));
+  render(false);
+</script>
+</body>
+</html>

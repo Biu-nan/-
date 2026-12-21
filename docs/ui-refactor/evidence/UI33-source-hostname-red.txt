@@ -1,0 +1,31 @@
+✖ CEO defaults to the current host so localhost and 127.0.0.1 sessions never cross (3.9285ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.9166
+
+✖ failing tests:
+
+test at dist\test\ui-source-loading.test.js:6:1
+✖ CEO defaults to the current host so localhost and 127.0.0.1 sessions never cross (3.9285ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'http://localhost:3173/api/ceo/tasks'
+  - 'http://127.0.0.1:3173/api/ceo/tasks'
+            ^
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-source-loading.test.js:8:90)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'http://localhost:3173/api/ceo/tasks',
+    expected: 'http://127.0.0.1:3173/api/ceo/tasks',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

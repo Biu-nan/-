@@ -1,0 +1,30 @@
+✔ isolates artifact writes from the source and business data directories (4.2253ms)
+▶ standard listing image generation
+  ✔ does not hard-stop image generation on storyboard or prompt-pack QC failures (9.0567ms)
+✔ standard listing image generation (9.3637ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-ZCTtjf\product-facts.json'
+▶ standard listing SEO and content handoff
+  ✔ sends listing content with a stable backend fingerprint (12.7673ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-ZCTtjf\product-facts.json'
+  ✔ recovers listing content only when the previously sent Chinese prompt is confirmed (3032.1552ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-ZCTtjf\product-facts.json'
+  ✔ does not reuse an unbound assistant fallback as a completed Listing (13.0022ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-ZCTtjf\product-facts.json'
+  ✔ does not mark completion when seo artifact is below the existing readback threshold (10.7362ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-ZCTtjf\product-facts.json'
+  ✔ does not mark completion when listing artifact is below the existing readback threshold (9.5497ms)
+✔ standard listing SEO and content handoff (3078.817ms)
+▶ standard listing interruption recovery
+  ✔ uses one short recovery prompt when ChatGPT stops without output (3.9669ms)
+  ✔ keeps an active workflow stage when checking browser health (1.9045ms)
+  ✔ keeps an active workflow stage when browser health checking fails (1.7361ms)
+  ✔ maps a pause received during a response wait to PAUSED (2.137ms)
+✔ standard listing interruption recovery (10.231ms)
+ℹ tests 11
+ℹ suites 3
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3378.0766

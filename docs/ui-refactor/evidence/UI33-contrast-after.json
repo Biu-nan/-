@@ -1,0 +1,16 @@
+{
+  "focus": {
+    "background": "rgb(23, 63, 72)",
+    "offset": "3px",
+    "outline": "rgb(245, 251, 251)",
+    "selectedBackground": "rgb(49, 92, 100)",
+    "text": "目标与计划",
+    "width": "3px"
+  },
+  "againstSidebar": 10.9,
+  "againstSelectedButton": 7.05,
+  "textSampleCount": 70,
+  "minObservedTextContrast": 5.57,
+  "scope": "Actual company cockpit computed styles and native Tab focus; not a full screen-reader audit",
+  "passed": true
+}

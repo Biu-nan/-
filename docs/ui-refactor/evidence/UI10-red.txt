@@ -1,0 +1,208 @@
+✖ requesting takeover is not the same as owning the execution (1.738ms)
+✖ in-flight and unknown results cannot be force-taken over (1.0624ms)
+✖ only a verified same-task safe point receipt enables takeover (0.3935ms)
+✖ cross-task or cross-store status cannot change control ownership (0.2532ms)
+✖ handing back re-reads latest work version and capability before resume (0.3006ms)
+✖ revoked resume permission does not resume on hand-back (0.2437ms)
+✖ unsupported control remains explicit and never invents a paused state (0.2315ms)
+✖ duplicate takeover requests are coalesced (0.3167ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.734
+
+✖ failing tests:
+
+test at dist\test\ui-handoff-panel.test.js:6:1
+✖ requesting takeover is not the same as owning the execution (1.738ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:6:86)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:7:1
+✖ in-flight and unknown results cannot be force-taken over (1.0624ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:7:95)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:8:1
+✖ only a verified same-task safe point receipt enables takeover (0.3935ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:8:190)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:9:1
+✖ cross-task or cross-store status cannot change control ownership (0.2532ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:9:91)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:10:1
+✖ handing back re-reads latest work version and capability before resume (0.3006ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:10:203)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:11:1
+✖ revoked resume permission does not resume on hand-back (0.2437ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:11:93)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:12:1
+✖ unsupported control remains explicit and never invents a paused state (0.2315ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:12:96)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-handoff-panel.test.js:13:1
+✖ duplicate takeover requests are coalesced (0.3167ms)
+  AssertionError [ERR_ASSERTION]: missing handoff controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:5:54)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-handoff-panel.test.js:13:80)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

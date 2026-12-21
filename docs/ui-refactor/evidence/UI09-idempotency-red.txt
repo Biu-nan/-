@@ -1,0 +1,56 @@
+✔ digest binds full content and is independent of object key order (8.1304ms)
+✔ approval and execution remain distinct explicit actions (1.7566ms)
+✔ content tampering or expired approval request never reaches adapter (1.4933ms)
+✔ cross-store and task version mismatch fail before approval (0.8491ms)
+✔ double submit uses a single operation and external timeout does not resubmit (1.1762ms)
+✔ changed request invalidates inherited approval (0.902ms)
+✔ missing authority and backend denials remain explicit (0.957ms)
+✔ only matching original operation readback can confirm submitted result (1.4109ms)
+✔ approval panel shows full bound content and does not auto-approve on render (1.218ms)
+✔ reject and revoke require real authority rather than changing UI-only status (1.2405ms)
+✖ concurrent approval and submit calls are each coalesced despite async digest validation (1.5472ms)
+✖ confirmed submission pending verification cannot be submitted again (2.3807ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.8062
+
+✖ failing tests:
+
+test at dist\test\ui-approval-panel.test.js:18:1
+✖ concurrent approval and submit calls are each coalesced despite async digest validation (1.5472ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:18:363)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:19:1
+✖ confirmed submission pending verification cannot be submitted again (2.3807ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:19:291)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

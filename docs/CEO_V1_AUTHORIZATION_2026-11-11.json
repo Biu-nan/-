@@ -1,0 +1,46 @@
+{
+  "schema": "ceo-development-authorization/v1",
+  "authorizationId": "ceo-v1-400370-20261111",
+  "status": "AUTHORIZED",
+  "date": "2026-11-11",
+  "storeId": "400370",
+  "versionScope": "1.0",
+  "source": "explicit user messages in current chat",
+  "verbatimAuthorization": "同意以“首店400370完整经营管理闭环＋采购草稿受控执行”为1.0范围，按上述验收条件连续推进。授权相关开发、测试、独立审查、本地Git操作、必要合并，以及满足验收条件后的部署、服务管理和回滚。正式资源沿用核对后的现有权威。真实业务动作按产品内逐次审批执行，未列明的资金和平台写操作不开放。我担任业务验收人。模型及第三方调用费用上限为50，允许的数据渠道沿用。范围内事项自主完成，超范围决定集中提交。",
+  "budgetClarification": "人民币50元，每天上限",
+  "budget": {
+    "currency": "CNY",
+    "dailyLimit": 50,
+    "timeZone": "Asia/Shanghai",
+    "unknownCostAction": "BLOCK_CHARGEABLE_ACTION",
+    "newSubscriptionsOrTopUpsAuthorized": false
+  },
+  "businessAcceptanceOwner": "Human:user",
+  "engineeringPermissions": [
+    "develop",
+    "test",
+    "independent-review",
+    "local-git",
+    "necessary-merge",
+    "conditional-deploy",
+    "owned-service-management",
+    "rollback"
+  ],
+  "productionConditions": [
+    "frozen acceptance passed",
+    "independent review passed",
+    "existing authority verified",
+    "backup and rollback verified",
+    "no unsafe in-flight cutover"
+  ],
+  "businessWrites": "PER_ACTION_PRODUCT_APPROVAL_REQUIRED",
+  "excluded": [
+    "automatic-payment",
+    "automatic-order-submission",
+    "unlisted-platform-writes",
+    "multi-store-autonomy",
+    "replacement-of-unverified-authority"
+  ],
+  "dataChannels": "existing approved channels only; verify actual binding before enabling",
+  "runtimeCredentialMigration": "trusted local host only; no model possession of Human credentials"
+}

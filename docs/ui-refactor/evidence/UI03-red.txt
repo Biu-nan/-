@@ -1,0 +1,308 @@
+✖ DONE execution alone cannot declare independently verified or business improvement (2.3356ms)
+✖ explicit evidence-backed verification is separate from execution and outcome (0.2306ms)
+✖ a claimed verification with no evidence remains unverified (0.1818ms)
+✖ routine awaiting confirmation, busy skip and missed are distinct from completed (0.2058ms)
+✖ unknown source state and stale source are explicit without success (0.1763ms)
+✖ missing freshness policy or future timestamp cannot assert current (0.1788ms)
+✖ blocked reasons retain human, data, dependency and resource categories (0.1908ms)
+✖ allowed actions intersect server declarations and current capabilities (0.1601ms)
+✖ stale, result unknown, pending verification or unavailable sources never permit replay (0.2208ms)
+✖ revoked capability immediately removes mutating actions (0.2494ms)
+✖ HTTP failures have explicit service reasons and cannot be projected as zero records (0.2139ms)
+✖ the projection does not mutate records or reinterpret all RUNNING as healthy (0.18ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 0
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.068
+
+✖ failing tests:
+
+test at dist\test\ui-state-projection.test.js:6:1
+✖ DONE execution alone cannot declare independently verified or business improvement (2.3356ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:6:104)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:7:1
+✖ explicit evidence-backed verification is separate from execution and outcome (0.2306ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:7:98)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:8:1
+✖ a claimed verification with no evidence remains unverified (0.1818ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:8:85)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:9:1
+✖ routine awaiting confirmation, busy skip and missed are distinct from completed (0.2058ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:9:207)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:10:1
+✖ unknown source state and stale source are explicit without success (0.1763ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:10:88)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:11:1
+✖ missing freshness policy or future timestamp cannot assert current (0.1788ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:11:93)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:12:1
+✖ blocked reasons retain human, data, dependency and resource categories (0.1908ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:12:156)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:13:1
+✖ allowed actions intersect server declarations and current capabilities (0.1601ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:13:92)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:14:1
+✖ stale, result unknown, pending verification or unavailable sources never permit replay (0.2208ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:14:409)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:15:1
+✖ revoked capability immediately removes mutating actions (0.2494ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:15:86)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:16:1
+✖ HTTP failures have explicit service reasons and cannot be projected as zero records (0.2139ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:16:205)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-state-projection.test.js:17:1
+✖ the projection does not mutate records or reinterpret all RUNNING as healthy (0.18ms)
+  AssertionError [ERR_ASSERTION]: missing projection implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:72)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:17:143)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

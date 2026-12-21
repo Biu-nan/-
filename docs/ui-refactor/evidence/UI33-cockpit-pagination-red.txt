@@ -1,0 +1,40 @@
+✔ priority focus limit never hides hard risks or deadlines (1.5056ms)
+✔ same title from different authorities is not merged into a new business todo (0.8424ms)
+✔ partial unavailable sources and missing goals are explicit; unknown facts never become zero (0.8912ms)
+✔ action opens exactly the qualified item and does not execute anything (0.3507ms)
+✖ ordinary and in-flight lists paginate while every hard risk remains visible (2.9949ms)
+✖ refresh clamps a saved page to the latest actual item count without an empty phantom page (0.5172ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.6251
+
+✖ failing tests:
+
+test at dist\test\ui-company-cockpit.test.js:8:1
+✖ ordinary and in-flight lists paginate while every hard risk remains visible (2.9949ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  123 !== 50
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-company-cockpit.test.js:14:9)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 123,
+    expected: 50,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-company-cockpit.test.js:19:1
+✖ refresh clamps a saved page to the latest actual item count without an empty phantom page (0.5172ms)
+  TypeError: Cannot read properties of undefined (reading 'onclick')
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-company-cockpit.test.js:21:73)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

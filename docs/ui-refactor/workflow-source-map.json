@@ -1,0 +1,132 @@
+{
+  "schema": "ui-source-catalogue/v1",
+  "asOf": "2026-11-13T01:18:17.309Z",
+  "hashes": {
+    "docs/CEO_V1_ACCEPTANCE_SPEC_2026-11-11.md": "86e6384fa3830416fb4126257e1732dbedae165fe6d2a57099e9a411a55ed26b",
+    "dist/src/routine-task-service.js": "880bea1f57e8bf98b9b7e0138c1621d2eba645a65750741845acda42b8204759",
+    "agents/purchase-inventory/src/workflow.js": "66a68f2184543f911714226cbc230ba94f2b8e50db69136ea7dd917e5971d50e",
+    "agents/purchase-inventory/contract.md": "14ce810a1a1ad72193510e99991846da317cec3619f3e9f697dff8ee062b5bfd",
+    "agents/purchase-inventory/config/limits.json": "5c00d44f0b8574918ca829bc2785dd3ce4a1d4066937ae129e234821332306de",
+    "agents/ae-product-design/contract.md": "7ea1c738f58ee7fba18f68d39827772fd213efc4f14dc0110100509ddb8328a7",
+    "agents/ae-product-design/src/runner.js": "e925959b1a024425608cdfde48e422e1582516a4930c4b003d9f8d86cd6ab64e",
+    "config/ceo-capabilities.v1.json": "fc2ec08f0258f75700ec23d20062206c70c6f5dfb9aa8d69f35075258e2e3bc6",
+    "docs/superpowers/specs/2026-10-27-daily-procurement-workflow-entry-design.md": "f0749d6c5953f57b5970c6924cef36cb0c580428408e0af69fbd094a6622c1c1"
+  },
+  "workflows": [
+    {
+      "workflowId": "insert_market_radar",
+      "label": "内胆市场选款 · 例行登记",
+      "sourceRef": "dist/src/routine-task-service.js",
+      "status": "partial-definition",
+      "version": "sha256:880bea1f57e8bf98b9b7e0138c1621d2eba645a65750741845acda42b8204759",
+      "versionKind": "source-snapshot",
+      "runtimeVersion": null,
+      "steps": [
+        {
+          "id": "CANDIDATES_READY",
+          "label": "CANDIDATES_READY"
+        }
+      ],
+      "inputs": [
+        "原选品来源"
+      ],
+      "outputs": [
+        "候选清单"
+      ],
+      "actors": [
+        "原例行执行者",
+        "人工确认"
+      ],
+      "acceptance": [
+        "stopAt CANDIDATES_READY；完整节点来源待补"
+      ]
+    },
+    {
+      "workflowId": "purchase-inventory",
+      "label": "库存与采购建议 · D2",
+      "sourceRef": "agents/purchase-inventory/src/workflow.js",
+      "status": "code-present-runtime-unverified",
+      "version": "sha256:66a68f2184543f911714226cbc230ba94f2b8e50db69136ea7dd917e5971d50e",
+      "versionKind": "source-snapshot",
+      "runtimeVersion": null,
+      "steps": [
+        {
+          "id": "INTENT",
+          "label": "INTENT"
+        },
+        {
+          "id": "DELEGATED",
+          "label": "DELEGATED"
+        },
+        {
+          "id": "ACCEPTED",
+          "label": "ACCEPTED"
+        },
+        {
+          "id": "BLOCKED / DELIVERED",
+          "label": "BLOCKED / DELIVERED"
+        },
+        {
+          "id": "HUMAN_GATE",
+          "label": "HUMAN_GATE"
+        },
+        {
+          "id": "HUMAN_DECISION",
+          "label": "HUMAN_DECISION"
+        },
+        {
+          "id": "VERIFIED / REJECTED",
+          "label": "VERIFIED / REJECTED"
+        }
+      ],
+      "inputs": [
+        "storeId",
+        "asOf",
+        "calibers",
+        "historyDays"
+      ],
+      "outputs": [
+        "已落盘建议及文件哈希"
+      ],
+      "actors": [
+        "human",
+        "ceo",
+        "purchase-inventory",
+        "inventory-verifier"
+      ],
+      "acceptance": [
+        "独立主体回读原件；无人批准默认stall；不做平台采购写"
+      ]
+    },
+    {
+      "workflowId": "external-daily-procurement",
+      "label": "外部每日采购 · 薄入口",
+      "sourceRef": "docs/superpowers/specs/2026-10-27-daily-procurement-workflow-entry-design.md",
+      "status": "external-entry-only",
+      "version": "sha256:f0749d6c5953f57b5970c6924cef36cb0c580428408e0af69fbd094a6622c1c1",
+      "versionKind": "source-snapshot",
+      "runtimeVersion": null,
+      "steps": [],
+      "inputs": [
+        "由原workflow负责"
+      ],
+      "outputs": [
+        "原发送/完成回执"
+      ],
+      "actors": [
+        "外部WorkBuddy流程",
+        "ChatGPT",
+        "经营者"
+      ],
+      "acceptance": [
+        "发送不等于完成；不迁入C7规则和定时器"
+      ]
+    }
+  ],
+  "missing": [
+    "K01/K02正式版本化能力登记",
+    "正式Workflow草稿与发布权威",
+    "Agent配置写与运行控制接口",
+    "运行版本绑定与逐节点事件接口"
+  ]
+}

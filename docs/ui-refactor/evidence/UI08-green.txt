@@ -1,0 +1,21 @@
+✔ human can edit full draft and save through supplied existing authority without Agent inference (2.2108ms)
+✔ invalid values retain user input and never call persistence (0.3207ms)
+✔ duplicate SKU is permitted only for distinct split order indexes (0.2576ms)
+✔ unit, evidence and approved quantity limits are validated from existing policy (0.8267ms)
+✔ missing persistence authority never simulates a successful save (0.2207ms)
+✔ network uncertainty preserves original operation and blocks blind second save (0.3077ms)
+✔ version conflict retains edits and requires source reconciliation (0.2562ms)
+✔ editing invalidates inherited approval and never creates platform orders (0.1903ms)
+✔ uncertain save can only resolve by reading the original operation result (1.0868ms)
+✔ cross-store, missing policy and caller mutation do not bypass isolation (0.4168ms)
+✔ repeated save of the unchanged saved draft never issues a duplicate write (0.2539ms)
+✔ manual panel edits and saves a full draft through the supplied authority (3.4708ms)
+✔ panel has no false save or platform submit when authority is unavailable (0.2133ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.2292

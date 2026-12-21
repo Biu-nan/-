@@ -1,0 +1,20 @@
+✔ digest binds full content and is independent of object key order (8.3282ms)
+✔ approval and execution remain distinct explicit actions (1.8022ms)
+✔ content tampering or expired approval request never reaches adapter (1.538ms)
+✔ cross-store and task version mismatch fail before approval (0.9275ms)
+✔ double submit uses a single operation and external timeout does not resubmit (1.3027ms)
+✔ changed request invalidates inherited approval (1.0994ms)
+✔ missing authority and backend denials remain explicit (1.266ms)
+✔ only matching original operation readback can confirm submitted result (1.1544ms)
+✔ approval panel shows full bound content and does not auto-approve on render (1.2142ms)
+✔ reject and revoke require real authority rather than changing UI-only status (1.6358ms)
+✔ concurrent approval and submit calls are each coalesced despite async digest validation (1.4053ms)
+✔ confirmed submission pending verification cannot be submitted again (1.1071ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.3543

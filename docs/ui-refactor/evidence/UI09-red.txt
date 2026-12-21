@@ -1,0 +1,233 @@
+✖ digest binds full content and is independent of object key order (3.3344ms)
+✖ approval and execution remain distinct explicit actions (0.3635ms)
+✖ content tampering or expired approval request never reaches adapter (0.2516ms)
+✖ cross-store and task version mismatch fail before approval (0.2209ms)
+✖ double submit uses a single operation and external timeout does not resubmit (0.2462ms)
+✖ changed request invalidates inherited approval (0.2465ms)
+✖ missing authority and backend denials remain explicit (0.2406ms)
+✖ only matching original operation readback can confirm submitted result (0.2307ms)
+✖ approval panel shows full bound content and does not auto-approve on render (0.338ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.1783
+
+✖ failing tests:
+
+test at dist\test\ui-approval-panel.test.js:8:1
+✖ digest binds full content and is independent of object key order (3.3344ms)
+  AssertionError [ERR_ASSERTION]: missing approval digest
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at request (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:5:33)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:8:97)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:9:1
+✖ approval and execution remain distinct explicit actions (0.3635ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:9:106)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:10:1
+✖ content tampering or expired approval request never reaches adapter (0.2516ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:10:112)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:11:1
+✖ cross-store and task version mismatch fail before approval (0.2209ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:11:91)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:12:1
+✖ double submit uses a single operation and external timeout does not resubmit (0.2462ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:12:121)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:13:1
+✖ changed request invalidates inherited approval (0.2465ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:13:79)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:14:1
+✖ missing authority and backend denials remain explicit (0.2406ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:14:86)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:15:1
+✖ only matching original operation readback can confirm submitted result (0.2307ms)
+  AssertionError [ERR_ASSERTION]: missing approval controller
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at controller (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:6:45)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:15:103)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-approval-panel.test.js:16:1
+✖ approval panel shows full bound content and does not auto-approve on render (0.338ms)
+  AssertionError [ERR_ASSERTION]: missing approval digest
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at request (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:5:33)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-approval-panel.test.js:16:123)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

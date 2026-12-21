@@ -1,0 +1,88 @@
+✔ isolates artifact writes from the source and business data directories (9.489ms)
+▶ standard listing image generation
+  ✔ does not hard-stop image generation on storyboard or prompt-pack QC failures (30.6458ms)
+✔ standard listing image generation (32.0208ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-F8YRLE\product-facts.json'
+▶ standard listing SEO and content handoff
+  ✔ sends listing content with a stable backend fingerprint (43.9296ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-F8YRLE\product-facts.json'
+  ✔ recovers listing content only when the previously sent Chinese prompt is confirmed (3046.5407ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-F8YRLE\product-facts.json'
+  ✔ does not reuse an unbound assistant fallback as a completed Listing (11.6124ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-F8YRLE\product-facts.json'
+  ✔ does not mark completion when seo artifact is below the existing readback threshold (18.7218ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-F8YRLE\product-facts.json'
+  ✔ does not mark completion when listing artifact is below the existing readback threshold (8.7439ms)
+✔ standard listing SEO and content handoff (3130.2314ms)
+▶ standard listing interruption recovery
+  ✔ uses one short recovery prompt when ChatGPT stops without output (3.6643ms)
+  ✔ keeps an active workflow stage when checking browser health (1.5103ms)
+  ✔ keeps an active workflow stage when browser health checking fails (1.3877ms)
+  ✔ maps a pause received during a response wait to PAUSED (1.7341ms)
+✔ standard listing interruption recovery (8.6783ms)
+✔ only owner can save for an available nonfuture day; no daily completion claim (5.5614ms)
+✔ uncertain save retains exact operation and note, retry reuses it, refresh can confirm from history (5.9742ms)
+✔ archived notes and handoff are rendered as text and do not create or approve tasks (0.6797ms)
+✔ explicit session clear drops an unconfirmed note and operation from the next session (0.6936ms)
+✔ lost POST response is confirmed from shared history without a second POST (0.7468ms)
+✔ task progress separates stable business IDs from demos (0.4633ms)
+✔ unconfirmed operation survives changed source and a fresh page root without minting another ID (1.4035ms)
+✔ evidence check is explicit and read-only, renders references literally and never accepts a task (2.9702ms)
+✔ failed or wrong-task checks cannot yield a usable token and errors are readable (0.5778ms)
+✔ human verdict is explicit; positive real acceptance carries check ID; rejection needs none (1.8971ms)
+✔ task form integrates empty verdict and original-check controller, static module served locally (12.5423ms)
+✔ UI labels history and proposal while retaining null as pending (6.937ms)
+✔ seven date buttons switch action details without executing anything (2.2237ms)
+✔ task button only invokes navigation and remote text is never interpreted as HTML (0.6999ms)
+✔ unavailable and expired sources are explicit and do not display stale values as current (1.9308ms)
+✔ full workspace mount hides authenticated data when only the brief request gets a session-expiry 401 (10.9942ms)
+✔ refresh network failure hides private review and form while retaining recovery separately (4.5905ms)
+✔ no review and stale sources explicitly block submission without simulating a CEO answer (2.3703ms)
+✔ ready packet shows immutable review, changed current work and safe original task navigation (1.8033ms)
+✔ stored plan linkage renders per-task reasoning while old plans get no fabricated link (2.3186ms)
+(node:26780) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ CharmListingWorkspaceService
+  ✔ blocks incomplete product facts before generating a listing (37.0362ms)
+  ✔ creates a reviewable draft and requires an approval token before publishing (33.8525ms)
+  ✔ keeps publish idempotent and marks an incomplete receipt as drift (35.6324ms)
+✔ CharmListingWorkspaceService (107.8578ms)
+▶ operation service
+  ✔ stores operation profiles as a collection keyed by product_id (32.512ms)
+  ✔ creates default operation profiles for lightweight product sources (22.7431ms)
+  ✔ uses store_id on listing cards and displays store data through store profiles (50.1373ms)
+  ✔ maps platform SKU variants to internal inventory SKUs (47.7153ms)
+  ✔ transactionally creates legacy onboarding operation records (31.3105ms)
+  ✔ rejects duplicate legacy listing identity fields (35.8268ms)
+  ✔ rejects seller_sku_code conflicts across products or inventory SKUs (33.9409ms)
+  ✔ calculates CTR, CVR, ROI and refund_rate from raw snapshot fields (41.5795ms)
+  ✔ supports action status and review_status separately (38.2091ms)
+✔ operation service (336.1507ms)
+▶ selection fillPrompt
+  ✔ substitutes every known placeholder and leaves none behind (1.9666ms)
+  ✔ derives candidate target count from research depth when not supplied (0.4133ms)
+  ✔ falls back to u.s. market and default platform when not supplied (0.3914ms)
+✔ selection fillPrompt (4.3327ms)
+▶ selection parseSelectionResult
+  ✔ extracts candidates and fills a missing candidate_id (1.1423ms)
+  ✔ throws when the result boundary is missing (0.6651ms)
+  ✔ throws when candidates array is absent (0.3003ms)
+✔ selection parseSelectionResult (2.3896ms)
+▶ selection runSelection guards
+  ✔ rejects a second run while selection is already running (0.6741ms)
+  ✔ rejects when a global flow holds the AI session (0.4569ms)
+✔ selection runSelection guards (1.4587ms)
+▶ selection recoverFromDisk
+  ✔ returns false when there is no disk file and no in-state candidates (11.4005ms)
+✔ selection recoverFromDisk (11.6978ms)
+▶ selection providerName
+  ✔ maps provider ids to display names (0.4131ms)
+✔ selection providerName (0.5399ms)
+ℹ tests 53
+ℹ suites 10
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3342.8617

@@ -1,0 +1,80 @@
+▶ standard listing image generation
+  ✖ does not hard-stop image generation on storyboard or prompt-pack QC failures (9.3458ms)
+✖ standard listing image generation (11.2029ms)
+[keywords] 已注入 category=12426 source=keyword_rank primary=key chain
+▶ standard listing SEO and content handoff
+  ✖ sends listing content with a stable backend fingerprint (62.5459ms)
+[keywords] 已注入 category=12426 source=keyword_rank primary=key chain
+  ✖ recovers listing content from previously sent Chinese listing prompts (14.9569ms)
+✖ standard listing SEO and content handoff (77.8813ms)
+▶ standard listing interruption recovery
+  ✔ uses one short recovery prompt when ChatGPT stops without output (0.5666ms)
+  ✔ keeps an active workflow stage when checking browser health (0.3836ms)
+  ✔ keeps an active workflow stage when browser health checking fails (0.2725ms)
+  ✔ maps a pause received during a response wait to PAUSED (0.9178ms)
+✔ standard listing interruption recovery (2.4375ms)
+ℹ tests 7
+ℹ suites 3
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 245.2242
+
+✖ failing tests:
+
+test at dist\test\automation-service-listing.test.js:114:5
+✖ does not hard-stop image generation on storyboard or prompt-pack QC failures (9.3458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/dist/test/automation-service-listing.test.js:144:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1533:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\automation-service-listing.test.js:156:5
+✖ sends listing content with a stable backend fingerprint (62.5459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'MVP4' !== 'MVP5'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/dist/test/automation-service-listing.test.js:171:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1533:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MVP4',
+    expected: 'MVP5',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\automation-service-listing.test.js:174:5
+✖ recovers listing content from previously sent Chinese listing prompts (14.9569ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/dist/test/automation-service-listing.test.js:188:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

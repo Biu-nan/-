@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-11-13T01:21:19+08:00",
+  "files": {
+    "docs/dev-board.html": "5092373ade9d62888eb608d68e3004e65b09fe1ae70f6d8a792b48a06dab10c6",
+    "docs/dev-board-progress.json": "03096fe8966f2d11ecec6837984db1ba398482e658c7ec2c60b36fe83c86ef39",
+    "public/app.js": "2c886d73654c96ece08e330b3b52ad87d4bd03e8ccd8ddfa569092c509b3fa33",
+    "public/index.html": "63a6741c29716af5c8a127e551edb80a64819bccb64b3b6759ca67cc91a21ef5",
+    "public/styles.css": "b0650a22cd2063107566491b95e9d4a49e0a14f30da93772cf16525f2adaa284",
+    "dist/src/server.js": "28e299bdfc47c8fb220fede5b51811199d53c40792787323fa92109e74cc87b7"
+  },
+  "note": "计划/看板录入前保护摘要；不作为应用功能验收证据。"
+}

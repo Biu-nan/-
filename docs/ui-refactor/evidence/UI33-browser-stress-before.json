@@ -1,0 +1,39 @@
+[
+  {
+    "kind": "synthetic-browser-render",
+    "view": "cockpit",
+    "count": 1000,
+    "samples": 7,
+    "p50Ms": 262.6,
+    "p95Ms": 743.6,
+    "domNodes": 12154,
+    "documentWidth": 1265,
+    "scrollWidth": 1265,
+    "includes": "projection, DOM render, style/layout and two animation-frame waits; machine/viewport dependent",
+    "realBusinessAcceptance": false,
+    "legacyComparableBaseline": false
+  },
+  {
+    "kind": "synthetic-browser-render",
+    "view": "cockpit",
+    "count": 5000,
+    "samples": 7,
+    "p50Ms": 1179.9,
+    "p95Ms": 3842.7,
+    "domNodes": 60634,
+    "documentWidth": 1265,
+    "scrollWidth": 1265,
+    "includes": "projection, DOM render, style/layout and two animation-frame waits; machine/viewport dependent",
+    "realBusinessAcceptance": false,
+    "legacyComparableBaseline": false
+  },
+  {
+    "kind": "synthetic-source-timeout",
+    "elapsedMs": 152.5,
+    "healthyItems": 1,
+    "reason": "SOURCE_TIMEOUT",
+    "aborted": true,
+    "calls": 1,
+    "passed": true
+  }
+]

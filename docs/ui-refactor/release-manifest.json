@@ -1,0 +1,344 @@
+{
+  "schema": "ui-release-manifest/v1",
+  "at": "2026-11-13T12:58:25.748Z",
+  "applicationVersion": "ui-v1-engineering-candidate",
+  "sourceRoot": "F:/yikuaborder-deploy",
+  "workspace": "F:/yikuaborder-deploy/.worktrees/yikua-ui-v1",
+  "files": [
+    {
+      "path": "public/app.js",
+      "kind": "patch-existing",
+      "sha256": "25004c7e0c5250784857064fe9764a5cfcd0bb7f21cdd17c5f360aa5669d6992",
+      "bytes": 693793,
+      "baseSha256": "2c886d73654c96ece08e330b3b52ad87d4bd03e8ccd8ddfa569092c509b3fa33"
+    },
+    {
+      "path": "public/index.html",
+      "kind": "patch-existing",
+      "sha256": "edcd321ba99f1940b7434e36ca987e48bdb59859c292f15c216351b4b856e9ea",
+      "bytes": 195193,
+      "baseSha256": "63a6741c29716af5c8a127e551edb80a64819bccb64b3b6759ca67cc91a21ef5"
+    },
+    {
+      "path": "public/company-ui.html",
+      "kind": "add",
+      "sha256": "40dd6c2933dfbdf7fcbae1bd3051717a677605d26a4dd95d5e54dce578f469b4",
+      "bytes": 501,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/agent-config.js",
+      "kind": "add",
+      "sha256": "7a7077669c18e4c03d0229273c28dc15cc8f62c1ddf8ebbbfc7b80641273f75e",
+      "bytes": 5150,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/agent-improvements.js",
+      "kind": "add",
+      "sha256": "c83af2765892bb8ffad3d69c3f3f9d1602babb0eb14623247f8d9282374e6aaa",
+      "bytes": 2488,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/agent-operations.js",
+      "kind": "add",
+      "sha256": "d1b02d9049068eb62d3873c07d95b33a73776b8a5b9097cc254adb872f71de27",
+      "bytes": 3705,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/agent-registry.js",
+      "kind": "add",
+      "sha256": "ff5a2a821caa07e6aa4398dd35a18c2adc33015fc90f9d5ecd5aa60db7df98bf",
+      "bytes": 1551,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/approval-panel.js",
+      "kind": "add",
+      "sha256": "9aacf156ce8a26278e615b072912e7ff278aac0e3764e53d285b6e25b6ce8ebf",
+      "bytes": 9678,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/company-cockpit.js",
+      "kind": "add",
+      "sha256": "3c3073ea31639757513179a34914b4c34ca74ea5b8ba1e29c8648224e1337b89",
+      "bytes": 3750,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/company-entry.js",
+      "kind": "add",
+      "sha256": "6e94b58bf75c53c909f83fe588001c86ad15095f43487e8fd3cf4daf4973b95d",
+      "bytes": 13020,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/dom.js",
+      "kind": "add",
+      "sha256": "ea9749491fe7bbb1606f6823a9e772b2e18a724a218076ffb368f5e75f8de8ed",
+      "bytes": 555,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/domain-workspace.js",
+      "kind": "add",
+      "sha256": "8e6a8b2ba528d95f24211411c021be363f4651fee766fe87c7fb26063019a2a1",
+      "bytes": 5700,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/finance-risk.js",
+      "kind": "add",
+      "sha256": "fbc4d759a5f8e17efc8cafb1b759a02927626d2a1b306f70d0b6fcbb744d98a5",
+      "bytes": 1610,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/goals-plans.js",
+      "kind": "add",
+      "sha256": "22d6e94afb78acff3938d7414bbe09918fe569851e79e4087c2f3241151c6ab6",
+      "bytes": 2982,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/handoff-panel.js",
+      "kind": "add",
+      "sha256": "5d39640f978fb6d58f24df915d9d38ae11dcc4c2a6a90a055ab54fc65bd66bd2",
+      "bytes": 4873,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/legacy-navigation.json",
+      "kind": "add",
+      "sha256": "eab0128cc04da8a61886e6678d3749ad10846585f83d7fd1d4f4a9edea75147e",
+      "bytes": 6965,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/navigation-config.js",
+      "kind": "add",
+      "sha256": "9c9320eedf3a9821daeb32dfc86d2df2ac36bc02de0d22b9764ee1947146dc3c",
+      "bytes": 2009,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/orders-customers.js",
+      "kind": "add",
+      "sha256": "d32998fdc92f6b8a89cdebe6e65f9171cc50f4d897562bb81ea78deda71fc157",
+      "bytes": 184,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/purchase-workspace.css",
+      "kind": "add",
+      "sha256": "360ae1d92591fbb408cb29022dbc71c30ecbbb119374e396163cfee39be254fb",
+      "bytes": 529,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/purchase-workspace.js",
+      "kind": "add",
+      "sha256": "6543ef3eea17297b93ba1014d4263844f4de1d5d81d10b50745f154267040df2",
+      "bytes": 9733,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/read-model.js",
+      "kind": "add",
+      "sha256": "1cf1d43927082aaa7bc01ae86c3855cfcd685ad9255fc5d5b5e5442a8a34b476",
+      "bytes": 6529,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/result-panel.js",
+      "kind": "add",
+      "sha256": "3c37d70e361c6a272cbb626da7293ef6f6b2f199666417ce7b00d9a677de24f2",
+      "bytes": 3449,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/review-knowledge.js",
+      "kind": "add",
+      "sha256": "0868b2cdb3c80fbbe496598c674c29169691c633d004b8c64332108418fd1c8d",
+      "bytes": 2592,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/routine-projection.js",
+      "kind": "add",
+      "sha256": "738f2a3fd8f3f58a930242a7b846a9be82b8d21bde870a577dc64eed5bb67f52",
+      "bytes": 1566,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/run-timeline.css",
+      "kind": "add",
+      "sha256": "c9ab047e5ff841269aa1b3ff51731b57db0f16f426af072a912650c07614961a",
+      "bytes": 277,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/run-timeline.js",
+      "kind": "add",
+      "sha256": "2bbc71a2d2aa2d4920bef2b764188dd1e20e046fe7832501d82b7ea126527edf",
+      "bytes": 4451,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/sales-workspace.js",
+      "kind": "add",
+      "sha256": "ee3762ce0846061fb4536dd457b5d43debe001e30144d332d1aa1b8331be978c",
+      "bytes": 180,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/settings-data.js",
+      "kind": "add",
+      "sha256": "a3d78cc380c781d7dc7992b271427d193c333b4b6d2b228f72f174631b3d093a",
+      "bytes": 2386,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/shell.css",
+      "kind": "add",
+      "sha256": "e67286fde219fcdc5e638b16b575fbd03c6397d02b7a735fa1885d5d68c1ff48",
+      "bytes": 3647,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/shell.js",
+      "kind": "add",
+      "sha256": "af6d09172883f44eca1c5f416eed2cff0e040591b8e8b9064cb6f1f84d106521",
+      "bytes": 3239,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/source-catalogue.json",
+      "kind": "add",
+      "sha256": "0458b3b3ceae5f97cb71ca32718f702881f8663c5c4e745b74bb2c6690449f79",
+      "bytes": 8088,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/source-client.js",
+      "kind": "add",
+      "sha256": "a5bfaed8e8667039c47f4f4f6a297327e430ab05beb64263a5583863559250a6",
+      "bytes": 1462,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/state-projection.js",
+      "kind": "add",
+      "sha256": "8f6dd9e236e840f9f46eada6355293f35e7fe346d6437684439ef3dd6153b8d9",
+      "bytes": 3094,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/supply-workspace.js",
+      "kind": "add",
+      "sha256": "f63947ceb81ed65e0eb0ccaa22f911462a385ccab7d75b54b93db5069e74d63f",
+      "bytes": 1320,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/view-lifecycle.js",
+      "kind": "add",
+      "sha256": "4edd1fa8b1cd8e0dff9ac18522200a9fd5ed5ac77898cd1e711c520df9830011",
+      "bytes": 1578,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/work-context.js",
+      "kind": "add",
+      "sha256": "8473dc0f9722e9a5c7ce3f7d4f809648723ea0c3db77e30bf1b88ecb01e3dcc4",
+      "bytes": 2234,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/workflow-editor.js",
+      "kind": "add",
+      "sha256": "2e94372449dd331b8dbc86cf91c258cb5ff0df5b54c3116e41ed3d8068a8bca5",
+      "bytes": 6075,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/workflow-registry.js",
+      "kind": "add",
+      "sha256": "29eec5e1a26fdfed57c41c9f777a3a28f27fae25bfe0edf6525fa8cd774fd14b",
+      "bytes": 2335,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/workflow-release.js",
+      "kind": "add",
+      "sha256": "b39b123b13099aeec9fbe81052c5f24d7c0cf7cce426b08133bff0f518a3a646",
+      "bytes": 5534,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/workspace.css",
+      "kind": "add",
+      "sha256": "cc495c1128d95c94ae578efa163dc7121811e004f57e38031191ba92c0b53368",
+      "bytes": 1636,
+      "baseSha256": null
+    },
+    {
+      "path": "public/ui/workspace.js",
+      "kind": "add",
+      "sha256": "c8066b8be88c867aaf4033968be89bc130fe81280ac966a70cd8a3963b284d2b",
+      "bytes": 9589,
+      "baseSha256": null
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "public/ceo-operating-brief.js",
+      "sha256": "24915b990ee68183217da3d7a8d86f9718335e508e5f1eb0c3068890409fea9c",
+      "baselineSha256": "24915b990ee68183217da3d7a8d86f9718335e508e5f1eb0c3068890409fea9c",
+      "action": "reuse-existing"
+    },
+    {
+      "path": "public/ceo-tasks.css",
+      "sha256": "3537b66cdb61007bcd21690b5aeab3b7d1bcd8f3a5fb40e8702766f584a82b08",
+      "baselineSha256": null,
+      "action": "reuse-existing"
+    }
+  ],
+  "activation": "Opt-in /company-ui.html or /?ui=v1; default legacy UI retained",
+  "contractVersions": [
+    "WorkContext/v1",
+    "system-state/v1",
+    "routine-task-service actual schema",
+    "CEO original read model"
+  ],
+  "excluded": [
+    "all dist/src source overlays",
+    "production data/credentials",
+    "pilot-fixture.js",
+    "pilot-entry.js",
+    "ui-pilot-preview.html",
+    "ui-workspace-preview.html",
+    "preview server",
+    "ui-performance-preview.html",
+    "ui-perf/entry.js"
+  ],
+  "releaseReady": false,
+  "blockers": [
+    "200% zoom and comparable interactive performance baseline pending",
+    "formal draft/approval/config/release/runtime/cost/result sources not wired",
+    "real business acceptance not performed",
+    "UI33 native zoom blocked by window binding; full legacy manual and screen-reader/contrast acceptance pending",
+    "Prior root test manifest metadata exact pre-test recovery unverified; see root-test-side-effect-audit.json"
+  ],
+  "rollback": "Restore only app.js/index.html from verified pre-release backup when current hash equals this manifest; disable opt-in entry, leave unrelated assets/data unchanged.",
+  "resolvedRegression": {
+    "newUI": "201/201",
+    "affectedLegacy": "53/53",
+    "automatedChecksPassed": true,
+    "repair": "Test isolation and stale fixtures only; runtime validation thresholds unchanged",
+    "evidence": "docs/ui-refactor/evidence/UI33-regression.json"
+  }
+}

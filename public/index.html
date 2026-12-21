@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f5f7" />
     <title>一跨而境｜AI 跨境电商工作台</title>
-    <link rel="stylesheet" href="/styles.css?v=20261030-5" />
+    <link rel="stylesheet" href="/styles.css?v=20261120-1" />
     <link rel="stylesheet" href="/ceo-tasks.css" />
     <link rel="stylesheet" href="/workflow-alert.css?v=20261028-1" />
     <script>
@@ -131,6 +131,9 @@
             <p id="heroDescription">自动完成产品识别、市场调研、视觉规划、10 张图片生成，以及 SEO 商品文案。</p>
             <button id="runAllButton" class="button primary hero-action">
               一键开始全部流程
+            </button>
+            <button id="abandonProductButton" class="button secondary hero-action hidden" type="button" title="归档当前商品的产物并清空进度，用于开始下一个商品">
+              放弃当前产品
             </button>
           </div>
           <div class="hero-metrics">
@@ -1140,6 +1143,7 @@
             <article class="insert-step-card radar-card selection-radar-main">
               <div class="row-actions">
                 <button id="runInsertMarketRadarButton" class="button primary">执行每日市场选款雷达</button>
+                <button id="routineScheduleButton" class="button secondary" title="设置每天自动执行的时间，到点在后台自动跑，产出候选后停下来等你确认">设置定时计划</button>
                 <button id="importCurrentChatMarketRadarButton" class="button secondary" title="当 ChatGPT 已生成答案但网页未显示时，从当前对话导入">从当前 ChatGPT 导入</button>
                 <button id="recoverMarketRadarButton" class="button secondary" title="当候选数据未显示但磁盘有文件时，尝试恢复">从磁盘恢复</button>
                 <button id="resetInsertMarketRadarButton" class="button secondary">重置每日选款</button>
@@ -1556,6 +1560,17 @@
                 <span>Google Ads 词库</span><span>算法标题</span><span>属性词</span>
                 <span>五点描述</span><span>Q&amp;A</span><span>详情页内容</span>
               </div>
+              <details id="keywordStatusCard" class="keyword-status-card">
+                <summary>
+                  <span class="keyword-status-title">关键词库状态</span>
+                  <span id="keywordStatusBadge" class="keyword-status-badge pending">未加载</span>
+                </summary>
+                <div class="keyword-status-actions">
+                  <p>注入为 fail-open：没生效时不会报错，只会静默少用词。这里只做只读核对，不重建、不联网。</p>
+                  <button id="keywordStatusRefresh" class="keyword-status-refresh" type="button">刷新状态</button>
+                </div>
+                <div id="keywordStatusBody" class="keyword-status-body"></div>
+              </details>
               <button id="seoListingButton" class="button primary">
                 开始生成 SEO 与商品文案
               </button>
@@ -1766,6 +1781,34 @@
               <p>不是普通 Todo，而是每日运营节奏、执行步骤、动作证据、问题暴露和明日复查。</p>
             </div>
             <div class="daily-cockpit">
+              <!-- 例行任务板：机器泳道（定时跑的工作流）+ 人工泳道（等人卡点）同板。
+                   数据源 GET /api/routine/tasks。不新增一级导航，只占用今日驾驶舱头部。 -->
+              <article id="routineBoard" class="panel routine-board">
+                <div class="routine-board-head">
+                  <div>
+                    <span class="mini-label">ROUTINE BOARD</span>
+                    <h3>例行任务 · 机器与人同板</h3>
+                    <p id="routineBoardMeta" class="routine-board-meta">正在读取例行任务…</p>
+                  </div>
+                  <div class="routine-board-actions">
+                    <button id="routineRefreshButton" class="text-button" type="button">立即刷新</button>
+                  </div>
+                </div>
+                <div id="routineBoardStats" class="routine-board-stats"></div>
+                <div id="routineBoardBody" class="routine-board-body">
+                  <p class="routine-board-empty">正在读取…</p>
+                </div>
+                <div class="routine-lane routine-lane-human">
+                  <div class="routine-lane-title">
+                    <span class="mini-label">HUMAN LANE</span>
+                    <strong>人工泳道 · 等人卡点</strong>
+                  </div>
+                  <article id="dailyWaitingAlert" class="daily-waiting-alert">
+                    <strong>今日等待：逾期 0｜今日到期 0｜未来 0｜已解决 0</strong>
+                    <button id="dailyWaitingViewAll" class="text-button" type="button">查看全部等待</button>
+                  </article>
+                </div>
+              </article>
               <!-- 系统总账：只读聚合视图，数据源 GET /api/system/state（与对话入口同源） -->
               <article id="systemLedgerPanel" class="panel system-ledger">
                 <div class="system-ledger-head">
@@ -1819,11 +1862,6 @@
                   <pre id="hiddenDashboardJsonText">{}</pre>
                 </details>
               </article>
-              <article id="dailyWaitingAlert" class="daily-waiting-alert">
-                <strong>今日等待：逾期 0｜今日到期 0｜未来 0｜已解决 0</strong>
-                <button id="dailyWaitingViewAll" class="text-button" type="button">查看全部等待</button>
-              </article>
-
               <div class="daily-workbench">
                 <article class="panel daily-rhythm-panel">
                   <div class="profile-card-heading">
@@ -2744,7 +2782,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
     <script src="/workflow-alert.js?v=20261028-1" defer></script>
-    <script src="/app.js?v=20261030-2" defer></script>
+    <script src="/app.js?v=20261124-1" defer></script>
     <script src="/selection-board.js?v=20261030-3" defer></script>
     <script src="/draft-executor-panel.js?v=20261029-2" defer></script>
     <script type="module" src="/ceo-command-center.js"></script>

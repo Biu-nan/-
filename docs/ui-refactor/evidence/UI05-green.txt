@@ -1,0 +1,18 @@
+✔ same title or local task ID across sources never collapses independent work (2.9196ms)
+✔ failure of one source preserves valid source and reports partial explicitly (0.298ms)
+✔ failed refresh cannot return an old snapshot disguised as current (0.2559ms)
+✔ duplicate qualified IDs and version conflicts make only that source unavailable (0.2648ms)
+✔ work lookup requires qualified source and respects active store (0.3851ms)
+✔ missing versions remain null and do not create writable context (0.7794ms)
+✔ run lookup does not fabricate events from a planned workflow (0.3428ms)
+✔ HTTP adapters use only fixed GET endpoints and preserve denial reasons (0.6445ms)
+✔ source freshness is reported without reusing historic business dates as fetch health (0.2609ms)
+✔ malformed payload cannot masquerade as an empty healthy source (0.3032ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.7922

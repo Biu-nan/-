@@ -1,0 +1,242 @@
+{
+  "schema": "ui-release-dry-run/v1",
+  "at": "2026-11-13T12:58:26.015Z",
+  "mode": "isolated-read-only",
+  "productionChanged": false,
+  "checks": [
+    {
+      "path": "public/app.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/index.html",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/company-ui.html",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/agent-config.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/agent-improvements.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/agent-operations.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/agent-registry.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/approval-panel.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/company-cockpit.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/company-entry.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/dom.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/domain-workspace.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/finance-risk.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/goals-plans.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/handoff-panel.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/legacy-navigation.json",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/navigation-config.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/orders-customers.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/purchase-workspace.css",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/purchase-workspace.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/read-model.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/result-panel.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/review-knowledge.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/routine-projection.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/run-timeline.css",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/run-timeline.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/sales-workspace.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/settings-data.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/shell.css",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/shell.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/source-catalogue.json",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/source-client.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/state-projection.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/supply-workspace.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/view-lifecycle.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/work-context.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/workflow-editor.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/workflow-registry.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/workflow-release.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/workspace.css",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ui/workspace.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ceo-operating-brief.js",
+      "status": 200,
+      "hashMatched": true
+    },
+    {
+      "path": "public/ceo-tasks.css",
+      "status": 200,
+      "hashMatched": true
+    }
+  ],
+  "rehearsal": {
+    "status": "passed",
+    "restored": [
+      "public/app.js",
+      "public/index.html"
+    ],
+    "concurrentChangeGuard": "refused-overwrite",
+    "productionFilesWritten": 0
+  },
+  "sourceConflicts": [],
+  "manifestReady": true,
+  "releaseReady": false,
+  "blockers": [
+    "200% zoom and comparable interactive performance baseline pending",
+    "formal draft/approval/config/release/runtime/cost/result sources not wired",
+    "real business acceptance not performed",
+    "UI33 native zoom blocked by window binding; full legacy manual and screen-reader/contrast acceptance pending",
+    "Prior root test manifest metadata exact pre-test recovery unverified; see root-test-side-effect-audit.json"
+  ]
+}

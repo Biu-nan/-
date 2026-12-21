@@ -1,0 +1,32 @@
+✔ UI labels history and proposal while retaining null as pending (6.1195ms)
+✔ seven date buttons switch action details without executing anything (2.0246ms)
+✔ task button only invokes navigation and remote text is never interpreted as HTML (0.6591ms)
+✔ unavailable and expired sources are explicit and do not display stale values as current (1.4658ms)
+✔ full workspace mount hides authenticated data when only the brief request gets a session-expiry 401 (10.9648ms)
+✔ refresh network failure hides private review and form while retaining recovery separately (4.1597ms)
+✔ no review and stale sources explicitly block submission without simulating a CEO answer (1.7512ms)
+✔ ready packet shows immutable review, changed current work and safe original task navigation (1.3152ms)
+✔ stored plan linkage renders per-task reasoning while old plans get no fabricated link (0.3775ms)
+✔ priority focus limit never hides hard risks or deadlines (1.5055ms)
+✔ same title from different authorities is not merged into a new business todo (0.9117ms)
+✔ partial unavailable sources and missing goals are explicit; unknown facts never become zero (2.4274ms)
+✔ action opens exactly the qualified item and does not execute anything (0.6565ms)
+✔ effective goals are selected by source version and scope, not hardcoded old numbers (1.7297ms)
+✔ conflicting effective versions remain conflicts instead of selecting newest arbitrarily (0.2998ms)
+✔ company/store and units/orders and forecasts remain visibly distinct (2.2541ms)
+✔ missing goal source is not treated as unconfigured or zero (0.4494ms)
+✔ waiting, skipped-busy, missed and stale do not become completed (1.4016ms)
+✔ execution success is separate from independent verification and external procurement completion (0.2009ms)
+✔ viewing routine never changes schedule or manually triggers execution (1.3726ms)
+✔ seven company workspaces retain every legacy route and its actual readiness (1.1789ms)
+✔ shell only navigates registered views, preserves context and can return to legacy (0.823ms)
+✔ dirty navigation is blocked visibly and unavailable capability is never automatically run (0.369ms)
+✔ disposed shell ignores late page renders and cancels old mounted page (0.861ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.381

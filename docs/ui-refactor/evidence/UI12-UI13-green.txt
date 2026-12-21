@@ -1,0 +1,33 @@
+✔ only owner can save for an available nonfuture day; no daily completion claim (2.833ms)
+✔ uncertain save retains exact operation and note, retry reuses it, refresh can confirm from history (3.3825ms)
+✔ archived notes and handoff are rendered as text and do not create or approve tasks (0.3424ms)
+✔ explicit session clear drops an unconfirmed note and operation from the next session (0.3907ms)
+✔ lost POST response is confirmed from shared history without a second POST (1.1261ms)
+✔ task progress separates stable business IDs from demos (0.2106ms)
+✔ unconfirmed operation survives changed source and a fresh page root without minting another ID (0.8178ms)
+✔ execution completion alone does not imply independent verification or improvement (1.5213ms)
+✔ unknown external result stays pending verification and cannot be called failed then retried (1.0554ms)
+✔ independent evidence is required; same actor verification is not accepted (0.3428ms)
+✔ verified delivery still waits for business observation period (0.222ms)
+✔ insufficient evidence or sample remains explicitly insufficient (0.2294ms)
+✔ qualified outcome records can report deterioration without forcing positive conclusions (0.2413ms)
+✔ recovery refreshes original work and never starts or submits an operation (0.8492ms)
+✔ results render separate states and evidence checking is explicit only (1.2696ms)
+✔ select one concrete item then keep identity across three perspectives (3.6924ms)
+✔ no data, unavailable source and no actual run have distinct empty states (0.3426ms)
+✔ source summaries lacking identity versions remain read-only without fabricated task (1.0871ms)
+✔ a cross-store deep link cannot show private work from another store (0.261ms)
+✔ no matching work for deep link is explicit, not silently first-item selection (0.2704ms)
+✔ selecting actual run displays events, while no run never draws planned success (11.875ms)
+✔ untrusted data renders as literal text and tabs never perform writes (0.6734ms)
+✔ late refresh results are ignored after disposal and remount (0.3247ms)
+✔ refresh preserves unsaved manual inputs and visibly blocks navigation (0.4977ms)
+✔ changed source locks retained edits until explicit discard, never silently remounts (0.5771ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.5277

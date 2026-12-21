@@ -1,0 +1,26 @@
+{
+  "schema": "ui-release-receipt/v1",
+  "status": "NOT_DEPLOYED",
+  "environment": "isolated-development-only",
+  "productionChanged": false,
+  "businessWrites": 0,
+  "deployedVersion": null,
+  "deployedBy": null,
+  "deployedAt": null,
+  "businessAcceptance": "NOT_RUN",
+  "manifest": "docs/ui-refactor/release-manifest.json",
+  "reason": "Automated regression passed; native zoom/full manual/performance/source wiring/real business acceptance gates remain unmet.",
+  "productionChangedScope": "Deployment only. Prior root-baseline test local artifact writes are documented separately.",
+  "priorLocalTestSideEffect": {
+    "audit": "docs/ui-refactor/evidence/root-test-side-effect-audit.json",
+    "resolution": "docs/ui-refactor/evidence/root-test-side-effects.md",
+    "exactPreTestManifestRecovery": "not-verified",
+    "repeatPrevention": "isolated test cwd/USER_DATA_DIR;3 artifact hashes unchanged since audit"
+  },
+  "automatedRegression": {
+    "newUI": "201/201",
+    "affectedLegacy": "53/53",
+    "reliability": "45/45"
+  },
+  "performanceEvidence": "docs/ui-refactor/evidence/UI33-source-loading-and-performance.md"
+}

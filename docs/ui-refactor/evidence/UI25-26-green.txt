@@ -1,0 +1,24 @@
+✔ only owner can save for an available nonfuture day; no daily completion claim (2.732ms)
+✔ uncertain save retains exact operation and note, retry reuses it, refresh can confirm from history (5.1745ms)
+✔ archived notes and handoff are rendered as text and do not create or approve tasks (0.5169ms)
+✔ explicit session clear drops an unconfirmed note and operation from the next session (0.6228ms)
+✔ lost POST response is confirmed from shared history without a second POST (0.9864ms)
+✔ task progress separates stable business IDs from demos (1.0053ms)
+✔ unconfirmed operation survives changed source and a fresh page root without minting another ID (0.9295ms)
+✔ no review and stale sources explicitly block submission without simulating a CEO answer (2.0882ms)
+✔ ready packet shows immutable review, changed current work and safe original task navigation (1.4214ms)
+✔ stored plan linkage renders per-task reasoning while old plans get no fabricated link (0.3914ms)
+✔ formal knowledge requires version, evidence, scope and current applicability; shadow is never formal (1.7029ms)
+✔ historical knowledge remains visible without silently applying outdated rules (0.2307ms)
+✔ review note is literal evidence and links original tasks without claiming business improvement (2.6165ms)
+✔ store and platform identity remains unverified until all original authority evidence exists (0.8433ms)
+✔ cross-store settings selection rejects unverified stores and has no effect on ordinary views (1.3082ms)
+✔ source quality shows period, caliber and freshness while omitting credentials/session data (1.1551ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.8029

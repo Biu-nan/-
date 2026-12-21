@@ -1,0 +1,38 @@
+✔ prompt editing cannot modify permissions, budget, identity or policy version (2.6812ms)
+✔ configuration edits retain base/policy version and do not become active (4.4054ms)
+✔ conflict preserves configuration edits; no source permission stays readonly (0.7417ms)
+✔ configuration screen renders credential references without raw secret fields (1.6435ms)
+✔ saving a configuration draft clears unsaved navigation state but retains active-version diff (0.6817ms)
+✔ metrics retain numerator, denominator, source and sample window; missing data is unknown (1.3749ms)
+✔ self score, small sample or regressions cannot independently promote a candidate (0.3428ms)
+✔ growth candidates remain proposals, do not train models or edit official SOP automatically (2.0999ms)
+✔ natural budget day uses Asia Shanghai; unknown fees never permit paid automatic invocation (32.5018ms)
+✔ previous day costs, absent hard enforcement and limits reached remain blocked (1.064ms)
+✔ unsupported pause does not display an immediate stop promise or perform any control (2.6693ms)
+✔ runtime control needs run identity and source capability; unknown response never claims paused (2.549ms)
+✔ governance profiles and business domain labels do not become fabricated agents (1.2725ms)
+✔ actual source/version and type are required; existing authority is never expanded (0.9722ms)
+✔ source conflicts and offline snapshots remain visible and secrets are omitted (1.5427ms)
+✔ workflow validation rejects dependency cycles, missing inputs and unregistered capabilities (2.6349ms)
+✔ draft edits are isolated; source permission cannot be bypassed with arbitrary fields (1.8012ms)
+✔ draft save uses original base version and a conflict preserves local diff (4.5624ms)
+✔ missing official authority never reports a locally persisted workflow (0.2858ms)
+✔ saved workflow draft clears unsaved state without erasing differences from active version (0.622ms)
+✔ workflow registry needs actual definition source and distinguishes snapshots from runtime versions (2.1131ms)
+✔ only exact workflow and runtime version bind runs; plan nodes never become executed (1.1155ms)
+✔ external procurement and partial routine definition show source boundaries without fabricated runtime (2.5129ms)
+✔ release gate requires matching tests, scope and specific unexpired approval (1.5028ms)
+✔ unknown publish result is read back by same operation rather than republished (2.9549ms)
+✔ receipt missing bound operation or source does not count as published; no adapter stays unavailable (0.2772ms)
+✔ rollback needs separate approval and does not undo external effects (0.2606ms)
+✔ approved rollback reads actual current version, binds operation and only rolls back configuration (0.4634ms)
+✔ publish version conflict stays blocked until source is reloaded (0.2502ms)
+✔ foreign release receipt is not accepted even if it echoes operation id (0.2408ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 229.8743

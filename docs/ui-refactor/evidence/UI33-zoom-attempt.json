@@ -1,0 +1,15 @@
+{
+  "schema": "ui-zoom-attempt/v1",
+  "date": "2026-11-13",
+  "page": "http://127.0.0.1:3181/company-ui.html#view=ui-business",
+  "status": "blocked-native-window-binding",
+  "passed": false,
+  "observations": [
+    "IAB Ctrl+plus did not change viewport or heading metrics; reset with Ctrl+0.",
+    "Dedicated Chrome preview tab loaded and its DOM was verified.",
+    "Native Chrome window binding failed twice despite fresh window/app inventory; owner validation reported identical Chrome names.",
+    "No native zoom action could be executed or verified. Dedicated Chrome test tab closed."
+  ],
+  "screenshot": "UI33-chrome-zoom-attempt.jpg",
+  "remaining": "Native 200% zoom acceptance; narrow viewport checks are separate evidence."
+}

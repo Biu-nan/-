@@ -1,0 +1,23 @@
+✔ human completes draft processing without any agent call, with isolated task and run identity (18.2472ms)
+✔ lost submit response reconciles same operation, and never creates twice (2.8442ms)
+✔ safe takeover cannot skip in-flight checking and handback uses latest context (2.3417ms)
+✔ fixture timeline preserves failed attempt and independent evidence does not imply business improvement (1.229ms)
+✔ assembled workspace renders manual, collaboration and actual fixture trace without cross-task identity changes (29.8201ms)
+✔ select one concrete item then keep identity across three perspectives (7.2565ms)
+✔ no data, unavailable source and no actual run have distinct empty states (0.7314ms)
+✔ source summaries lacking identity versions remain read-only without fabricated task (0.5508ms)
+✔ a cross-store deep link cannot show private work from another store (0.4943ms)
+✔ no matching work for deep link is explicit, not silently first-item selection (0.5106ms)
+✔ selecting actual run displays events, while no run never draws planned success (21.0157ms)
+✔ untrusted data renders as literal text and tabs never perform writes (1.0529ms)
+✔ late refresh results are ignored after disposal and remount (0.9751ms)
+✔ refresh preserves unsaved manual inputs and visibly blocks navigation (1.0052ms)
+✔ changed source locks retained edits until explicit discard, never silently remounts (0.9863ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.5865

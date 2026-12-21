@@ -1,0 +1,274 @@
+✖ human can edit full draft and save through supplied existing authority without Agent inference (2.5998ms)
+✖ invalid values retain user input and never call persistence (0.3441ms)
+✖ duplicate SKU is permitted only for distinct split order indexes (0.2296ms)
+✖ unit, evidence and approved quantity limits are validated from existing policy (0.221ms)
+✖ missing persistence authority never simulates a successful save (0.2342ms)
+✖ network uncertainty preserves original operation and blocks blind second save (0.2684ms)
+✖ version conflict retains edits and requires source reconciliation (0.3068ms)
+✖ editing invalidates inherited approval and never creates platform orders (0.5499ms)
+✖ uncertain save can only resolve by reading the original operation result (0.3846ms)
+✖ cross-store, missing policy and caller mutation do not bypass isolation (1.4013ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.1562
+
+✖ failing tests:
+
+test at dist\test\ui-purchase-manual.test.js:7:1
+✖ human can edit full draft and save through supplied existing authority without Agent inference (2.5998ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:7:130)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:8:1
+✖ invalid values retain user input and never call persistence (0.3441ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:8:98)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:9:1
+✖ duplicate SKU is permitted only for distinct split order indexes (0.2296ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:9:86)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:10:1
+✖ unit, evidence and approved quantity limits are validated from existing policy (0.221ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:10:100)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:11:1
+✖ missing persistence authority never simulates a successful save (0.2342ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:11:90)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:12:1
+✖ network uncertainty preserves original operation and blocks blind second save (0.2684ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:12:116)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:13:1
+✖ version conflict retains edits and requires source reconciliation (0.3068ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:13:92)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:14:1
+✖ editing invalidates inherited approval and never creates platform orders (0.5499ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:14:94)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:15:1
+✖ uncertain save can only resolve by reading the original operation result (0.3846ms)
+  AssertionError [ERR_ASSERTION]: missing manual editor
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:15:99)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:16:1
+✖ cross-store, missing policy and caller mutation do not bypass isolation (1.4013ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'ERR_ASSERTION'
+  -   code: 'STORE_MISMATCH'
+    }
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:16:92)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: missing manual editor
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+        at editor (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:6:28)
+        at assert.throws.code (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:16:103)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:16:92)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19)
+        at Test.run (node:internal/test_runner/test:1175:12),
+    expected: { code: 'STORE_MISMATCH' },
+    operator: 'throws',
+    diff: 'simple'
+  }

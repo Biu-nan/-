@@ -1,0 +1,8 @@
+{
+  "path": "dist/test/automation-service-listing.test.js",
+  "reason": "Necessary test-only remediation for prior unisolated source-baseline invocation; no production logic modified",
+  "beforeSha256": "eac820ed65eee5cac5a584ae089ed3e46efecdfe05221642df0ddb321deeead7",
+  "afterSha256": "fa6a3319c6a5844bd79e609596d31c504a0b6e226bf47e0793e902c12577a968",
+  "backup": "F:\\yikuaborder-deploy\\.worktrees\\yikua-ui-v1\\.superpowers\\sdd\\2026-11-13-yikua-ui-refactor-v1\\root-test-side-effects\\automation-service-listing.before.js",
+  "scope": "One unchanged original test file; source app/dist runtime untouched"
+}

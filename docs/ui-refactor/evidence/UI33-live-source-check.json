@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-13T08:18:49.719Z",
+  "method": "GET-only",
+  "checks": [
+    {
+      "id": "ledger",
+      "status": 200,
+      "available": true,
+      "schema": "system-state/v1",
+      "items": 5
+    },
+    {
+      "id": "routine",
+      "status": 200,
+      "available": true,
+      "schema": null,
+      "items": 1
+    },
+    {
+      "id": "ceo",
+      "available": false,
+      "reason": "ECONNREFUSED"
+    }
+  ],
+  "formalWriteAuthoritiesVerified": false
+}

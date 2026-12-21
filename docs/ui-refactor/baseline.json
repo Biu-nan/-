@@ -1,0 +1,1886 @@
+{
+  "schema": "ui-baseline/v1",
+  "capturedAt": "2026-11-12T17:35:47.809Z",
+  "codeRoot": "F:\\yikuaborder-deploy\\.worktrees\\yikua-ui-v1",
+  "sourceSnapshot": "docs/ui-refactor/evidence/source-overlay.json",
+  "head": "6297b626cd026e25eac7c5af850aee67027d5a66",
+  "navigation": [
+    {
+      "id": "today",
+      "label": "今日指挥台",
+      "subtitle": "指令与执行",
+      "defaultView": "daily-cockpit",
+      "items": [
+        {
+          "label": "今日总览",
+          "view": "daily-cockpit",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "today-overview"
+        },
+        {
+          "label": "每日选款",
+          "view": "selection-radar",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "today-selection-radar"
+        },
+        {
+          "label": "今日必做",
+          "view": "daily-check",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "today-must"
+        },
+        {
+          "label": "异常阻断",
+          "view": "issue-log",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "today-blockers"
+        },
+        {
+          "label": "待复盘",
+          "view": "daily-review",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "today-review-pending"
+        },
+        {
+          "label": "日报沉淀",
+          "view": "operation-actions",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "today-report"
+        }
+      ]
+    },
+    {
+      "id": "goals",
+      "label": "目标管理",
+      "subtitle": "目标到行动",
+      "defaultView": "goal-center",
+      "items": [
+        {
+          "label": "年目标",
+          "view": "goal-center",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-year"
+        },
+        {
+          "label": "月规范",
+          "view": "goal-planning",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-month"
+        },
+        {
+          "label": "周计划",
+          "view": "goal-decomposition",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-week"
+        },
+        {
+          "label": "日行动",
+          "view": "goal-progress",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-day"
+        },
+        {
+          "label": "Backlog",
+          "view": "goal-gap",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-backlog"
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "label": "业务场景",
+      "subtitle": "跨境作战区",
+      "defaultView": "selection-overview",
+      "items": [
+        {
+          "label": "选品",
+          "view": "selection-overview",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-selection"
+        },
+        {
+          "label": "选品看板",
+          "view": "selection-board",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-selection-board"
+        },
+        {
+          "label": "上品",
+          "view": "materials",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-production"
+        },
+        {
+          "label": "店小秘上品·乳贴",
+          "view": "agent-dianxiaomi",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-dianxiaomi-listing"
+        },
+        {
+          "label": "批量上架",
+          "view": "batch-listing",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-batch-listing"
+        },
+        {
+          "label": "批量制作(Listing)",
+          "view": "batch-listing-create",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-batch-listing-create"
+        },
+        {
+          "label": "运维",
+          "view": "operation-pool",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-operation"
+        },
+        {
+          "label": "复盘",
+          "view": "operation-review",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-review"
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "label": "知识库",
+      "subtitle": "SOP / Prompt / 规则",
+      "defaultView": "knowledge-center",
+      "items": [
+        {
+          "label": "SOP",
+          "view": "knowledge-center",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-sop"
+        },
+        {
+          "label": "Prompt 库",
+          "view": "prompt-library",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-prompt"
+        },
+        {
+          "label": "规则库",
+          "view": "knowledge-base",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-rules"
+        },
+        {
+          "label": "案例库",
+          "view": "loop-engineering",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-cases"
+        },
+        {
+          "label": "产品知识",
+          "view": "skill-library",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-product"
+        },
+        {
+          "label": "术语与标准",
+          "view": "automation-candidates",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-terms"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "设置和工具",
+      "subtitle": "环境 / 工具 / 检查",
+      "defaultView": "store-settings",
+      "items": [
+        {
+          "label": "店铺与环境",
+          "view": "store-settings",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "settings-store-env"
+        },
+        {
+          "label": "数据导入",
+          "view": "data-tasks",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "settings-data-import"
+        },
+        {
+          "label": "自动化工具",
+          "view": "agent-center",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-automation-tools"
+        },
+        {
+          "label": "团队成员及权限",
+          "view": "personal-center",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-team"
+        },
+        {
+          "label": "系统规则",
+          "view": "system-status",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-rules"
+        },
+        {
+          "label": "系统检查",
+          "view": "sync-status",
+          "status": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-check"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "爆款研究中心",
+      "subtitle": "拆解爆款原因",
+      "defaultView": "research-center",
+      "items": [
+        {
+          "label": "爆款拆解",
+          "view": "research-center",
+          "status": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "research-center"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "workspaces": 6,
+    "navigationItems": 32,
+    "panels": 72,
+    "orphanPanels": 40,
+    "requestCallSites": 119
+  },
+  "pages": [
+    {
+      "viewId": "v2-home-dashboard",
+      "sourceLine": 148,
+      "entries": [],
+      "oldRoute": "v2-home-dashboard",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:148",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "goal-center",
+      "sourceLine": 325,
+      "entries": [
+        {
+          "workspace": "goals",
+          "label": "年目标",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-year"
+        }
+      ],
+      "oldRoute": "goal-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "目标与计划",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:325",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "goal-planning",
+      "sourceLine": 337,
+      "entries": [
+        {
+          "workspace": "goals",
+          "label": "月规范",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-month"
+        }
+      ],
+      "oldRoute": "goal-planning",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "目标与计划",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:337",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "goal-progress",
+      "sourceLine": 349,
+      "entries": [
+        {
+          "workspace": "goals",
+          "label": "日行动",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-day"
+        }
+      ],
+      "oldRoute": "goal-progress",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "目标与计划",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:349",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "goal-decomposition",
+      "sourceLine": 361,
+      "entries": [
+        {
+          "workspace": "goals",
+          "label": "周计划",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-week"
+        }
+      ],
+      "oldRoute": "goal-decomposition",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "目标与计划",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:361",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "goal-gap",
+      "sourceLine": 373,
+      "entries": [
+        {
+          "workspace": "goals",
+          "label": "Backlog",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "goal-backlog"
+        }
+      ],
+      "oldRoute": "goal-gap",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "目标与计划",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:373",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "daily-waiting",
+      "sourceLine": 385,
+      "entries": [],
+      "oldRoute": "daily-waiting",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:385",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "daily-check",
+      "sourceLine": 398,
+      "entries": [
+        {
+          "workspace": "today",
+          "label": "今日必做",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "today-must"
+        }
+      ],
+      "oldRoute": "daily-check",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "今日指挥台",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:398",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "daily-review",
+      "sourceLine": 410,
+      "entries": [
+        {
+          "workspace": "today",
+          "label": "待复盘",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "today-review-pending"
+        }
+      ],
+      "oldRoute": "daily-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "今日指挥台",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:410",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "time-record",
+      "sourceLine": 422,
+      "entries": [],
+      "oldRoute": "time-record",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:422",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "ad-center",
+      "sourceLine": 434,
+      "entries": [],
+      "oldRoute": "ad-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:434",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "service-center",
+      "sourceLine": 447,
+      "entries": [],
+      "oldRoute": "service-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:447",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "inventory-center",
+      "sourceLine": 460,
+      "entries": [],
+      "oldRoute": "inventory-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:460",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "ad-review",
+      "sourceLine": 473,
+      "entries": [],
+      "oldRoute": "ad-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:473",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "action-review",
+      "sourceLine": 485,
+      "entries": [],
+      "oldRoute": "action-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:485",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "issue-review",
+      "sourceLine": 498,
+      "entries": [],
+      "oldRoute": "issue-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:498",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "data-quality-review",
+      "sourceLine": 511,
+      "entries": [],
+      "oldRoute": "data-quality-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:511",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "weekly-review",
+      "sourceLine": 532,
+      "entries": [],
+      "oldRoute": "weekly-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:532",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "monthly-review",
+      "sourceLine": 544,
+      "entries": [],
+      "oldRoute": "monthly-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:544",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "review-insights",
+      "sourceLine": 556,
+      "entries": [],
+      "oldRoute": "review-insights",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:556",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "issue-log",
+      "sourceLine": 569,
+      "entries": [
+        {
+          "workspace": "today",
+          "label": "异常阻断",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "today-blockers"
+        }
+      ],
+      "oldRoute": "issue-log",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "今日指挥台",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:569",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "knowledge-center",
+      "sourceLine": 582,
+      "entries": [
+        {
+          "workspace": "knowledge",
+          "label": "SOP",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-sop"
+        }
+      ],
+      "oldRoute": "knowledge-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "复盘与知识",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:582",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "prompt-library",
+      "sourceLine": 594,
+      "entries": [
+        {
+          "workspace": "knowledge",
+          "label": "Prompt 库",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-prompt"
+        }
+      ],
+      "oldRoute": "prompt-library",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "复盘与知识",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:594",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "skill-library",
+      "sourceLine": 606,
+      "entries": [
+        {
+          "workspace": "knowledge",
+          "label": "产品知识",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-product"
+        }
+      ],
+      "oldRoute": "skill-library",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "复盘与知识",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:606",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "knowledge-base",
+      "sourceLine": 618,
+      "entries": [
+        {
+          "workspace": "knowledge",
+          "label": "规则库",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-rules"
+        }
+      ],
+      "oldRoute": "knowledge-base",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "复盘与知识",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:618",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "loop-engineering",
+      "sourceLine": 630,
+      "entries": [
+        {
+          "workspace": "knowledge",
+          "label": "案例库",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-cases"
+        }
+      ],
+      "oldRoute": "loop-engineering",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "复盘与知识",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:630",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "automation-candidates",
+      "sourceLine": 642,
+      "entries": [
+        {
+          "workspace": "knowledge",
+          "label": "术语与标准",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "knowledge-terms"
+        }
+      ],
+      "oldRoute": "automation-candidates",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "复盘与知识",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:642",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-center",
+      "sourceLine": 654,
+      "entries": [
+        {
+          "workspace": "settings",
+          "label": "自动化工具",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-automation-tools"
+        }
+      ],
+      "oldRoute": "agent-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "设置与数据",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:654",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-chatgpt",
+      "sourceLine": 666,
+      "entries": [],
+      "oldRoute": "agent-chatgpt",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:666",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-codex",
+      "sourceLine": 671,
+      "entries": [],
+      "oldRoute": "agent-codex",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:671",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-qclaw",
+      "sourceLine": 676,
+      "entries": [],
+      "oldRoute": "agent-qclaw",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:676",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-marvis",
+      "sourceLine": 681,
+      "entries": [],
+      "oldRoute": "agent-marvis",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:681",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-chrome-ai",
+      "sourceLine": 686,
+      "entries": [],
+      "oldRoute": "agent-chrome-ai",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:686",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-dianxiaomi",
+      "sourceLine": 691,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "店小秘上品·乳贴",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-dianxiaomi-listing"
+        }
+      ],
+      "oldRoute": "agent-dianxiaomi",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:691",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "batch-listing",
+      "sourceLine": 782,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "批量上架",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-batch-listing"
+        }
+      ],
+      "oldRoute": "batch-listing",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:782",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "batch-listing-create",
+      "sourceLine": 827,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "批量制作(Listing)",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-batch-listing-create"
+        }
+      ],
+      "oldRoute": "batch-listing-create",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:827",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "research-center",
+      "sourceLine": 866,
+      "entries": [
+        {
+          "workspace": "research",
+          "label": "爆款拆解",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "research-center"
+        }
+      ],
+      "oldRoute": "research-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景 / 市场与选品",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:866",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-image-tools",
+      "sourceLine": 965,
+      "entries": [],
+      "oldRoute": "agent-image-tools",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:965",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "agent-ad-tools",
+      "sourceLine": 970,
+      "entries": [],
+      "oldRoute": "agent-ad-tools",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:970",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "personal-center",
+      "sourceLine": 975,
+      "entries": [
+        {
+          "workspace": "settings",
+          "label": "团队成员及权限",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-team"
+        }
+      ],
+      "oldRoute": "personal-center",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "设置与数据",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:975",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "diary",
+      "sourceLine": 987,
+      "entries": [],
+      "oldRoute": "diary",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:987",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "personal-todo",
+      "sourceLine": 992,
+      "entries": [],
+      "oldRoute": "personal-todo",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:992",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "personal-time",
+      "sourceLine": 997,
+      "entries": [],
+      "oldRoute": "personal-time",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:997",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "personal-review",
+      "sourceLine": 1002,
+      "entries": [],
+      "oldRoute": "personal-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1002",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "selection-overview",
+      "sourceLine": 1007,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "选品",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-selection"
+        }
+      ],
+      "oldRoute": "selection-overview",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:1007",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "selection-board",
+      "sourceLine": 1030,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "选品看板",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-selection-board"
+        }
+      ],
+      "oldRoute": "selection-board",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:1030",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "selection-radar",
+      "sourceLine": 1133,
+      "entries": [
+        {
+          "workspace": "today",
+          "label": "每日选款",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "today-selection-radar"
+        }
+      ],
+      "oldRoute": "selection-radar",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "今日指挥台",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:1133",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "product-selection",
+      "sourceLine": 1173,
+      "entries": [],
+      "oldRoute": "product-selection",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1173",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "materials",
+      "sourceLine": 1220,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "上品",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-production"
+        }
+      ],
+      "oldRoute": "materials",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:1220",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "connection",
+      "sourceLine": 1345,
+      "entries": [],
+      "oldRoute": "connection",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1345",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "identity",
+      "sourceLine": 1373,
+      "entries": [],
+      "oldRoute": "identity",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1373",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "planning",
+      "sourceLine": 1397,
+      "entries": [],
+      "oldRoute": "planning",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1397",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "images",
+      "sourceLine": 1513,
+      "entries": [],
+      "oldRoute": "images",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1513",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "content",
+      "sourceLine": 1550,
+      "entries": [],
+      "oldRoute": "content",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1550",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "archive",
+      "sourceLine": 1580,
+      "entries": [],
+      "oldRoute": "archive",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1580",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "profiles",
+      "sourceLine": 1596,
+      "entries": [],
+      "oldRoute": "profiles",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1596",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "queue",
+      "sourceLine": 1696,
+      "entries": [],
+      "oldRoute": "queue",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1696",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "daily-cockpit",
+      "sourceLine": 1764,
+      "entries": [
+        {
+          "workspace": "today",
+          "label": "今日总览",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "today-overview"
+        }
+      ],
+      "oldRoute": "daily-cockpit",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "今日指挥台",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:1764",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "commerce-dashboard",
+      "sourceLine": 1990,
+      "entries": [],
+      "oldRoute": "commerce-dashboard",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:1990",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "commerce-products",
+      "sourceLine": 2015,
+      "entries": [],
+      "oldRoute": "commerce-products",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:2015",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "operation-pool",
+      "sourceLine": 2076,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "运维",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-operation"
+        }
+      ],
+      "oldRoute": "operation-pool",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:2076",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "commerce-product-detail",
+      "sourceLine": 2092,
+      "entries": [],
+      "oldRoute": "commerce-product-detail",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:2092",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "listing-matrix",
+      "sourceLine": 2113,
+      "entries": [],
+      "oldRoute": "listing-matrix",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:2113",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "data-tasks",
+      "sourceLine": 2318,
+      "entries": [
+        {
+          "workspace": "settings",
+          "label": "数据导入",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "settings-data-import"
+        }
+      ],
+      "oldRoute": "data-tasks",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "设置与数据",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:2318",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "operation-actions",
+      "sourceLine": 2373,
+      "entries": [
+        {
+          "workspace": "today",
+          "label": "日报沉淀",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "today-report"
+        }
+      ],
+      "oldRoute": "operation-actions",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "今日指挥台",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:2373",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "operation-review",
+      "sourceLine": 2415,
+      "entries": [
+        {
+          "workspace": "business",
+          "label": "复盘",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "business-review"
+        }
+      ],
+      "oldRoute": "operation-review",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "业务场景",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:2415",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "system-status",
+      "sourceLine": 2431,
+      "entries": [
+        {
+          "workspace": "settings",
+          "label": "系统规则",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-rules"
+        }
+      ],
+      "oldRoute": "system-status",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "设置与数据",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:2431",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "sync-status",
+      "sourceLine": 2443,
+      "entries": [
+        {
+          "workspace": "settings",
+          "label": "系统检查",
+          "declaredStatus": "placeholder",
+          "isPlaceholder": true,
+          "semanticRole": "settings-check"
+        }
+      ],
+      "oldRoute": "sync-status",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "设置与数据",
+      "disposition": "replace-placeholder-with-real-consumer",
+      "declaredState": "placeholder",
+      "implementationEvidence": [
+        "public/index.html:2443",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "output-folder",
+      "sourceLine": 2456,
+      "entries": [],
+      "oldRoute": "output-folder",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:2456",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "advanced-settings",
+      "sourceLine": 2469,
+      "entries": [],
+      "oldRoute": "advanced-settings",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:2469",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "environment-settings",
+      "sourceLine": 2482,
+      "entries": [],
+      "oldRoute": "environment-settings",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "按 UI04 路由表收口；保留原视图",
+      "disposition": "retain-and-add-context",
+      "declaredState": "not-in-primary-navigation",
+      "implementationEvidence": [
+        "public/index.html:2482",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    },
+    {
+      "viewId": "store-settings",
+      "sourceLine": 2494,
+      "entries": [
+        {
+          "workspace": "settings",
+          "label": "店铺与环境",
+          "declaredStatus": "ready",
+          "isPlaceholder": false,
+          "semanticRole": "settings-store-env"
+        }
+      ],
+      "oldRoute": "store-settings",
+      "sourceOwner": "public/app.js / public/index.html（视图实现者；不代表数据权威）",
+      "targetGroup": "设置与数据",
+      "disposition": "retain-and-add-context",
+      "declaredState": "ready-in-navigation",
+      "implementationEvidence": [
+        "public/index.html:2494",
+        "public/app.js:568"
+      ],
+      "wiringStatus": "not-verified-this-run",
+      "businessAcceptance": "not-verified",
+      "writeAuthority": "existing backend only; UI01 does not grant or exercise writes"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ceo-workspace",
+      "owner": "既有 CEO 任务运行时；以 H04 有效资源指定为准",
+      "entry": "public/ceo-command-center.js",
+      "endpoint": "http://<same-host>:3173/api/ceo/",
+      "reads": [
+        "me",
+        "context",
+        "tasks",
+        "plans",
+        "operating-brief",
+        "daily-reviews",
+        "replanning-brief",
+        "tasks/:id",
+        "tasks/:id/evidence-check"
+      ],
+      "writes": [
+        "session",
+        "drafts",
+        "import",
+        "tasks/:id/commands",
+        "daily-reviews",
+        "replans"
+      ],
+      "identity": "HttpOnly session / existing bearer policy",
+      "ids": [
+        "contextId",
+        "taskId",
+        "version",
+        "planId",
+        "operationId"
+      ],
+      "statusSource": "public/ceo-tasks.js; dist/src/ceo-task-workspace.js",
+      "availability": "dist/src/ceo-task-http.js 默认非 fixture 写受限；部分 GET 可返回 READ_MODEL_UNCONFIGURED。未复验现役路由。"
+    },
+    {
+      "id": "routine",
+      "owner": "dist/src/routine-task-service.js",
+      "entry": "public/app.js",
+      "endpoint": "/api/routine/tasks",
+      "reads": [
+        "GET collection"
+      ],
+      "writes": [
+        "POST collection",
+        "PATCH :id",
+        "POST :id/run",
+        "POST :id/ack"
+      ],
+      "identity": "existing application boundary; not modified",
+      "ids": [
+        "task_id",
+        "run_id",
+        "last_run"
+      ],
+      "statusSource": "RUN_STATUS in routine-task-service.js",
+      "availability": "有实际前后端代码；本次不触发定时或运行。"
+    },
+    {
+      "id": "ledger",
+      "owner": "dist/src/system-state.js（只读聚合，不是任务写入权威）",
+      "entry": "public/app.js / public/index.html#systemLedgerPanel",
+      "endpoint": "/api/system/state",
+      "reads": [
+        "GET aggregate"
+      ],
+      "writes": [],
+      "identity": "existing application boundary; not modified",
+      "ids": [
+        "source-specific IDs; see sourceRef"
+      ],
+      "statusSource": "原来源状态及聚合映射；旧映射不能当新业务语义",
+      "availability": "需 UI03 保留来源差异、陈旧和待核验。"
+    },
+    {
+      "id": "legacy-business",
+      "owner": "既有专业服务与各自正式记录",
+      "entry": "public/app.js / selection-board.js / draft-executor-panel.js",
+      "endpoint": "按原专业处理函数关联（见 api-calls.md）",
+      "reads": [
+        "existing request calls"
+      ],
+      "writes": [
+        "existing authorized business handlers only"
+      ],
+      "identity": "原接口和平台操作权限",
+      "ids": [
+        "product/store/listing/SKU IDs by source"
+      ],
+      "statusSource": "各原服务；UI03/UI05 逐一映射",
+      "availability": "静态入口不等于真实外部能力；UI27–UI32 按业务逐项回归。"
+    }
+  ],
+  "hashes": {
+    "public/app.js": "2c886d73654c96ece08e330b3b52ad87d4bd03e8ccd8ddfa569092c509b3fa33",
+    "public/index.html": "63a6741c29716af5c8a127e551edb80a64819bccb64b3b6759ca67cc91a21ef5",
+    "public/styles.css": "b0650a22cd2063107566491b95e9d4a49e0a14f30da93772cf16525f2adaa284",
+    "public/ceo-command-center.js": "37dee4528b25ff41ff2ed1299fe7064863e1c1361e36d59111804a4790fbf837",
+    "public/ceo-tasks.js": "8d08435448bceadb947b322ae7bd67ede877f1ba31b83e78a4b4de02241fdd93",
+    "public/ceo-task-layout.js": "cb0d846c8a4bf5c5179bf32b449405ab64cd6343564cee5dc4cefdf226e0ff41",
+    "public/ceo-operating-brief.js": "24915b990ee68183217da3d7a8d86f9718335e508e5f1eb0c3068890409fea9c",
+    "public/ceo-daily-review.js": "5ecfbbba89eadc8aa241a0879966554a64732583d84117edcef102e8952e6825",
+    "public/ceo-replanning.js": "e4d5b659b497971390bf7f3fd5e1b5d7fc7bdb8158af1d74486f1a72ac274e68",
+    "public/ceo-evidence-check.js": "773bc0d5b558c17357c3e6b6cb16aba51901b1db6f58a80525eea2f43df7b5e4",
+    "dist/src/ceo-task-http.js": "43ea6a0768eabfc0bcbcd2941fbd457b3ff34c233b527b5605429bd13ca0a06a",
+    "dist/src/ceo-task-workspace.js": "99ae5d986ce5db7253c7a9b3ee4f3dec9eb899dc411782b81e93380c618d7e30",
+    "dist/src/routine-task-service.js": "880bea1f57e8bf98b9b7e0138c1621d2eba645a65750741845acda42b8204759",
+    "dist/src/system-state.js": "a84c5807f02bd77ee58b7b1511ae746df986743c19057a834772fdb69a397b1f"
+  },
+  "limits": [
+    "静态源码盘点；不声明现役服务或业务验收通过。",
+    "没有凭据、业务数据或运行态文件副本。",
+    "专业页面的运行中接口关联需要既有处理函数/真实只读投影继续验证；逐项引用原代码，禁止按标题猜测权威。"
+  ],
+  "owner": "Codex：隔离工作区 UI 改造；原主目录其他未提交变更保持原归属。"
+}

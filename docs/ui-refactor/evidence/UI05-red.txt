@@ -1,0 +1,257 @@
+✖ same title or local task ID across sources never collapses independent work (1.6732ms)
+✖ failure of one source preserves valid source and reports partial explicitly (0.899ms)
+✖ failed refresh cannot return an old snapshot disguised as current (0.2351ms)
+✖ duplicate qualified IDs and version conflicts make only that source unavailable (0.2349ms)
+✖ work lookup requires qualified source and respects active store (0.2557ms)
+✖ missing versions remain null and do not create writable context (0.2417ms)
+✖ run lookup does not fabricate events from a planned workflow (0.3369ms)
+✖ HTTP adapters use only fixed GET endpoints and preserve denial reasons (0.2782ms)
+✖ source freshness is reported without reusing historic business dates as fetch health (0.4204ms)
+✖ malformed payload cannot masquerade as an empty healthy source (0.4763ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.8411
+
+✖ failing tests:
+
+test at dist\test\ui-read-model.test.js:7:1
+✖ same title or local task ID across sources never collapses independent work (1.6732ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:7:102)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:8:1
+✖ failure of one source preserves valid source and reports partial explicitly (0.899ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:8:102)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:9:1
+✖ failed refresh cannot return an old snapshot disguised as current (0.2351ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:9:107)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:10:1
+✖ duplicate qualified IDs and version conflicts make only that source unavailable (0.2349ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:10:106)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:11:1
+✖ work lookup requires qualified source and respects active store (0.2557ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:11:90)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:12:1
+✖ missing versions remain null and do not create writable context (0.2417ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:12:96)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:13:1
+✖ run lookup does not fabricate events from a planned workflow (0.3369ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:13:87)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:14:1
+✖ HTTP adapters use only fixed GET endpoints and preserve denial reasons (0.2782ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:14:96)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:15:1
+✖ source freshness is reported without reusing historic business dates as fetch health (0.4204ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:15:117)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-read-model.test.js:16:1
+✖ malformed payload cannot masquerade as an empty healthy source (0.4763ms)
+  AssertionError [ERR_ASSERTION]: missing read-model implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at make (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:6:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-read-model.test.js:16:95)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

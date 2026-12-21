@@ -1,0 +1,207 @@
+✖ actual events sort by sequence and never expand into planned execution (1.9673ms)
+✖ duplicate same event deduplicates, conflicting duplicate rejects source (0.9793ms)
+✖ cross-run or cross-task events are not leaked into current run (0.2359ms)
+✖ missing sequence and gaps remain explicit ordering warnings (0.1877ms)
+✖ different retry attempts remain separate even with same action (0.2156ms)
+✖ empty events say no actual events, not completed (0.1797ms)
+✖ visible input and output summaries are redacted without dumping raw tool payloads (0.1945ms)
+✖ timeline details render literal source text and never accept arbitrary links as executable HTML (0.1983ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.7077
+
+✖ failing tests:
+
+test at dist\test\ui-run-timeline.test.js:5:1
+✖ actual events sort by sequence and never expand into planned execution (1.9673ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:5:92)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:6:1
+✖ duplicate same event deduplicates, conflicting duplicate rejects source (0.9793ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:6:98)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:7:1
+✖ cross-run or cross-task events are not leaked into current run (0.2359ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:7:89)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:8:1
+✖ missing sequence and gaps remain explicit ordering warnings (0.1877ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:8:81)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:9:1
+✖ different retry attempts remain separate even with same action (0.2156ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:9:84)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:10:1
+✖ empty events say no actual events, not completed (0.1797ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:10:70)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:11:1
+✖ visible input and output summaries are redacted without dumping raw tool payloads (0.1945ms)
+  AssertionError [ERR_ASSERTION]: missing timeline implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at build (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:4:29)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:11:103)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-run-timeline.test.js:12:1
+✖ timeline details render literal source text and never accept arbitrary links as executable HTML (0.1983ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-run-timeline.test.js:12:116)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

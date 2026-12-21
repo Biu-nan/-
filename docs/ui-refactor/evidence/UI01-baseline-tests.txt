@@ -1,0 +1,28 @@
+✔ only owner can save for an available nonfuture day; no daily completion claim (3.586ms)
+✔ uncertain save retains exact operation and note, retry reuses it, refresh can confirm from history (5.1585ms)
+✔ archived notes and handoff are rendered as text and do not create or approve tasks (0.3573ms)
+✔ explicit session clear drops an unconfirmed note and operation from the next session (0.3985ms)
+✔ lost POST response is confirmed from shared history without a second POST (0.4769ms)
+✔ task progress separates stable business IDs from demos (0.2959ms)
+✔ unconfirmed operation survives changed source and a fresh page root without minting another ID (1.5268ms)
+✔ evidence check is explicit and read-only, renders references literally and never accepts a task (1.7263ms)
+✔ failed or wrong-task checks cannot yield a usable token and errors are readable (0.7534ms)
+✔ human verdict is explicit; positive real acceptance carries check ID; rejection needs none (2.2402ms)
+✔ task form integrates empty verdict and original-check controller, static module served locally (8.7261ms)
+✔ UI labels history and proposal while retaining null as pending (3.9069ms)
+✔ seven date buttons switch action details without executing anything (1.5846ms)
+✔ task button only invokes navigation and remote text is never interpreted as HTML (0.5575ms)
+✔ unavailable and expired sources are explicit and do not display stale values as current (1.0262ms)
+✔ full workspace mount hides authenticated data when only the brief request gets a session-expiry 401 (8.2995ms)
+✔ refresh network failure hides private review and form while retaining recovery separately (3.4668ms)
+✔ no review and stale sources explicitly block submission without simulating a CEO answer (1.6492ms)
+✔ ready packet shows immutable review, changed current work and safe original task navigation (1.0297ms)
+✔ stored plan linkage renders per-task reasoning while old plans get no fabricated link (0.2717ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.625

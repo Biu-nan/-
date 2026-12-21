@@ -1,0 +1,322 @@
+✖ context deep link round trip preserves exact task, source and versions (1.9703ms)
+✖ same SKU across stores never shares a context identity (1.1819ms)
+✖ two runs of one task remain distinct; absent run stays null (0.2889ms)
+✖ cross-store context is rejected against active store (1.4515ms)
+✖ missing IDs and unexpected fields are rejected rather than derived from titles (0.5557ms)
+✖ versions must be explicit and valid; expected task version detects conflicts (0.396ms)
+✖ unknown optional versions remain null and are not filled from defaults (0.1951ms)
+✖ invalid time and unsafe or oversized input fail closed (0.4483ms)
+✖ parsed contexts are immutable and do not retain mutable caller objects (0.3295ms)
+✖ unicode object identifiers survive a link without executing HTML (0.3231ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.0633
+
+✖ failing tests:
+
+test at dist\test\ui-work-context.test.js:5:1
+✖ context deep link round trip preserves exact task, source and versions (1.9703ms)
+  AssertionError [ERR_ASSERTION]: missing implementation encodeWorkContext
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:5:140)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:6:1
+✖ same SKU across stores never shares a context identity (1.1819ms)
+  AssertionError [ERR_ASSERTION]: missing implementation encodeWorkContext
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:6:125)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:7:1
+✖ two runs of one task remain distinct; absent run stays null (0.2889ms)
+  AssertionError [ERR_ASSERTION]: missing implementation encodeWorkContext
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:7:152)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:8:1
+✖ cross-store context is rejected against active store (1.4515ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'ERR_ASSERTION'
+  -   code: 'STORE_MISMATCH'
+    }
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:8:73)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: missing implementation parseWorkContext
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+        at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+        at assert.throws.code (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:8:84)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:8:73)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19)
+        at Test.run (node:internal/test_runner/test:1175:12),
+    expected: { code: 'STORE_MISMATCH' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:9:1
+✖ missing IDs and unexpected fields are rejected rather than derived from titles (0.5557ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'ERR_ASSERTION'
+  -   code: 'INVALID_WORK_CONTEXT'
+    }
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:9:130)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: missing implementation parseWorkContext
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+        at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+        at assert.throws.code (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:9:141)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:9:130)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19)
+        at Test.run (node:internal/test_runner/test:1175:12),
+    expected: { code: 'INVALID_WORK_CONTEXT' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:10:1
+✖ versions must be explicit and valid; expected task version detects conflicts (0.396ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'ERR_ASSERTION'
+  -   code: 'INVALID_WORK_CONTEXT'
+    }
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:10:132)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: missing implementation parseWorkContext
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+        at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+        at assert.throws.code (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:10:143)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:10:132)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19)
+        at Test.run (node:internal/test_runner/test:1175:12),
+    expected: { code: 'INVALID_WORK_CONTEXT' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:11:1
+✖ unknown optional versions remain null and are not filled from defaults (0.1951ms)
+  AssertionError [ERR_ASSERTION]: missing implementation parseWorkContext
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:11:184)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:12:1
+✖ invalid time and unsafe or oversized input fail closed (0.4483ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'ERR_ASSERTION'
+  -   code: 'INVALID_WORK_CONTEXT'
+    }
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:12:143)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: missing implementation parseWorkContext
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+        at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+        at assert.throws.code (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:12:154)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:12:143)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19)
+        at Test.run (node:internal/test_runner/test:1175:12),
+    expected: { code: 'INVALID_WORK_CONTEXT' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:13:1
+✖ parsed contexts are immutable and do not retain mutable caller objects (0.3295ms)
+  AssertionError [ERR_ASSERTION]: missing implementation parseWorkContext
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:13:103)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-work-context.test.js:14:1
+✖ unicode object identifiers survive a link without executing HTML (0.3231ms)
+  AssertionError [ERR_ASSERTION]: missing implementation encodeWorkContext
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at call (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:4:36)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-work-context.test.js:14:177)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,83 @@
+{
+  "source": "F:/yikuaborder-deploy",
+  "target": "F:/yikuaborder-deploy/.worktrees/yikua-ui-v1",
+  "createdAt": "2026-11-12T17:34:11.228Z",
+  "purpose": "将真实当前源代码白名单快照叠加到 HEAD，保护原目录并行修改。非本轮实现，不纳入完成量。",
+  "entries": [
+    {
+      "file": ".gitignore",
+      "sha256": "f3897f0d2d12d07bc3dc19e1ae7f3b247d7099ee8b1de41cd8e3ab47334ec1f7",
+      "bytes": 6274
+    },
+    {
+      "file": "public/app.js",
+      "sha256": "2c886d73654c96ece08e330b3b52ad87d4bd03e8ccd8ddfa569092c509b3fa33",
+      "bytes": 693377
+    },
+    {
+      "file": "public/index.html",
+      "sha256": "63a6741c29716af5c8a127e551edb80a64819bccb64b3b6759ca67cc91a21ef5",
+      "bytes": 192682
+    },
+    {
+      "file": "public/styles.css",
+      "sha256": "b0650a22cd2063107566491b95e9d4a49e0a14f30da93772cf16525f2adaa284",
+      "bytes": 149606
+    },
+    {
+      "file": "dist/src/chatgpt-adapter.js",
+      "sha256": "f096fd1b52da1ab32fc00cc2c78449b834185b8ecff3b2a4508f73ea39ff89f1",
+      "bytes": 144032
+    },
+    {
+      "file": "dist/src/config.js",
+      "sha256": "e99bdcfac6cf7f5e8a71262f0cc05bff38bf01573eb1ea71ee125ab7e8ca1993",
+      "bytes": 61891
+    },
+    {
+      "file": "dist/src/luxury-insert-service.js",
+      "sha256": "2af93932ae5fcf085d6c676be2db592ece1bab0c2fb92c0d9905141aec87c8eb",
+      "bytes": 116785
+    },
+    {
+      "file": "dist/src/server.js",
+      "sha256": "28e299bdfc47c8fb220fede5b51811199d53c40792787323fa92109e74cc87b7",
+      "bytes": 321337
+    },
+    {
+      "file": "dist/src/routine-scheduler.js",
+      "sha256": "28c433881bd4341b82465690be98a4f6b9c952a7d9176b308f28394cf0aee03c",
+      "bytes": 9053
+    },
+    {
+      "file": "dist/src/routine-task-service.js",
+      "sha256": "880bea1f57e8bf98b9b7e0138c1621d2eba645a65750741845acda42b8204759",
+      "bytes": 17775
+    },
+    {
+      "file": "docs/UI_REFACTOR_V1_SPEC.md",
+      "sha256": "7b3ed3efb6c7b1726ffe26551160ea53e2d43d6dbed6eba053f72a64b7279be5",
+      "bytes": 4372
+    },
+    {
+      "file": "docs/UI_REFACTOR_BACKLOG_V1.json",
+      "sha256": "44660d8219d26df759bd5c91b73083c67b0e637234026e8443b9728d72fa2e4a",
+      "bytes": 85317
+    },
+    {
+      "file": "docs/superpowers/plans/2026-11-13-yikua-ui-refactor-v1.md",
+      "sha256": "3e8d28544f9b81440538efa80dc2ca697ed208f4958f14a2b3b053945f895a71",
+      "bytes": 74973
+    },
+    {
+      "file": "scripts/build-ui-refactor-board.mjs",
+      "sha256": "d99bbc04478a739311f70b2fb9fa8d923e234414f3f82a877c1798a62a84584f",
+      "bytes": 17070
+    },
+    {
+      "file": "public/ui-development-board.html",
+      "sha256": "51d50e51e34d16513dfd95d209f813acc04eef6cc0aa53163eea21faf239055c",
+      "bytes": 156557
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "ui-regression/v1",
+  "at": "2026-11-13T12:52:58.673Z",
+  "newUI": {
+    "command": "node --test --test-timeout=30000 dist\\test\\ui-agent-config.test.js dist\\test\\ui-agent-improvements.test.js dist\\test\\ui-agent-operations.test.js dist\\test\\ui-agent-registry.test.js dist\\test\\ui-approval-panel.test.js dist\\test\\ui-company-cockpit.test.js dist\\test\\ui-finance-risk.test.js dist\\test\\ui-goals-plans.test.js dist\\test\\ui-handoff-panel.test.js dist\\test\\ui-market-migration.test.js dist\\test\\ui-navigation-regression.test.js dist\\test\\ui-orders-customers.test.js dist\\test\\ui-pilot-flow.test.js dist\\test\\ui-product-migration.test.js dist\\test\\ui-purchase-manual.test.js dist\\test\\ui-read-model.test.js dist\\test\\ui-result-panel.test.js dist\\test\\ui-review-knowledge.test.js dist\\test\\ui-routine-projection.test.js dist\\test\\ui-run-timeline.test.js dist\\test\\ui-sales-migration.test.js dist\\test\\ui-settings-data.test.js dist\\test\\ui-shell.test.js dist\\test\\ui-source-loading.test.js dist\\test\\ui-state-projection.test.js dist\\test\\ui-supply-migration.test.js dist\\test\\ui-view-lifecycle.test.js dist\\test\\ui-work-context.test.js dist\\test\\ui-workflow-editor.test.js dist\\test\\ui-workflow-registry.test.js dist\\test\\ui-workflow-release.test.js dist\\test\\ui-workspace.test.js",
+    "exitCode": 0,
+    "tests": 201,
+    "passed": 201,
+    "failed": 0,
+    "log": "docs/ui-refactor/evidence/UI33-new-ui.txt",
+    "dataIsolation": "task-owned temporary USER_DATA_DIR"
+  },
+  "legacy": {
+    "command": "node --test --test-timeout=30000 dist/test/ceo-evidence-check-ui.test.js dist/test/ceo-operating-brief-ui.test.js dist/test/ceo-daily-review-ui.test.js dist/test/ceo-replanning-ui.test.js dist/test/product-selection-service.test.js dist/test/operation-service.test.js dist/test/charm-listing-workspace.test.js dist/test/automation-service-listing.test.js",
+    "exitCode": 0,
+    "tests": 53,
+    "passed": 53,
+    "failed": 0,
+    "log": "docs/ui-refactor/evidence/UI33-legacy.txt",
+    "dataIsolation": "task-owned temporary USER_DATA_DIR"
+  },
+  "browserEvidence": "UI33-responsive.json",
+  "browserRunBy": "observed CUA session, separate from this script",
+  "zoom200": "blocked-native-window-binding",
+  "zoomEvidence": "UI33-zoom-attempt.json",
+  "performanceBaseline": "Synthetic browser before/after and CPU stress recorded; real-source large-list acceptance and a legacy comparable interactive baseline remain pending",
+  "performanceEvidence": [
+    "UI33-projection-performance.json",
+    "UI33-browser-stress-before.json",
+    "UI33-browser-stress-after.json"
+  ],
+  "productionChanged": false,
+  "changeScope": "This isolated invocation only; prior source test side effect is recorded in root-test-side-effect-audit.json",
+  "automatedChecksPassed": true,
+  "releaseReady": false
+}

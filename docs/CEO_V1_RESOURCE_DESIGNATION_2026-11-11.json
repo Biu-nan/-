@@ -1,0 +1,23 @@
+{
+  "schema": "ceo-resource-designation/v1",
+  "designationId": "ceo-v1-400370-task-authority-20261111",
+  "status": "APPROVED",
+  "storeId": "400370",
+  "databasePath": "F:/yikuaborder-deploy/data/ceo/ceo-management.sqlite",
+  "purpose": [
+    "v1-goals-and-plans",
+    "v1-tasks",
+    "v1-approvals",
+    "v1-task-events-and-receipts"
+  ],
+  "owner": "CEO1.0 trusted management runtime",
+  "approver": "Human:user",
+  "approvalSource": "explicit current-chat reply",
+  "verbatimDecision": "批准上述路径作为1.0新权威，保留历史缺失记录",
+  "legacyHistoryStatus": "MISSING_NOT_MIGRATED",
+  "legacyHistoryNeverReplacedWith": [
+    "synthetic-fixtures",
+    "ops.db"
+  ],
+  "initializationNotPerformedByThisRecord": true
+}

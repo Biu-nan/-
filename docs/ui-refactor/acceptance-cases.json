@@ -1,0 +1,21 @@
+{
+  "schema":"ui-acceptance-cases/v1",
+  "mode":"engineering-first; real wiring/business/release recorded separately",
+  "cases":[
+    {"id":"UX01","ownerTask":"UI02","scenario":"跨店同对象、同任务多运行","given":"两个店铺相同 SKU；一个任务有两次 run","steps":["打开具体事项","切三视角","选择历史运行","刷新返回"],"expected":"store/object/task/version 稳定，run 明确区分，无标题猜 ID"},
+    {"id":"UX02","ownerTask":"UI08","scenario":"不使用 Agent 独立处理采购草稿","given":"有可用库存和需求事实及合法人工编辑接口","steps":["核对来源","编辑完整明细","校验","保存","进入内容确认"],"expected":"人能完成草稿，错误输入保留，保存引用原权威版本"},
+    {"id":"UX03","ownerTask":"UI09","scenario":"批准内容改变或过期","given":"原内容有具体批准","steps":["修改数量或等待有效期结束","尝试提交"],"expected":"旧批准不可用，服务端拒绝可解释，未发生重复外部动作"},
+    {"id":"UX04","ownerTask":"UI09","scenario":"提交超时和连续点击","given":"写请求已发，最终结果未返回","steps":["重复点击","刷新","查原操作结果"],"expected":"只有同一操作号，结果未知先核验，不自动再提交"},
+    {"id":"UX05","ownerTask":"UI10","scenario":"在途 Agent 的人工接管","given":"Agent 持有执行占用","steps":["切到人工视角","请求接管","等安全点/核验","接手并修改","交回"],"expected":"切视角不夺权，安全交接后才写入，交回重读最新版本"},
+    {"id":"UX06","ownerTask":"UI11","scenario":"乱序和重复事件","given":"实际运行含重试、分支和迟到事件","steps":["打开本次 run","展开节点","切历史 run"],"expected":"按来源身份关联，实际与计划区分，重试不等于重复完成"},
+    {"id":"UX07","ownerTask":"UI12","scenario":"执行已完成而核验/效果未完成","given":"有执行回执但无独立核验；后续核验通过但窗口未满","steps":["查看结果","核验证据","查看经营效果"],"expected":"执行/核验/效果分列，不宣称经营改善"},
+    {"id":"UX08","ownerTask":"UI05","scenario":"来源失联、陈旧或拒绝","given":"某来源 403/409/503 或时间/时效策略未知","steps":["打开首页与事项","尝试来源依赖动作"],"expected":"不显示假零或成功，局部降级，只保留已支持安全动作"},
+    {"id":"UX09","ownerTask":"UI06","scenario":"换店、退出与未保存内容","given":"已有受保护数据和未提交草稿","steps":["换店或退出","返回旧任务","处理晚到请求"],"expected":"身份数据不泄漏，草稿按原上下文处理，旧响应不回填新店"},
+    {"id":"UX10","ownerTask":"UI20","scenario":"流程发布与在途任务","given":"v1 有运行，v2 草稿修改步骤","steps":["检查差异与测试","发布 v2","打开 v1 运行","尝试回退"],"expected":"未发布不影响运行，已运行绑定原版本，回退不撤销外部效果"},
+    {"id":"UX11","ownerTask":"UI22","scenario":"Agent 配置变更不扩大策略","given":"可编辑指令而无扩权批准","steps":["改指令与工具配置","尝试修改策略/预算","发布已验证配置"],"expected":"策略独立，未批准范围服务端拒绝，run 可追配置版本"},
+    {"id":"UX12","ownerTask":"UI23","scenario":"未知费用与日预算","given":"已有有效预算上限，费用未知或额度耗尽","steps":["查看成本来源","尝试收费自动调用","核对次日日界"],"expected":"显示真实硬限制与原因，未知费用不自动启用，使用 Asia/Shanghai 自然日"},
+    {"id":"UX13","ownerTask":"UI28","scenario":"批量部分成功","given":"一个批次含成功、失败和待核验","steps":["打开批次","处理失败项","核验未知项"],"expected":"成功项不整批重做，原模式与人工审核门保留"},
+    {"id":"UX14","ownerTask":"UI33","scenario":"核心任务的键盘与缩放","given":"无鼠标或窄屏/200% 缩放","steps":["选事项","切视角","编辑与提交","处理错误","返回列表"],"expected":"焦点与反馈可感知，控件和专业表格操作不丢失"},
+    {"id":"UX15","ownerTask":"UI15","scenario":"首页空状态与经营行动","given":"目标未设置、来源不足、暂无任务或存在硬截止","steps":["进入指挥台","查看下一步","进入具体事项"],"expected":"各空状态区分，硬截止不被 TOP3 截断，入口定位具体工作"}
+  ]
+}

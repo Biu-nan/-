@@ -1,0 +1,24 @@
+✔ actual events sort by sequence and never expand into planned execution (14.0009ms)
+✔ duplicate same event deduplicates, conflicting duplicate rejects source (0.3493ms)
+✔ cross-run or cross-task events are not leaked into current run (0.2774ms)
+✔ missing sequence and gaps remain explicit ordering warnings (0.4811ms)
+✔ different retry attempts remain separate even with same action (0.2387ms)
+✔ empty events say no actual events, not completed (0.1257ms)
+✔ visible input and output summaries are redacted without dumping raw tool payloads (0.2919ms)
+✔ timeline details render literal source text and never accept arbitrary links as executable HTML (0.7987ms)
+✔ select one concrete item then keep identity across three perspectives (3.6285ms)
+✔ no data, unavailable source and no actual run have distinct empty states (0.3899ms)
+✔ source summaries lacking identity versions remain read-only without fabricated task (0.3043ms)
+✔ a cross-store deep link cannot show private work from another store (0.3123ms)
+✔ no matching work for deep link is explicit, not silently first-item selection (1.1699ms)
+✔ selecting actual run displays events, while no run never draws planned success (12.8006ms)
+✔ untrusted data renders as literal text and tabs never perform writes (0.9372ms)
+✔ late refresh results are ignored after disposal and remount (0.5221ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.8988

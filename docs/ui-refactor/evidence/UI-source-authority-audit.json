@@ -1,0 +1,51 @@
+{
+  "schema": "ui-formal-source-audit/v1",
+  "at": "2026-11-13T12:55:58.661Z",
+  "designation": {
+    "sourceRef": "docs/CEO_V1_RESOURCE_DESIGNATION_2026-11-11.json",
+    "sha256": "19b0c36f3c63bd747841edee75af01264d7a02e8868f06caf2d91c22bf0d1436",
+    "status": "APPROVED",
+    "owner": "CEO1.0 trusted management runtime",
+    "storeId": "400370",
+    "databaseExists": false,
+    "initializationNotPerformedByRecord": true
+  },
+  "sourcePins": [
+    {
+      "path": "dist/src/ceo-task-http.js",
+      "sha256": "43ea6a0768eabfc0bcbcd2941fbd457b3ff34c233b527b5605429bd13ca0a06a"
+    },
+    {
+      "path": "dist/src/server.js",
+      "sha256": "28e299bdfc47c8fb220fede5b51811199d53c40792787323fa92109e74cc87b7"
+    }
+  ],
+  "checks": [
+    {
+      "id": "ledger",
+      "status": 200,
+      "available": true
+    },
+    {
+      "id": "routine",
+      "status": 200,
+      "available": true
+    },
+    {
+      "id": "ceo-main",
+      "status": 404,
+      "available": false
+    },
+    {
+      "id": "ceo-component",
+      "available": false,
+      "reason": "ECONNREFUSED"
+    }
+  ],
+  "findings": [
+    "Approved resource designation exists; the designated management database is absent at audit time.",
+    "Current ceo-task-http non-fixture gate restricts formal task read/write routes; starting an old :3173 component alone cannot establish production wiring.",
+    "UI scope explicitly reuses H02/H04 and K authority; no database initialization, fixture impersonation, credential change or service cutover performed."
+  ],
+  "nextDependency": "Consume the designated trusted runtime after H02/H04 read/write contracts are delivered; do not create a competing store."
+}

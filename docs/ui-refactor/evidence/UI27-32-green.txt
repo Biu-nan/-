@@ -1,0 +1,23 @@
+✔ platform net is kept distinct from operating profit and cash flow (2.3279ms)
+✔ missing costs currency period or registered caliber cannot produce invented net profit; other facts survive (2.2061ms)
+✔ finance workspace exposes manual reconciliation and unknown profit, not fake payment controls (1.5613ms)
+✔ market keeps all four original routes and explicit manual workflow (2.3651ms)
+✔ domain routing uses source identity instead of similar titles (0.3508ms)
+✔ viewing market never runs agent or confirms/publishes a candidate; original route is explicit (2.1437ms)
+✔ unconnected order source shows no invented orders or success records (2.506ms)
+✔ manual channel has receipt and independent verification steps while retaining original authority (1.5161ms)
+✔ product directory preserves standard, inner insert, charm, SEO-only and both batch routes (2.7902ms)
+✔ batch partial completion keeps successful and unknown rows out of repeat candidates (1.4462ms)
+✔ sales reuses original operation pool and review, without creating new tasks or ad execution (3.4816ms)
+✔ only actual sales-context work is associated, no title-based or operation-count growth claim (1.4918ms)
+✔ external send receipt is never treated as procurement completion and sources stay separate (0.8164ms)
+✔ final completion needs bound original run evidence rather than exit code or file timestamps (0.7555ms)
+✔ supply keeps physical inventory and quota distinct, unknown values are not zero (0.9257ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.8763

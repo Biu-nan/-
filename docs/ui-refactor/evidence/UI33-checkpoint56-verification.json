@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-13",
+  "boardRevision": 56,
+  "checks": [
+    {"command": "node scripts/verify-ui-regression.mjs", "exitCode": 0, "newUI": "189/189", "affectedLegacy": "53/53"},
+    {"command": "npm run test:reliability", "exitCode": 0, "passed": "45/45"},
+    {"command": "node scripts/measure-ui-projections.mjs", "exitCode": 0, "scope": "synthetic CPU/fixture DOM only"},
+    {"command": "node scripts/build-ui-source-catalogue.mjs --check", "exitCode": 0},
+    {"command": "node scripts/audit-ui-baseline.mjs --check", "exitCode": 0, "originalPanels": 72, "currentPanels": 92, "legacyNavigation": 32},
+    {"command": "node scripts/build-ui-release-manifest.mjs", "exitCode": 0},
+    {"command": "node scripts/verify-ui-release.mjs", "exitCode": 0, "resources": 42, "sourceConflicts": []},
+    {"command": "node scripts/build-ui-refactor-board.mjs --check", "exitCode": 0, "scope": "both source and isolated workspace"},
+    {"command": "node --check scripts/verify-ui-regression.mjs; node --check scripts/measure-ui-projections.mjs; node --check scripts/build-ui-release-manifest.mjs", "exitCode": 0},
+    {"command": "git diff --check -- dist/test/automation-service-listing.test.js .gitignore", "exitCode": 1, "reason": "CRLF reported as trailing whitespace; existing HEAD also uses CRLF"},
+    {"command": "git -c core.whitespace=trailing-space,space-before-tab,cr-at-eol diff --check -- dist/test/automation-service-listing.test.js .gitignore", "exitCode": 0, "scope": "task-owned tracked modifications only; actual trailing spaces 0"}
+  ],
+  "browser": {"boardRevisionObserved": 56, "screenshot": "UI-final-board-revision56.jpg", "zoom200": "not-passed-native-binding-blocked"},
+  "releaseReady": false,
+  "incident": "root-test-side-effects.md"
+}

@@ -1,0 +1,12 @@
+{
+  "browserVerified": true,
+  "tests": 70,
+  "pass": 70,
+  "fail": 0,
+  "preview": "http://127.0.0.1:3181/ui-workspace-preview.html",
+  "readOnlyProxy": true,
+  "postRejected": 405,
+  "unlistedApi": 404,
+  "sourceLimit": "实际来源缺少店铺/任务版本时只显示摘要；没有伪造可写身份。CEO来源当前不可用。",
+  "applicationDeployment": false
+}

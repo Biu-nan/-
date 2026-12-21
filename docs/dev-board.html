@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一跨经营 OS · 开发看板</title>
+<title>一跨经营 OS · 开发看板（主目录同步视图）</title>
 <style>
   :root{
     --bg:#141413; --panel:#1e1e1c; --panel2:#262624; --line:#3a3a37;
@@ -41,6 +41,14 @@
   .b-run{background:var(--blue-bg);color:var(--blue)}
   .b-wait{background:var(--amber-bg);color:var(--amber)}
   .b-idle{background:var(--gray-bg);color:var(--gray)}
+  .gates{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .gates span{font-size:10.5px;border-radius:4px;padding:1px 7px;border:1px solid var(--line);color:var(--txt3)}
+  .g-eng-ok{color:var(--teal);border-color:var(--teal)}
+  .g-biz-gap{color:var(--amber);border-color:var(--amber)}
+  .g-prod-no{color:var(--txt3)}
+  .gates-note{font-size:11px;color:var(--txt2);margin-top:7px;border-left:2px solid var(--teal);padding-left:9px;line-height:1.65}
+  .gate-panel{margin-top:14px;font-size:12px;color:var(--txt2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)}
+  .gate-panel b{color:var(--txt);font-weight:500}
   .card.blocked{border-left:3px solid var(--amber)}
   .card.done{opacity:.72}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
@@ -61,8 +69,1357 @@
 <div class="wrap">
   <header>
     <h1>一跨经营 OS · 开发看板</h1>
+<!-- BOARD-PROGRESS-START -->
+<section id="progress-board" aria-label="可信细粒度开发进度" class="panel">
+<style>
+#progress-board h2{font-size:17px;margin:10px 0}#progress-board h3{font-size:14px;margin:8px 0}#progress-board p{overflow-wrap:anywhere}#progress-board .progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}#progress-board article{border:1px solid var(--line);padding:12px;border-radius:7px}#progress-board progress{width:100%;height:12px;accent-color:var(--amber)}#progress-board select{background:var(--panel2);color:var(--txt);padding:6px;margin:8px;border:1px solid var(--line)}#progress-board .step{border-top:1px solid var(--line);padding:6px 0;font-size:12px;overflow-wrap:anywhere}#progress-board .alert{color:var(--amber)}#progress-board summary{cursor:pointer}#progress-board .muted{color:var(--txt2);font-size:12px}
+</style>
+<h2>目标审查与调整</h2>
+<p>范围内工程按计划连续推进，非必要不中断；Human等待仅暂停依赖该批准的对应项。保留原82卡、原AC、s / blocked / executionAuthorized；微步骤不是新增经营任务，也不回填历史done为六步全过。</p>
+<p>目标：WorkBuddy作为经营对话入口，一跨OS承载同一业务记录、可视Workflow与人工接管，形成目标→事实→诊断→计划→任务→批准→执行→独立回读→复盘闭环。先接现有真实调用链，不新增孤立模块。</p>
+<p>顺序调整：G目标与验收 → H可信权威/接线 → I事实与专业方法 → J目标计划消费 → K受控组织 → L首店逐门验收。完整F线PLM、公司级与自治后置；这是顺序，不改变原授权范围。业务目标冲突待Human裁定，不选值；业务验收和生产批准不能由工程代批。</p>
+<p><a href="coordination/2026-10-25-confirmed-product-positioning.md">权威定位（只读）</a> · <a href="CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json">原backlog与AC</a> · <a href="dev-board-progress.json">同源进度JSON</a> · <a href="PHASE1_BOARD_REVIEW_2026-11-12.md">第一步/第二步审查与重排</a></p>
+<h2>当前执行（计划，不是进程控制器）</h2><div id="execution-plan"></div><p id="progress-active"></p><p id="progress-source" class="muted"></p><p id="progress-clock" class="muted" aria-live="polite"></p>
+<h3>关键路径（工程顺序，不替代原依赖）</h3><div id="progress-path"></div>
+<details><summary>阻塞与待裁定</summary><div id="progress-blockers"></div></details>
+<h2>细粒度进度</h2><p>百分比仅为明确拆分的固定工程步骤：实现 / 实际接线 / 专项 / 独立复核；业务验收与生产放行不进分母。不是测试数、整卡完成率或经营成熟度。未拆分卡不显示0%或100%。</p>
+<label for="progress-filter">筛选</label><select id="progress-filter"><option value="all">全部（含未拆分）</option><option value="detailed" selected>已拆分</option><option value="blocked">阻塞 / 失败 / 未验证</option><option value="unsplit">未拆分 / 未验证</option></select><p id="progress-summary" class="muted"></p><div id="progress-cards" class="progress-grid"></div>
+<details><summary>更新命令（仅候选源写入）</summary><p>先检查：<code>node scripts/update-dev-board-progress.mjs --check</code><br>更新：<code>node scripts/update-dev-board-progress.mjs --step &lt;revision&gt; &lt;卡号&gt; &lt;步骤id&gt; &lt;状态&gt; [证据相对路径…]</code><br>修复镜像：<code>node scripts/update-dev-board-progress.mjs --sync &lt;revision&gt;</code><br>在候选根运行。passed必须证据；更新不自动改变其他步骤，不可代批业务/生产。跨文件替换非整体事务，中断后先check再sync。</p></details>
+</section>
+<script id="dev-board-progress-snapshot" type="application/json">{
+  "schema": "dev-board-progress/v1",
+  "sourceRoot": "F:/yikuaborder-audit-packages/ceo-h01-dev-20261111",
+  "revision": 34,
+  "updatedAt": "2026-11-14T05:37:24.309Z",
+  "activeWork": [
+    "BOARD"
+  ],
+  "criticalPath": [
+    {
+      "title": "G · 目标与验收基线",
+      "cards": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "acceptance": "复用原82卡与批准范围；目标冲突由Human裁定，不按时间戳选值。"
+    },
+    {
+      "title": "H · 可信接线与唯一权威",
+      "cards": [
+        "H03",
+        "H04",
+        "H05",
+        "H06"
+      ],
+      "acceptance": "WorkBuddy为对话入口，一跨承载同一业务记录；发布身份、唯一owner与恢复门分列。"
+    },
+    {
+      "title": "I · 真实事实到专业诊断",
+      "cards": [
+        "I01",
+        "I02",
+        "I03",
+        "I04",
+        "I05",
+        "I07"
+      ],
+      "acceptance": "优先现有host→Context→brief真实消费链，再接成本和TOP3；缺核准数据不补零、不新建孤立模块。"
+    },
+    {
+      "title": "J · 批准目标到日行动",
+      "cards": [
+        "J01",
+        "J02",
+        "J03",
+        "J05",
+        "J06"
+      ],
+      "acceptance": "先验证goalTree到既有workspace/daily-plan/decision消费绑定，结构自洽不是批准真实。"
+    },
+    {
+      "title": "K · 任务草案与受控组织",
+      "cards": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ],
+      "acceptance": "先复用已有岗位与Workflow；任务、批准、执行、独立回读分层，不凭角色名扩权。"
+    },
+    {
+      "title": "L · 首店闭环逐门验收",
+      "cards": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "acceptance": "先专业影子→真实经营周→单能力受控；完整F线PLM、公司级与自治后置，不改变原授权范围。"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "goal-conflict",
+      "cards": [
+        "G03",
+        "J01",
+        "I03"
+      ],
+      "reason": "首店400370 日均500件已由 Human 于 2026-11-14 确认（sales.qty.total，含货通；与 docs/TARGET_DECISION_2026-11-10.md 及 config v3 一致，config 无需改动）。三店合计500件/日、12月8400件整月口径仍待裁定；月净利12,000 CNY 成本口径仍 PENDING。本次不替 Human 选值。",
+      "resolvedScope": "STORE_400370_DAILY_500_ONLY",
+      "decidedAt": "2026-11-13T21:58:00.520Z",
+      "decidedBy": "Human:user",
+      "decisionRef": "docs/DECISION_A2_STORE_400370_DAILY_500_20261114.json",
+      "remainingScope": [
+        "THREE_STORE_500",
+        "MONTHLY_8400",
+        "MONTHLY_PROFIT_COST_CALIBER"
+      ]
+    },
+    {
+      "id": "j01-review",
+      "cards": [
+        "J01"
+      ],
+      "reason": "最新可选绑定已交接，旧79项独立局部通过不覆盖新接线版本；需新hash独立复核与真实批准信任。"
+    },
+    {
+      "id": "i-host-regression",
+      "cards": [
+        "I01",
+        "I02"
+      ],
+      "reason": "最新宿主功能独立3/3、专项5/5；整体审查FAIL，相关回归2项SAFE_DELETE清理护栏失败，未绕过、不计通过。"
+    },
+    {
+      "id": "profit-wire",
+      "cards": [
+        "I03",
+        "I05"
+      ],
+      "reason": "成本历史时点/单位/BOM/结算收入真实绑定及诊断消费未闭合；局部函数绿色不等于完整接线。"
+    },
+    {
+      "id": "formal-release",
+      "cards": [
+        "H03",
+        "H04"
+      ],
+      "reason": "正式owner批准、发布清单、身份凭据、初始化/恢复正式记录及生产接线待核准；本次不接库、不重启、不部署。"
+    },
+    {
+      "id": "business-gates",
+      "cards": [
+        "G04",
+        "L02",
+        "L03"
+      ],
+      "reason": "真实核准源、十项指标/阈值观察期、真实经营周及Human业务签收/生产放行不得由工程代批。"
+    },
+    {
+      "id": "identity-record-no-producer",
+      "cards": [
+        "H02",
+        "H03"
+      ],
+      "reason": "五元运行身份记录没有生产者：createRuntimeIdentity 在 dist/src 中无任何调用（仅 dist/test 调用），而 verifyRuntimeIdentity 有两处消费者（ceo-production-admission.js:194、ceo-verification-ledger.js:171）。因此 identityVerified 结构上不可达，不是本机配置问题。补生产者要改发布清单内模块 ⇒ 指纹变化 ⇒ 须重新签署绑定批准。 **已解决（2026-11-14，提交 d204ad9）**：宿主在租约落盘后写 data/runtime-identity.json（leaseToken 从磁盘回读，非句柄），观测器 scripts/ceo-observe-identity.mjs 只取 OS 与磁盘事实。正式实例 pid 16452 实测 verifyRuntimeIdentity 10/10 通过（failures 为空），账本 identityVerified=true；停机后同一份记录只剩 PID_IS_THE_LIVE_PROCESS 一项失败 ⇒ 该标志随真实运行状态变化而不是写死的。指纹 60eae1d1… → 11294979…，已由 Human:lance 重签（4efb09ce…）。下方另两条缺口未变。"
+    },
+    {
+      "id": "designation-schema-split",
+      "cards": [
+        "H02"
+      ],
+      "reason": "init 与 serve 读的不是同一种 designation：init 用 ceo-store-designation/v1（可位于 projectRoot 或 dataRoot），serve 经 ceo-management-binding.readDesignation 要求 ceo-resource-designation/v1 且必须位于 dataRoot 内。当前 init-record 绑定 store-schema 那份（720942a1…），运行使用 dataRoot 内的 resource-schema 副本（c1c5eb8b…），追溯链因此分成两段。 **已解决（2026-11-14，提交 75a08d9）**：init 现在要求 `ceo-resource-designation/v1`（常量从 ceo-formal-store.js 引入，杜绝两处各写一份再漂移），并补上 serve 已有的 storeId 校验；两条拒绝都发生在 workspace.ready() 之前。发布树实测差分：store-schema → `DESIGNATION_SCHEMA_INVALID`；resource-schema → 通过 schema 检查后才卡在 `MANAGEMENT_ADMISSION_DENIED`；两侧 exit 1 且均未留下库文件。变异负控 2/2 KILLED。**遗留**：现有正式库的 init-record 产生于旧规则之下（绑 720942a1…），不追溯改写；新规则只约束此后的 init。"
+    },
+    {
+      "id": "ledger-module-not-in-manifest",
+      "cards": [
+        "H03"
+      ],
+      "reason": "账本模块 dist/src/ceo-verification-ledger.js 不在 46 文件发布清单内：修改它之后 manifest fingerprint 仍为 60eae1d1… 未变，说明该模块字节从未被批准覆盖。属发布清单覆盖缺口；把它纳入清单会改变指纹，须重新签署绑定批准。 **已解决（2026-11-14，提交 d27f780）**：清单从 46 增至 53 文件（code 33→40），显式纳入 7 个准入相关文件（formal-init / formal-store / store-backup / verification-ledger 及三个含准入逻辑或产证据的 CLI）。它们同时进入 loadedHashes，因此\"从已批准清单里删掉一项\"会在启动时被 MANAGEMENT_LOADED_RELEASE_CHANGED 拦住。**实测结论**：指纹比对抓不到\"少一个文件\"——宿主用磁盘真实闭包重建，指纹恰好相等；真正抓住的是逐项交叉核对。变异负控 1/1 KILLED。指纹 11294979… → 825542b8…，须重新签署批准。 **补充（2026-11-14，提交 fa16ede / b2c391c）**：第三次重建只把 7 个文件点名塞进清单，没有展开它们自己的 import —— ceo-ae-metrics-source.js 进了清单，它 import 的 ceo-live-source-contract.js（assertLivePageIdentity / assertLiveBrowserIdentity 本体）仍留在外，等于批准了调用者没批准被调用者。依赖正则也只认 .js，采集器 .mjs 与稳卖客户端 .cjs 被判成非法文件、根本没进入遍历。动态绝对路径 import（file:/// 前缀）静态正则抓不到，而 collectors/ae-metrics.v2.mjs 正用它引用树外的 scripts/metrics-store.mjs（一个写盘器）。三处一并修：种子改为入口加 ADMISSION_FILES 全展开；扩展名放宽到 .js/.mjs/.cjs；绝对导入一律 ABSOLUTE_FILE_IMPORT_DENIED 并按路径指名；采集器两个写入口改为 fail-closed（COLLECTOR_RAW_WRITE_DENIED / COLLECTOR_FACT_WRITE_DENIED）。清单 57→59（code 44→46；新增 ceo-live-source-contract.js 与 nawu-fetch/lib/wenmai-api.cjs；移除 0；改动 2），指纹 c63c3112… → 6ca3b5e3…。变异负控 3/3 全 KILLED（含未注入基线正控，防止探针自身坏掉也算红）。全量回归 1707 项、32 条既有失败，失败集合与 HEAD 逐条相同、零新增零消失。顺带查出发布不可复现的真缺陷：nawu-fetch/** 一直没有 -text 规则，core.autocrlf 把 blob 归一成 LF 而磁盘是 CRLF（差 154 字节，恰好是 154 个 CR），于是指纹覆盖的字节干净检出永远得不到；已整目录加 -text 并 renormalize，116/116 受管文件索引字节等于磁盘字节。现行验收口径：清单 59 个文件必须 sha256(git blob) == sha256(磁盘) == manifest.sha256 三方全等；重算清单应逐字节相同（实测 11426B / 16ee140e…）。批准仍绑 c63c3112…，serve 现在必然 fail-closed，须重新签署。"
+    },
+    {
+      "id": "facts-not-in-management-root",
+      "cards": [
+        "I02",
+        "I05"
+      ],
+      "reason": "真机采集已跑通（2026-11-14，提交 a57c517）：status COLLECTED、17 指标、14 可用、cdpPort 22085 经 OS_LISTENING_PORT_OF_PID 解析、cacheDisabled=true；信封落 F:/ceo-400370/data/facts/ae-metrics-batch-aeb-20261113T234621-1bf443.json。但 facts 的规范化写入目标 data/metrics/facts/\u003csource>/\u003cdate>.jsonl 与管理根的读取目标不是同一个根：v2 采集器硬引用 file:///F:/yikuaborder-deploy/scripts/metrics-store.mjs，其 PROJECT_ROOT 由该文件自身位置决定（部署根），appendFacts 无 root 参数；而 ceo-management-host.js:157 用 sourceRoot（= 部署根 F:/ceo-400370）加载上下文。实测两处现状：正式根加载上下文得到 observation 0 / informationNeeds 34 条全为 0 记录（缺数如实 UNKNOWN，未编造）；部署根加载得到 observation 68，但字典是 v1.1.0、缺 informationNeeds、goal version 2，brief 直接 BRIEF_CONTEXT_CHANGED —— 用部署根\"验证\"事实链是错的根。结论：真实数字进不了正式实例的简报，不是采集问题，是缺一个\"管理根事实写入者\"。候选（未选，需 Human 裁定）：(i) 给生产 metrics-store.mjs 加可选 root（须同时改部署树与 dev 树两份，且动的是现役文件）；(ii) 由 ceo-ae-metrics-source 自己拥有一个管理根写入者（须保证不复制 appendFacts 的幂等/修订语义）；(iii) 把部署根当管理根（已实测否决：字典/目标版本都不对）。 **进展（2026-11-14，提交 4da9cdd）**：写入者已落地 dist/src/ceo-fact-writer.js（信封→ data/metrics/facts/\u003csource>/\u003cstatDate>.jsonl，幂等/修订/上限/原子四道门，10 项测试 + 5 条变异负控全 KILLED）。三选一随之作废——选了(ii) 管理根自持写入者。真实信封试跑暴露两个非代码阻塞：①config/metrics-schema.json 34 个口径 0 个声明 allowedWindows、仅 4 个有 freshness ⇒ 晋升一律 WINDOW_PERMISSION_UNKNOWN / FRESHNESS_UNDECLARED，行写了但一个数都上不了台面；②采集器 statDate 用北京日（11-14）而平台日是 PDT（11-13），字典原话禁止这样换算，写入者按 PLATFORM_DAY_MISMATCH 硬拒、不替它改。裁定清单见 docs/METRICS_DICTIONARY_DECISION_2026-11-14.md。**复算修正（同日晚）**：实产有值的口径是 12 个不是 15 个 —— inventory.actual/occupied/transit 三条是 FIELD_MISS（采集器读了、字段没读到，coverage PARTIAL，sampleSize 10/476），不能算实产；6 条 informationNeeds 里只有 funds（gmv/pending/net 3/3）能变 USABLE，sales 缺 sales.qty.direct、traffic 缺 traffic.impression、supply 缺 5 个 catalog.*、inventory 缺 5 个、market 缺 10 个，均为结构性不可能。更关键：采集器 statDate 用北京日（11-14）而平台日 PDT（11-13），写入者对每条 metric 都判 statDate===platformDay ⇒ 北京 16:00 前采集 100% 被 PLATFORM_DAY_MISMATCH 拒，日常 10:30 那一跑永远全拒，与字典填没填无关；修采集器日期是前置。**已修（2026-11-14 12:20，提交 d26b99e）**：不是补一个 if，而是把算法提到 ceo-fact-promotion.js 的 platformDayOf(at,zone)，采集器与写入者调同一个——原始 bug 就是两边各写一遍。新增 6 项测试 + 变异负控 5 条全 KILLED（v1-evidence/platform-day-mutation-20261114.json）；M2 抓出第一版断言的真漏洞：只断言「出现过 platformDayOf」时 import 行本身满足它，把赋值换成 localDate() 仍全绿。全量 1723 项/1698 过/25 失败，失败集合与 HEAD 基线零新增零消失。清单第六次重建 60 文件不变、指纹 7371eb07…→8934103e…，旧清单已按 HEAD 字节精确复现并备份。旧批准测过 fail-closed（MANAGEMENT_ADMISSION_DENIED / exit 1）。**已重签并通过（2026-11-14 04:15Z，提交 43fc0c9）**：批准绑定 8934103e…，三步复现 —— /healthz ready=true、观测 10/10 无失败、账本三项全 true；停机负控只翻 identityVerified（RUNTIME_IDENTITY_NOT_VERIFIED），另两项仍 true，库 94208B/5a4b32b2… 起停前后未变。证据 v1-evidence/three-step-8934103e-20261114.json。**下一步不是代码是字典**：factChain 仍 LEGACY_DEGRADED，12 行 allowedWindows/9 行 freshness 待裁，且采集器修复尚未在真实采集上跑过。**仍未写任何字节进正式数据根。**"
+    }
+  ],
+  "cardSteps": {
+    "J01": {
+      "title": "目标树：候选消费绑定待复核",
+      "engineeringDenominator": 5,
+      "steps": [
+        {
+          "id": "chain",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "无效链整体清空effective并拒绝错误追溯；仅局部机制。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/j01-consumer-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:00:00Z"
+        },
+        {
+          "id": "consumer",
+          "group": "wiring",
+          "status": "unverified",
+          "acceptance": "验证最新workspace→daily-plan→decision可选目标绑定与重放隔离。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/j01-binding-handoff.json"
+          ],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "binding-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "交接报告专项33项包含在相邻236/236中；非全量，不相加。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/j01-binding-handoff.json"
+          ],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "binding-review",
+          "group": "independent",
+          "status": "unverified",
+          "acceptance": "非实现者对最新绑定及源码hash独立动态复核；旧局部79项不替代。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "persistence",
+          "group": "wiring",
+          "status": "blocked",
+          "acceptance": "真实批准目标、节点版本映射和正式持久化消费具备权威绑定。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "Human确认有效目标与业务版本，不从工程通过推定。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "生产放行单独批准与接线核验。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I03": {
+      "title": "收益契约：独立局部通过，真实成本桥未接",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "contract",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "重复成本/BOM与有限运算溢出保守拒绝，利润缺口保持null。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-final-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:23:16Z"
+        },
+        {
+          "id": "cost-bridge",
+          "group": "wiring",
+          "status": "blocked",
+          "acceptance": "真实成本历史时点/单位/BOM/结算收入进入既有消费链，不猜换算。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "contract-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "实读终验专项102/102、相邻123/123分列非全量不加总。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-final-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:23:16Z"
+        },
+        {
+          "id": "contract-review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "非实现者终验28/28与原49探针49/49；只证明契约局部。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-final-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:23:16Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实核准历史成本与净利口径/随机业务样本由Human签收。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式来源与发布准入另行核验批准。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I05": {
+      "title": "TOP3：有限机制验证，实际诊断消费未验证",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "mechanism",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "有限完整匹配历史机制；未知文本待复核，不宣称通用语义理解。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/display-rerun-independent-final-review.json"
+          ],
+          "updatedAt": "2026-11-12T12:34:14Z"
+        },
+        {
+          "id": "brief-consumer",
+          "group": "wiring",
+          "status": "unverified",
+          "acceptance": "既有brief实际消费专业诊断及收益缺口，端到端覆盖TOP3与拒绝链。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "local-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "已读局部联合186/186，不外推全量或当前接线版本。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/display-rerun-independent-final-review.json"
+          ],
+          "updatedAt": "2026-11-12T12:34:14Z"
+        },
+        {
+          "id": "local-review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "独立局部报告PASS，仅覆盖有限机制及当时源码。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/display-rerun-independent-final-review.json"
+          ],
+          "updatedAt": "2026-11-12T12:34:14Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "运营案例判断与收益假设由业务验收，不以测试数替代。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "生产真实诊断接线与准入需单独放行。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I01": {
+      "title": "需求地图与宿主可信时效",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "asof",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "Context/brief同截点且排除未来数据；R2局部机制已复核。",
+          "evidence": [
+            "../v1-evidence/i01-i02-independent-closeout-20261112-192747d8/index.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-options",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "真实host可信asOf/adapter/provider透传及失败不回退，功能独立探针3/3。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "最新宿主专项5/5，非全量、不掩盖相邻失败。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-review",
+          "group": "independent",
+          "status": "failed",
+          "acceptance": "最新独立整体审查须如实保留2项清理护栏失败，不能由功能PASS代替。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实核准源与真实连续调度/时效由业务验收，缺历史不补造。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "不安装调度或接生产，待正式批准。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I02": {
+      "title": "事实链局部覆盖：动态复核已实现，待独立审查 ｜ 保留另一侧原文：同截点事实与来源批准宿主链",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "snapshot",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "同截点事实及未来修订隔离R2局部机制通过，不冒充真实数据。",
+          "evidence": [
+            "../v1-evidence/i01-i02-independent-closeout-20261112-192747d8/index.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-trust",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "2026-11-13展示缺口修复：固定provider动态批准撤销时context/brief/replanning返回409 CONTEXT_CHANGED；源变更明确unknown不沿用旧数。保留legacy与身份异步重验；13文件169/169、19项前后hash一致，见facts-display-final-20261113.json/.tap。开发者实测非独立签收；foundation仍rework，旧112/114及本次2项清理护栏fail保留，不覆盖真实事实。 ｜ 保留另一侧原文：批准撤销/版本及源字节变化降级经host→Context→brief独立功能检查。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "共享I01宿主专项5/5，不跨卡累计测试数量。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json",
+            "../v1-evidence/metrics-consumer-final-20261113.json",
+            "../v1-evidence/metrics-consumer-final-20261113.tap",
+            "../v1-evidence/metrics-consumer-red-20261113.tap",
+            "../v1-evidence/metrics-readers-red-20261113.tap",
+            "../v1-evidence/workspace-facts-reviewed-20261113.json",
+            "../v1-evidence/workspace-facts-reviewed-20261113.tap",
+            "../v1-evidence/facts-display-final-20261113.json",
+            "../v1-evidence/facts-display-final-20261113.tap",
+            "../v1-evidence/facts-display-red-20261113.tap",
+            "../v1-evidence/facts-live-verified-20261113.json",
+            "../v1-evidence/facts-live-verified-20261113.tap",
+            "../v1-evidence/facts-live-red-20261113.tap",
+            "../v1-evidence/read-side-file-green-20261113.json",
+            "../v1-evidence/read-side-file-green-20261113.tap",
+            "../v1-evidence/review-gaps-final-20261113.json",
+            "../v1-evidence/review-gaps-final-20261113.tap",
+            "../v1-evidence/board-reconcile-2026-11-12T18-35-51-308Z/reconciliation.json"
+          ],
+          "updatedAt": "2026-11-12T18:35:51.308Z"
+        },
+        {
+          "id": "host-review",
+          "group": "independent",
+          "status": "failed",
+          "acceptance": "独立整体FAIL_ENVIRONMENT_CLEANUP_GUARD，2项失败不改成通过。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实核准源、全域同截点和共享仓全量业务快照仍需验收。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式来源、身份及库接线准入独立批准。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "H03": {
+      "title": "运行身份与发布恢复边界",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "identity",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "五段运行身份真实复算及准入fail-closed局部实现已审查。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "admission",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "隔离运行身份接入准入链，仅候选工程，不启停现役。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "专项24/24、相邻171/171内嵌专项，分列不相加。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "独立41/41及delta PASS，保留NOTED_GAPS，不称整卡完成。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实发布责任、owner及业务恢复责任由Human确认。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式发布清单/绑定/凭据与放行批准，本次不执行init或部署。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "H04": {
+      "title": "唯一Taskboard权威与隔离恢复证据",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "ledger",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "账本按实际内容而非自报verified判定，不能代写正式记录。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "isolated-chain",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "隔离备份恢复/身份链已核验；正式writeCapability仍NOT_CONNECTED。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "专项7/7、相邻75/75、CLI dry-run零写分列，非正式库演练。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "非实现者47/47，只证明隔离工程，保留措辞观察。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实owner批准及三项verified正式记录待Human，不迁移缺失旧历史。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式库未创建/未接线；需单独准入，不以工程100%放行。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "BOARD": {
+      "title": "本次看板工程（不新增原82卡）",
+      "engineeringDenominator": 5,
+      "steps": [
+        {
+          "id": "goal-audit",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "读取权威定位/backlog/两原页，实数82卡并保留各自LINES字节。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/goal-audit.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:42.434Z"
+        },
+        {
+          "id": "data-ui",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "同源JSON与顶部审查/当前执行/关键路径/固定分母及六门分组可见。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/validation.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:42.865Z"
+        },
+        {
+          "id": "refresh-mirror",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "HTTP十秒no-store刷新、失败保留旧值、file静态快照与双树同字节镜像。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/validation.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:43.272Z"
+        },
+        {
+          "id": "safety-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "语法DOM/分母/非法状态/无证据passed/XSS/未知证据/版本冲突拒绝实际验证。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/validation.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:43.653Z"
+        },
+        {
+          "id": "independent-review",
+          "group": "independent",
+          "status": "unverified",
+          "acceptance": "非实现者独立看板工程复核；工具不可用不自签。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "unverified",
+          "acceptance": "用户查看与签收本次看板；工程交付不代用户签收。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "本次明确不部署、不重启3000，无生产放行。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    }
+  },
+  "executionPlan": {
+    "schema": "dev-board-execution/v1",
+    "version": 1,
+    "basis": [
+      "CEO_V1_ACCEPTANCE_SPEC_2026-11-11.md",
+      "superpowers/plans/2026-11-11-ceo-v1-delivery.md"
+    ],
+    "scope": "已批准首店400370 V1；阶段重排仅为展示顺序，不视为新增业务批准。F线PLM、多店公司级、自治后置。",
+    "current": "foundation",
+    "items": [
+      {
+        "id": "foundation",
+        "title": "底座：身份、唯一权威与恢复准入",
+        "dependencies": [],
+        "completion": "核对真实资源所有者与发布闭包，隔离身份/恢复验证及独立复核；缺失权威不建空库",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "rework",
+        "blockerType": "none",
+        "pauseReason": "验证失败/返工，须修复并重新验证，不计通过",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-14T00:11:57.665Z",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json",
+          "../v1-evidence/continuous-trial-20261113.json"
+        ],
+        "subtasks": [
+          {
+            "id": "resource-readback",
+            "title": "核对真实资源/owner及未接线缺口",
+            "status": "passed",
+            "evidence": [
+              "../v1-evidence/continuous-trial-final-20261113.json"
+            ]
+          },
+          {
+            "id": "identity-regression",
+            "title": "身份、发布闭包与恢复隔离回归",
+            "status": "passed",
+            "evidence": [
+              "../v1-evidence/foundation-identity-regression-20261114.json"
+            ]
+          },
+          {
+            "id": "independent-review",
+            "title": "固定版本独立复核",
+            "status": "blocked",
+            "evidence": [
+              "../v1-evidence/continuous-trial-final-20261113.json"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "facts",
+        "title": "事实简报：同截点事实与专业诊断",
+        "dependencies": [
+          "foundation"
+        ],
+        "completion": "真实来源/单位/时效可追溯；缺数UNKNOWN，TOP3与诊断实际消费验证；宿主清理护栏失败须修复",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "planning",
+        "title": "计划任务与人工回读",
+        "dependencies": [
+          "facts"
+        ],
+        "completion": "月周日计划、岗位任务、审批版本同源；不可执行能力转人工，计划与实际回读证据分开",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "trial",
+        "title": "受限试用：准入、接管与回滚工程",
+        "dependencies": [
+          "planning"
+        ],
+        "completion": "隔离准入/暂停恢复/接管/回滚及独立评审；无真实运行证据不称已试用",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "purchase-engineering",
+        "title": "采购受控：草稿及独立回读工程",
+        "dependencies": [
+          "trial"
+        ],
+        "completion": "完整草稿版本/期限/撤销/重放/跨店/未知结果回读验证；不下单不付款",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "purchase-approval",
+        "title": "采购真实内容逐次批准",
+        "dependencies": [
+          "purchase-engineering"
+        ],
+        "completion": "Human在产品内批准完整店铺/内容/版本/期限；真实草稿创建与独立回读核验",
+        "owner": "Human业务验收人",
+        "authorization": "human",
+        "authorizationStatus": "waiting",
+        "status": "blocked",
+        "blockerType": "human",
+        "pauseReason": "等待对应业务内容批准或真实周期；不冻结独立工程",
+        "resumeCondition": "Human在产品内批准完整店铺/内容/版本/期限；真实草稿创建与独立回读核验",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "weekly-readiness",
+        "title": "真实周验收准备（独立工程可推进）",
+        "dependencies": [
+          "purchase-engineering"
+        ],
+        "completion": "周指标、来源版本、周期边界及证据采集/缺口展示验证；不伪造真实经营周",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "real-week",
+        "title": "真实完整经营周与用户业务验收",
+        "dependencies": [
+          "purchase-approval",
+          "weekly-readiness"
+        ],
+        "completion": "批准真实完整经营周周期及采购真实闭环，由Human最终业务签收；周期未满保持待验收",
+        "owner": "Human业务验收人",
+        "authorization": "human",
+        "authorizationStatus": "waiting",
+        "status": "blocked",
+        "blockerType": "human",
+        "pauseReason": "等待对应业务内容批准或真实周期；不冻结独立工程",
+        "resumeCondition": "批准真实完整经营周周期及采购真实闭环，由Human最终业务签收；周期未满保持待验收",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-11-12T16:42:38.196Z",
+        "item": null,
+        "from": null,
+        "to": "planned",
+        "actor": "board-maintainer",
+        "evidence": [],
+        "note": "依据既有批准定义建立计划；未回填历史工程通过，不声称开发进程正在运行。"
+      },
+      {
+        "at": "2026-11-12T16:48:40.949Z",
+        "item": null,
+        "from": null,
+        "to": "validated",
+        "actor": "board-tests",
+        "evidence": [
+          "../v1-evidence/board-execution-20261113-validation.json"
+        ]
+      },
+      {
+        "at": "2026-11-12T16:58:59.637Z",
+        "item": "foundation",
+        "from": "unverified",
+        "to": "running",
+        "evidence": [],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:41.492Z",
+        "item": "foundation/resource-readback",
+        "from": "unverified",
+        "to": "passed",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:41.855Z",
+        "item": "foundation/identity-regression",
+        "from": "unverified",
+        "to": "failed",
+        "evidence": [
+          "../v1-evidence/continuous-trial-20261113.json",
+          "../v1-evidence/continuous-trial-final-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:42.272Z",
+        "item": "foundation/independent-review",
+        "from": "unverified",
+        "to": "blocked",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:57.596Z",
+        "item": "foundation",
+        "from": "running",
+        "to": "rework",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json",
+          "../v1-evidence/continuous-trial-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T18:35:51.308Z",
+        "item": "I02",
+        "from": null,
+        "to": "evidence-reconciled",
+        "actor": "main-thread-readback",
+        "evidence": [
+          "../v1-evidence/board-reconcile-2026-11-12T18-35-51-308Z/reconciliation.json"
+        ],
+        "note": "历史read-side-file-green 170/170、review-gaps-final 172/172；主线程独立复算当前22hash一致，非重新跑、非业务/生产签收。foundation rework、旧112/114失败与清理护栏失败保留。双侧原文及独有证据均保全。"
+      },
+      {
+        "at": "2026-11-13T14:03:19.985Z",
+        "item": "independent/purchase-draft-contract",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/purchase-draft-contract-final-20261113.json",
+          "../v1-evidence/purchase-draft-contract-final-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-contract-red-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-green-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：采购草稿受控执行：纯契约判定层（零 IO，不接平台写）"
+      },
+      {
+        "at": "2026-11-13T14:19:46.147Z",
+        "item": "independent/purchase-draft-execution",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/purchase-draft-execution-core16-20261113.json",
+          "../v1-evidence/purchase-draft-execution-core16-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-wide27-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-red-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-green-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-main-entry-single-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：采购草稿契约接上真实消费者：注入式编排器 + 宿主 /healthz 能力状态"
+      },
+      {
+        "at": "2026-11-13T14:49:48.149Z",
+        "item": "independent/foundation-cleanup-noise",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/foundation-cleanup-final-20261113.json",
+          "../v1-evidence/foundation-cleanup-evidence.mjs",
+          "../v1-evidence/foundation-baseline-20261113.tap",
+          "../v1-evidence/foundation-cleanup-green-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-1-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-2-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-3-20261113.tap",
+          "../v1-evidence/foundation-cleanup-core16-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：foundation 广范围回归 flaky 噪声源消除：测试清理 hook 改为留存 + OS temp 发布副本"
+      },
+      {
+        "at": "2026-11-13T15:07:26.140Z",
+        "item": "independent/rollback-drill-consumer",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/rollback-drill-consumer-red-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-green-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-mutation-20261113.json",
+          "../v1-evidence/rollback-drill-mutation-20261113.mjs",
+          "../v1-evidence/rollback-drill-core17-20261113.json",
+          "../v1-evidence/rollback-drill-core17-20261113.tap",
+          "../v1-evidence/rollback-drill-wide28-20261113.json",
+          "../v1-evidence/rollback-drill-wide28-20261113.tap",
+          "../v1-evidence/rollback-drill-main-entry-single-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：验收 §6 回滚可验证：给回滚演练接上真实 fail-closed CLI 消费入口"
+      },
+      {
+        "at": "2026-11-14T00:11:57.665Z",
+        "item": "foundation/identity-regression",
+        "from": "failed",
+        "to": "passed",
+        "evidence": [
+          "../v1-evidence/foundation-identity-regression-20261114.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-14T02:26:27.342Z",
+        "item": "independent/fact-writer",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/fact-writer-mutation-20261114.json"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：管理根事实写入者（信封 → data/metrics/facts 行）"
+      },
+      {
+        "at": "2026-11-14T04:32:19.160Z",
+        "item": "independent/platform-day-collector",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/real-collect-and-facts-writeout-20261114.json",
+          "../v1-evidence/platform-day-mutation-20261114.json",
+          "../v1-evidence/fact-writer-date-probe-20261114.json"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：采集器 statDate 改用平台日（与写入者共用 ceo-fact-promotion.platformDayOf）"
+      },
+      {
+        "at": "2026-11-14T05:37:24.309Z",
+        "item": "independent/three-step-d735d606",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/three-step-d735d606-20261114.json"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：第七次重建重签后的三步复现与停机负控（字典补齐 + 4 文件改动）"
+      }
+    ],
+    "lastValidation": {
+      "at": "2026-11-12T16:48:40.949Z",
+      "result": "看板自动化通过（非业务验收/独立复核）",
+      "evidence": [
+        "../v1-evidence/board-execution-20261113-validation.json"
+      ]
+    },
+    "independentWork": [
+      {
+        "id": "purchase-draft-contract",
+        "title": "采购草稿受控执行：纯契约判定层（零 IO，不接平台写）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "RED 17/17 失败 → GREEN 17/17；两个已知假变异均被抓红；15 文件串行扩展回归 192/192、运行前后 26 文件字节一致。仅证明判定规则 fail-closed，不证明店小秘采购草稿已真实创建或验收。purchase-engineering 依赖 trial 未满足，按依赖门不升格任何计划项；真实接口形态与逐次 Human 业务批准仍待权威资源。",
+        "evidence": [
+          "../v1-evidence/purchase-draft-contract-final-20261113.json",
+          "../v1-evidence/purchase-draft-contract-final-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-contract-red-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-green-20261113.tap"
+        ],
+        "at": "2026-11-13T14:03:19.985Z"
+      },
+      {
+        "id": "purchase-draft-execution",
+        "title": "采购草稿契约接上真实消费者：注入式编排器 + 宿主 /healthz 能力状态",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "纠正「模块已实现但没有真实消费者」：ceo-management-host.js 静态 import 编排器，发布闭包自动纳入契约模块；/healthz 如实显示 purchaseDraft.status=NOT_CONNECTED，宿主暴露只读能力对象，默认 adapter 未注入故 execute 零写返回 NOT_CONNECTED。RED 11/0/11 → GREEN 11/11；三个已知假实现（无 adapter 守卫 / MISMATCH 记成功 / 重放二次创建）均被抓红，源码前后 SHA 一致。核心回归 16 文件 203/203（上一轮 15 文件 192/192 同口径 + 本轮 11 项）；扩展 27 文件 294/293/1，1 项 ceo-main-entry.test.js:24 启动轮询超时失败保留未抵消，隔离复跑 1/1。仍不证明店小秘采购草稿闭环已实现：真实 adapter/接口形态与逐次 Human 业务批准未接线，依赖门不升格。",
+        "evidence": [
+          "../v1-evidence/purchase-draft-execution-core16-20261113.json",
+          "../v1-evidence/purchase-draft-execution-core16-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-wide27-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-red-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-green-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-main-entry-single-20261113.tap"
+        ],
+        "at": "2026-11-13T14:19:46.147Z"
+      },
+      {
+        "id": "foundation-cleanup-noise",
+        "title": "foundation 广范围回归 flaky 噪声源消除：测试清理 hook 改为留存 + OS temp 发布副本",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "诚实口径：十文件基线本来就是 115/115 全绿，本轮不是红变绿，而是消除 runtime safe-delete 累计阈值造成的 SAFE_DELETE_BULK_CONFIRM_REQUIRED flaky 噪声源与项目内 host-release-copy-* 目录累积。改动只在 dist/test/ceo-management-host.test.js 的两处清理 hook：隔离目录留存供回读、发布副本改到 OS temp 并 symlink node_modules；业务断言零改动（git diff 复核 diffContainsAssertChanges=false，HEAD/工作区 SHA 与报告一致）。验证：baseline 115/115、green 115/115、连续三轮压力各 115/115、核心 16 文件 203/203；项目内残留改前 109 改后 109，三轮压力运行增量为 0。历史 114/112/2 失败记录保留不抹除；109 个旧目录本轮不删（不绕过护栏、不批量删）。foundation 整项仍 rework，independent-review 仍 blocked 且未自签；本条只登记证据，dependencyGate=NOT_PROMOTED，不改 current / items / 依赖门，也不证明 1.0 闭环已可验收。",
+        "evidence": [
+          "../v1-evidence/foundation-cleanup-final-20261113.json",
+          "../v1-evidence/foundation-cleanup-evidence.mjs",
+          "../v1-evidence/foundation-baseline-20261113.tap",
+          "../v1-evidence/foundation-cleanup-green-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-1-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-2-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-3-20261113.tap",
+          "../v1-evidence/foundation-cleanup-core16-20261113.tap"
+        ],
+        "at": "2026-11-13T14:49:48.149Z"
+      },
+      {
+        "id": "rollback-drill-consumer",
+        "title": "验收 §6 回滚可验证：给回滚演练接上真实 fail-closed CLI 消费入口",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "纠正第二类「模块已实现但没有真实消费者」：ceo-rollback-drill.js + ceo-instance-control.js 此前只被 dist/test 引用，runRollbackDrill 无任何 CLI/宿主真正调用。新增 scripts/ceo-rollback-drill.mjs 静态 import 真实 runRollbackDrill 与 PROTECTED_PORTS，用纯内存适配器注入 stop/restore/confirm，5 个内置隔离场景（happy-path / protected-port / stop-readback-unknown / rollback-target-unproven / restore-fails），只接受场景 id 不接受任意外部 binding，输出绑定两个生产模块磁盘 SHA256 的结构化演练记录。四条红线：零进程创建/零网络监听/零删除/零 :3000 与正式库；结论只取真实读回，UNKNOWN 与 DRILL_BLOCKED 绝不记为通过；已停止但回滚目标未证明时显式 instanceStopped=true 并要求人工介入。证据：RED 13/0/13 → GREEN 13/13；4 个已知假实现（硬编码 DRILL_PASSED / 回读不绑回滚 releaseId / 强制 instanceStopped=false / 允许外部 binding）分别 13/8/5、13/11/2、13/11/2、13/12/1 被抓红，真实源码与测试前后 SHA 一致、临时变异副本已删。核心 17 文件 216/216（上一轮 16 文件 203/203 同口径 +13）、sourceUnchanged=true；扩展 28 文件 307/307，上一轮 27 文件的 1 项 ceo-main-entry.test.js:24 启动轮询超时失败本轮未复现，历史失败记录保留，不据一次全绿宣布已修复。审计口径纠错：初版把 4 个自带 CLI main block 的 dist/src 模块漏当入口，误报 23 个孤儿；纳入后真实孤儿 9 个。旧记忆「ceo-runtime-identity.js 无生产 import」已过时——它由 ceo-production-admission.js 经 ceo-runtime-host.js 进入 scripts/ceo-management.mjs 真实 CLI 闭包。边界：只证明隔离夹具下回滚判定链可读回且失败 fail-closed，不证明生产实例已停/已回滚，不构成验收 §6 放行；真实回滚、生产放行、独立复核、真实经营周与业务验收仍需 Human。dependencyGate=NOT_PROMOTED，不改 current / items / 依赖门。",
+        "evidence": [
+          "../v1-evidence/rollback-drill-consumer-red-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-green-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-mutation-20261113.json",
+          "../v1-evidence/rollback-drill-mutation-20261113.mjs",
+          "../v1-evidence/rollback-drill-core17-20261113.json",
+          "../v1-evidence/rollback-drill-core17-20261113.tap",
+          "../v1-evidence/rollback-drill-wide28-20261113.json",
+          "../v1-evidence/rollback-drill-wide28-20261113.tap",
+          "../v1-evidence/rollback-drill-main-entry-single-20261113.tap"
+        ],
+        "at": "2026-11-13T15:07:26.140Z"
+      },
+      {
+        "id": "fact-writer",
+        "title": "管理根事实写入者（信封 → data/metrics/facts 行）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "把 data/facts 里的采集信封规范化为读取器唯一认的 data/metrics/facts/\u003csource>/\u003cstatDate>.jsonl。幂等/修订/上限/原子性四道门 10 项测试 + 5 条变异负控全 KILLED。真实信封三个：两个 status=FAILED 被 BATCH_NOT_COLLECTED 拒，一个被 PLATFORM_DAY_MISMATCH 拒（采集器按北京日写 statDate，平台日应是 PDT 的 11-13，字典原话「不得自行换算成北京时间后聚合」）。端到端仍不可用，卡在字典而非代码：34 个口径 0 个声明 allowedWindows、仅 4 个有 freshness 规则 ⇒ 晋升判据 WINDOW_PERMISSION_UNKNOWN / FRESHNESS_UNDECLARED。未写任何字节进正式数据根。",
+        "evidence": [
+          "../v1-evidence/fact-writer-mutation-20261114.json"
+        ],
+        "at": "2026-11-14T02:26:27.342Z"
+      },
+      {
+        "id": "platform-day-collector",
+        "title": "采集器 statDate 改用平台日（与写入者共用 ceo-fact-promotion.platformDayOf）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "修的是「标签错一天」而非「门太严」：采集器原本用 localDate()（系统本地日），写入者用 collectedAt-480min 的平台日，北京 16:00 之前采集必然差一天 ⇒ 整封信封被 PLATFORM_DAY_MISMATCH 拒（实测 14/14）。修法不是再抄一遍偏移，而是把算法提到 ceo-fact-promotion.js 的 platformDayOf(at,zone)，采集器与写入者调同一个函数；原始 bug 的形态正是两边各写一套。验证三层：6 项测试（日切两侧 00:30/10:30/15:30/16:30/23:30、跨月跨年、未声明时区返回 null、源码契约钉赋值来源）、5 条变异负控全 KILLED（其中 M2 曾暴露假绿：只断言字样出现过时，把赋值右边换成 localDate() 仍全绿，改为钉 const platformDay = platformDayOf( 才杀死）、真实采集 aeb-20261114T042348-e71f33 得到 statDate=2026-11-13 与字典算出的平台日一致。写进管理根 17 行、同输入重放 appended=0/unchanged=17。全量回归 1723 项与基线零新增零消失。不改变任何业务口径，也不使任何 need 变 USABLE：实测仍 0/15 promotable，卡点是字典未声明 allowedWindows，不是本修复。",
+        "evidence": [
+          "../v1-evidence/real-collect-and-facts-writeout-20261114.json",
+          "../v1-evidence/platform-day-mutation-20261114.json",
+          "../v1-evidence/fact-writer-date-probe-20261114.json"
+        ],
+        "at": "2026-11-14T04:32:19.160Z"
+      },
+      {
+        "id": "three-step-d735d606",
+        "title": "第七次重建重签后的三步复现与停机负控（字典补齐 + 4 文件改动）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "重签指纹 d735d606（60 文件 / 增 0 / 减 0 / 改 4：字典、采集器窗口标签、观测器判定落盘、账本 CLI 去默认值），三方 git blob==磁盘==manifest 60/60。三步实测：/healthz ready=true 且 fingerprint 与清单一致（pid 3264）；观测 verified=true / checked=10 / failures=[]；账本三项全 true（recordState=NEEDS_HUMAN_RECORD_UPDATE、writeCapability=NOT_CONNECTED）。停机负控：观测只翻 PID_IS_THE_LIVE_PROCESS（10 项里 1 项），账本只翻 identityVerified（RUNTIME_IDENTITY_NOT_VERIFIED），另两项仍 true，recordState 退到 EVIDENCE_INCOMPLETE；库 94208B / 5a4b32b2 与 init 记录同一份字节、无 WAL/SHM。顺带验证本轮修的两个缺口在真实链路成立：观测件里现在有 verification 且 against.recordSha256 等于实盘记录哈希；账本 CLI 缺 --policy/--designation 会 MISSING_ARGUMENT 退出（本次全部显式给）。仍未解决的不在代码：factChain 仍 LEGACY_DEGRADED / SOURCE_APPROVAL_UNVERIFIED，来源批准记录集不存在，数字上不了台面；三项全 true 只说明证据齐了，不等于业务验收。",
+        "evidence": [
+          "../v1-evidence/three-step-d735d606-20261114.json"
+        ],
+        "at": "2026-11-14T05:37:24.309Z"
+      }
+    ]
+  }
+}</script>
+<script>
+(() => {
+  'use strict';
+  const groupNames={implementation:'完成实现',wiring:'实际接线',specialist:'专项验证',independent:'独立复核',business:'业务验收（不计分母）',production:'生产放行（不计分母）'};
+  const statusNames={pending:'待执行',running:'进行中',passed:'已通过',failed:'失败',blocked:'阻塞',unverified:'未验证'};
+  const el=id=>document.getElementById(id);
+  const add=(parent,tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;};
+  const safeLink=ref=>{if(typeof ref!=='string')return false;if(/^https:\/\//.test(ref)){try{const u=new URL(ref);return !u.username&&!u.password;}catch{return false;}}return /^(?:\.\.\/v1-evidence\/|(?:coordination\/|superpowers\/)?)[A-Za-z0-9_./-]+(?:#[A-Za-z0-9_-]+)?$/.test(ref)&&!ref.replace(/^\.\.\//,'').split('/').includes('..')&&!ref.includes('//');};
+function validatePlan(plan) {
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const states = ['pending', 'running', 'passed', 'failed', 'rework', 'blocked', 'unverified'];
+  assert(plan?.schema === 'dev-board-execution/v1' && Number.isSafeInteger(plan.version) && plan.version > 0, '执行计划版本无效');
+  assert(Array.isArray(plan.items) && plan.items.length > 0 && Array.isArray(plan.history), '执行计划结构无效');
+  assert(Array.isArray(plan.basis) && plan.basis.length > 0, '缺少计划依据');
+  const seen = new Set();
+  for (const item of plan.items) {
+    assert(/^[a-z0-9-]+$/.test(item.id) && !seen.has(item.id), '队列ID无效');
+    assert(Array.isArray(item.dependencies) && item.dependencies.every(id => seen.has(id)), '依赖必须指向队列前项');
+    assert(states.includes(item.status) && ['engineering', 'human'].includes(item.authorization), '计划状态或授权无效');
+    assert(['approved', 'waiting'].includes(item.authorizationStatus), '授权状态无效');
+    assert(['none', 'human', 'engineering', 'safety', 'scope'].includes(item.blockerType), '阻塞类型无效');
+    for (const key of ['title', 'owner', 'completion', 'resumeCondition', 'pauseReason', 'updatedAt']) assert(typeof item[key] === 'string' && item[key].trim(), '缺少执行字段：' + key);
+    assert(Number.isFinite(Date.parse(item.updatedAt)) && Array.isArray(item.evidence) && Array.isArray(item.subtasks), '执行证据/时间/子任务无效');
+    assert(item.status !== 'passed' || item.evidence.length > 0, '完成必须有证据');
+    assert(!['running', 'passed'].includes(item.status) || (item.authorizationStatus === 'approved' && item.blockerType === 'none' && item.dependencies.every(id => plan.items.find(x => x.id === id)?.status === 'passed')), '依赖或授权未满足，禁止升级');
+    assert(item.status !== 'passed' || (item.subtasks.length > 0 && item.subtasks.every(s => s.status === 'passed' && s.evidence?.length)), '未拆分或子任务未通过，不能完成');
+    const subIds = new Set();
+    for (const sub of item.subtasks) {
+      assert(typeof sub.id === 'string' && !subIds.has(sub.id) && typeof sub.title === 'string' && states.includes(sub.status) && Array.isArray(sub.evidence), '子任务无效');
+      assert(sub.status !== 'passed' || sub.evidence.length > 0, '子任务通过必须有证据');
+      subIds.add(sub.id);
+    }
+    seen.add(item.id);
+  }
+  assert(plan.current === null || seen.has(plan.current), '当前步骤不存在');
+  return plan;
+}
+function executionQueue(plan) {
+  validatePlan(plan);
+  const ready = plan.items.filter(item => item.status !== 'passed' && item.authorizationStatus === 'approved' && item.blockerType === 'none' && item.dependencies.every(id => plan.items.find(x => x.id === id).status === 'passed'));
+  // 固定顺序挑选，不把Human等待当全局暂停；失败和返工仍是待修复，不是绿色。
+  const current = ready[0] || null;
+  const next = ready.find(item => item.id !== current?.id) || plan.items.find(item => item.status !== 'passed' && item.id !== current?.id) || null;
+  return { current, next, ready, waiting: plan.items.filter(item => item.status !== 'passed' && !ready.includes(item)) };
+}
+  let data=null,fetchedAt=null,lastError='',busy=false;
+  const http=/^https?:$/.test(location.protocol);
+  function validate(d,prev){
+    if(!d||d.schema!=='dev-board-progress/v1'||d.sourceRoot!=='F:/yikuaborder-audit-packages/ceo-h01-dev-20261111'||!Number.isSafeInteger(d.revision)||d.revision<1||!Number.isFinite(Date.parse(d.updatedAt))||!Array.isArray(d.activeWork)||!Array.isArray(d.criticalPath)||!Array.isArray(d.blockers)||!d.cardSteps)throw Error('数据结构无效');
+    const universe=new Set(LINES.flatMap(l=>l.tasks.map(t=>t.id)));
+    for(const id of d.activeWork)if(id!=='BOARD'&&!universe.has(id))throw Error('当前执行引用无效');
+    for(const p of d.criticalPath)if(typeof p.title!=='string'||typeof p.acceptance!=='string'||!Array.isArray(p.cards)||!p.cards.every(id=>universe.has(id)))throw Error('关键路径无效');
+    for(const b of d.blockers)if(typeof b.reason!=='string'||!Array.isArray(b.cards)||!b.cards.every(id=>id==='BOARD'||universe.has(id)))throw Error('阻塞引用无效');
+    for(const [id,c] of Object.entries(d.cardSteps)){
+      if((id!=='BOARD'&&!universe.has(id))||typeof c.title!=='string'||!Array.isArray(c.steps))throw Error('未知卡或步骤');
+      const ids=new Set();for(const s of c.steps){if(typeof s.id!=='string'||ids.has(s.id)||!groupNames[s.group]||!Object.hasOwn(statusNames,s.status)||typeof s.acceptance!=='string'||!s.acceptance.trim()||!Number.isFinite(Date.parse(s.updatedAt))||!Array.isArray(s.evidence)||!s.evidence.every(safeLink)||(s.status==='passed'&&!s.evidence.length)||(['business','production'].includes(s.group)&&s.status==='passed'))throw Error('步骤或证据无效');ids.add(s.id);}
+      const n=c.steps.filter(s=>!['business','production'].includes(s.group)).length;
+      if(n<1||n!==c.engineeringDenominator||!Object.keys(groupNames).every(g=>c.steps.some(s=>s.group===g)))throw Error('固定分母/六门无效');
+      if(prev?.cardSteps?.[id]&&JSON.stringify(c.steps.map(s=>[s.id,s.group,s.acceptance]))!==JSON.stringify(prev.cardSteps[id].steps.map(s=>[s.id,s.group,s.acceptance])))throw Error('固定步骤发生漂移');
+    }
+    if(d.executionPlan)validatePlan(d.executionPlan);
+    return d;
+  }
+  function clock(){if(!data)return;const age=Date.now()-Date.parse(data.updatedAt);const stale=age>15*60*1000;const n=el('progress-clock');n.textContent='数据更新时间：'+data.updatedAt+' ｜ 最后成功获取：'+(fetchedAt||'未获取（嵌入快照）')+' ｜ '+(http?'HTTP每10秒刷新':'file:// 静态快照，非实时，不轮询')+(stale?' ｜ 陈旧：已超过15分钟':' ｜ 数据未超15分钟')+(lastError?' ｜ 获取失败，保留上次数据：'+lastError:'');n.className=stale||lastError?'alert':'muted';}
+  function renderExecution(){
+    const host=el('execution-plan');host.replaceChildren();
+    if(!data.executionPlan){add(host,'p','未建立版本化计划 / 未上报');return;}
+    const plan=data.executionPlan,q=executionQueue(plan);
+    add(host,'p','执行计划 v'+plan.version+' ｜ '+plan.scope);
+    add(host,'p','当前步骤：'+(q.current?q.current.title+' ['+q.current.status+']':'无可推进项')+' ｜ 下一步：'+(q.next?q.next.title+'（仍需核验依赖与授权）':'当前完成后重新核验依赖/授权，暂无已就绪下一项'));
+    add(host,'p','最近验证：'+(plan.lastValidation?plan.lastValidation.at+' · '+plan.lastValidation.result+' · '+plan.lastValidation.evidence.join(', '):'本计划尚无验证上报'));
+    const parallel=Array.isArray(plan.independentWork)?plan.independentWork:[];
+    add(host,'p','并行独立工程（只登记证据，不升格依赖门）：'+(parallel.length?parallel.length+' 项':'暂无'));
+    for(const w of parallel)add(host,'p',w.at+' · '+w.title+' [NOT_PROMOTED] · '+w.note,'muted');
+    add(host,'p','数据刷新 ≠ 开发进程心跳。网页不能驱动智能体后台持续开发；无运行证据仅显示计划 / 未上报。','alert');
+    for(const item of plan.items){
+      const row=add(host,'article','');
+      add(row,'h3',item.id+' · '+item.title+' ['+item.status+']');
+      add(row,'p','责任人：'+item.owner+' ｜ 授权：'+item.authorizationStatus+' ｜ 依赖：'+(item.dependencies.join(', ')||'无'));
+      add(row,'p','完成条件：'+item.completion);
+      add(row,'p','更新时间：'+item.updatedAt+' ｜ 停顿原因：'+item.pauseReason+' ｜ 恢复条件：'+item.resumeCondition, item.status==='failed'||item.status==='rework'?'alert':'muted');
+      add(row,'p',item.subtasks.length?'明确子任务通过 '+item.subtasks.filter(s=>s.status==='passed').length+'/'+item.subtasks.length+'（不代表阶段验收）':'未拆分 / 无完成率');
+      for(const sub of item.subtasks)add(row,'p',sub.title+' ['+sub.status+']');
+    }
+    add(host,'p','可推进项（按序）：'+(q.ready.map(i=>i.id).join(' → ')||'无')+'；Human等待不冻结独立工程。');
+    const history=add(host,'details','');add(history,'summary','执行计划状态历史');
+    for(const event of plan.history)add(history,'p',event.at+' · '+(event.item||'计划')+' · '+event.from+' → '+event.to+' · '+(event.note||event.actor));
+  }
+  function render(){
+    renderExecution();
+    el('progress-active').textContent=data.activeWork.map(id=>id+' · '+(data.cardSteps[id]?.title||'未拆分/未验证')).join('；')+'。历史已拆分卡状态仅由显式证据更新，不代表当前进程。';
+    el('progress-source').textContent='唯一写入源：'+data.sourceRoot+' ｜ revision '+data.revision+' ｜ 本页为同源镜像/快照';
+    const p=el('progress-path');p.replaceChildren();for(const item of data.criticalPath)add(p,'p',item.title+' ['+item.cards.join(' → ')+'] — '+item.acceptance);
+    const b=el('progress-blockers');b.replaceChildren();for(const item of data.blockers)add(b,'p',item.id+' ['+item.cards.join(', ')+'] '+item.reason);
+    const list=el('progress-cards');list.replaceChildren();const filter=el('progress-filter').value;
+    const originals=LINES.flatMap(l=>l.tasks);const all=[{id:'BOARD',t:'本次看板工程'},...originals];let shown=0;
+    for(const t of all){const c=data.cardSteps[t.id];const issue=c&&c.steps.some(s=>['blocked','failed','unverified'].includes(s.status));if(filter==='detailed'&&!c||filter==='unsplit'&&c||filter==='blocked'&&!issue)continue;shown++;
+      const a=add(list,'article','');add(a,'h3',t.id+' · '+(c?.title||t.t));if(t.s)add(a,'p','原卡记录：'+t.s+'（原状态/AC/授权未改）','muted');
+      if(!c){add(a,'p','未拆分 / 未验证（无百分比）','muted');continue;}
+      const eng=c.steps.filter(s=>!['business','production'].includes(s.group));const passed=eng.filter(s=>s.status==='passed').length;add(a,'p','工程 '+passed+'/'+c.engineeringDenominator+' · '+Math.round(100*passed/c.engineeringDenominator)+'%（固定分母）');const bar=add(a,'progress','');bar.max=c.engineeringDenominator;bar.value=passed;bar.setAttribute('aria-label',t.id+'工程步骤进度');
+      for(const [group,name] of Object.entries(groupNames)){const d=add(a,'details','');add(d,'summary',name+' · '+c.steps.filter(s=>s.group===group).map(s=>statusNames[s.status]).join(' / '));for(const s of c.steps.filter(s=>s.group===group)){const row=add(d,'div',s.id+' ['+statusNames[s.status]+'] '+s.acceptance,'step');add(row,'p','更新：'+s.updatedAt,'muted');for(const ref of s.evidence){const link=add(row,'a','证据：'+ref);if(safeLink(ref)){link.href=ref;link.rel='noopener noreferrer';}add(row,'br','');}}}
+    }
+    el('progress-summary').textContent='原82卡中已拆分 '+originals.filter(t=>data.cardSteps[t.id]).length+'，其余 '+originals.filter(t=>!data.cardSteps[t.id]).length+' 张未拆分/未验证；另列本次看板工程。当前显示 '+shown+' 项。分步比例不汇总为全系统完成率。';clock();
+  }
+  async function refresh(){if(busy)return;busy=true;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const response=await fetch('./dev-board-progress.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const next=validate(await response.json(),data);if(data&&next.revision<data.revision)throw Error('revision回退');if(data&&next.revision===data.revision&&JSON.stringify(next)!==JSON.stringify(data))throw Error('同revision内容冲突');data=next;fetchedAt=new Date().toISOString();lastError='';render();}catch(error){lastError=String(error.message);clock();}finally{clearTimeout(timer);busy=false;}}
+  function start(){
+    const history=document.createElement('details');add(history,'summary','历史同步注记与旧阶段总纲（可能过时，原文保留）');
+    const header=document.querySelector('header');for(const n of Array.from(header.children)){if(n.matches('.goal,.plan-master,.stages,.gate-panel'))history.appendChild(n);}header.appendChild(history);
+    try{data=validate(JSON.parse(el('dev-board-progress-snapshot').textContent));render();}catch(error){el('progress-clock').textContent='快照无效：'+error.message;}el('progress-filter').addEventListener('change',()=>{if(data)render();});if(http){refresh();setInterval(refresh,10000);}setInterval(clock,10000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<!-- BOARD-PROGRESS-END -->
+    <div class="goal" id="i03-contract-fix-local">I03局部修复（2026-11-12，实现方复跑，待主代理独立复核）：原49探针43/6→49/0；新增10项RED，I03 92/10→102/0，相邻113/10→123/0（含I03，非全量）。修复重复BOM/成本SKU与有限输入运算溢出；保留未知币种/单位缺口，不猜换算。证据i03-contract-fix-*；不代表独立通过、业务签收或生产就绪；LINES/48/卡状态未改。</div>
+    <div class="goal" id="board-sync"><b>最后同步2026-11-12 · 主目录同步看板</b> ｜ H05 D1/D2/D3 RED 4/0/4 → 相关回归107/107（非全量）；合法关联链正控通过，未知链缺口、纠错版本与审计、实际formal严格校验。H05 run：真实宿主版本/纠错身份接线及非实现者复核未闭合；Agent已尝试返回不可用。未部署/未正式库/未代Human；第一阶段尚未完成。其他卡历史状态未改。</div>
     <div class="goal">系统目标：<b>可持续盈利增长的统一CEO经营管理系统</b>　｜　首店400370先验收　｜　工程计划版本：2026-11-11 V1 AUTHORIZED</div>
-    <div class="stats">
+<details class="plan-master" style="margin:12px 0 4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)">
+<summary style="cursor:pointer;font-weight:600;font-size:13px">方案总纲：里程碑 M0–M6 · 全局门禁 · 范围与文档</summary>
+<div style="margin-top:8px;font-size:13px;line-height:1.75;color:var(--txt2)">
+<p><b>授权状态</b>：V1_DEVELOPMENT_AUTHORIZED ｜ executionAuthorized=true ｜ productionReadiness=false（未就绪，不可宣称上线）</p>
+<p><b>本轮范围</b>：仅工程规划与开发；不含业务任务、部署、身份迁移、调度安装或工作流真实执行。</p>
+<ol style="margin:6px 0 6px 18px;padding:0">
+<li><b>M0 目标与基线收口</b>（G01–G04）：Human 审阅终极目标、经营目标与验收口径；完整复用地图；未批不实施。</li>
+<li><b>M1 可信运行与正式接线准备</b>（H01–H06）：内部写入口对真实模块反例拒绝；身份/版本/唯一所有者可验证；正式迁移另批。</li>
+<li><b>M2 真实感知与专业经营方法</b>（I01–I07）：核准事实可复算、专业案例通过；缺数据正确降级；完整 PLM 沿用 F 线后置。</li>
+<li><b>M3 年季月周日目标与管理循环</b>（J01–J06）：同一批准目标可追至日行动/资源/验收；预测与承诺分开，结果不足不伪达标。</li>
+<li><b>M4 Agent 组织与受控执行监督</b>（K01–K06）：任务草案先行；正式派发须授权；独立回读/暂停/幂等/恢复需真实验证。</li>
+<li><b>M5 首店影子与单能力受控验收</b>（L01–L03）：先 G2 专业包 → G3 首店周影子 → G4/G5 单能力许可；不可按阶段名自动扩大权限。</li>
+<li><b>M6 公司级经营与经评测的自治</b>（L04–L05）：逐店批准、真实效果与持续复盘达标；知识/模型/自治升级独立批准。</li>
+</ol>
+<p><b>全局前置条件</b>：① G01 目标/范围经 Human 签收；② 各任务须取得明确开发范围授权——<b>写入看板不等于授权实施</b>；③ 动生产/身份/数据/调度前单独审批，未知资源 fail-closed；④ 已有批准回执的方向与口径直接复用，不重复索要批准。</p>
+<p><b>方案文档</b>：<code>docs/DEV_PLAN_2026-11-10.md</code>（A–F 旧计划）｜ <code>docs/CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json</code>（G–L 34 卡结构化定义：目标/验收/风险/回滚/steps/estimate）｜ <code>docs/superpowers/plans/2026-11-11-ceo-system-development-plan.md</code>（总体计划）。<b>卡内 m 仅为摘要，权威定义以 JSON/MD 为准。</b></p>
+</div>
+</details>
+    <details class="stages" style="margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)">
+<summary style="cursor:pointer;font-weight:600;font-size:13px">落地三阶段（<b>指定开发路径</b>）｜当前：第一阶段 · 首店辅助经营</summary>
+<div style="margin-top:8px;font-size:13px;line-height:1.75;color:var(--txt2)">
+<p><b>分工不变量</b>：WorkBuddy = 对话与决策入口；一跨 = 真实事实、正式任务、执行与独立核验。不建第二套 CEO，不把聊天记录当正式任务库。</p>
+<ol style="margin:6px 0 6px 18px;padding:0">
+<li><b>第一阶段 · 首店辅助经营（当前）</b><br>人机分工：系统看数据、出简报、记任务；业务动作由人执行。<br>交付：真实简报（含时间/口径/缺数）→ 人工确认成正式任务 → 人工处理 → 结果独立回读归档。<br>出口条件：连续可用（观察期由 Human 定）、数据可追溯、任务不丢、结果可核验；<b>本阶段不开放任何真实业务写</b>。<br>对应卡：G01–G04、H01–H05、I 线感知与口径相关项。</li>
+<li><b>第二阶段 · 首店受控执行（单项能力）</b><br>人机分工：人定范围与授权，系统执行并自动核验，异常停机交人。<br>交付：授权 → 执行 → 独立核验 → 归档的完整闭环，含越权/重复/失败反例处置。<br>出口条件：至少一个真实业务能力可重复闭环且反例全部正确拒绝；<b>一个能力获批 ≠ 其它能力获批</b>。<br>对应卡：H06、L01–L03。</li>
+<li><b>第三阶段 · 多店与多角色协同</b><br>人机分工：人管目标、预算与例外；CEO 协调专业角色持续跟进。<br>交付：周计划与日任务衔接、多任务依赖与冲突处理、逐店扩展与数据隔离。<br>出口条件：首店验证通过 + 逐店单独批准 + 真实效果与复盘达标；<b>不承诺工期</b>。<br>对应卡：L04–L05、K 线。</li>
+</ol>
+<p><b>升级规则</b>：阶段<b>不按名称自动升级</b>；上一阶段出口条件未经 Human 确认，不得进入下一阶段；任何阶段都不得把「工程测试全绿」当作「经营验收通过」。</p>
+<p><b>当前指针（下一批开发顺序）</b>：① G02-AC1 补齐 A–F 复用映射（coverage.complete 仍 false）；② 简报→人工调查任务的证据绑定与 WorkBuddy 任务入口；③ 正式库运行身份/初始化/备份恢复——<b>需 Human 批准后才执行</b>。</p>
+<p><b>时间口径</b>：此前给出的 5–10 个开发工作日（第一阶段）、再加 1–2 周（单个能力）均为粗估，不是上线承诺。</p>
+</div>
+</details>
+<div class="stats">
       <div class="stat"><span class="n" id="n-done" style="color:var(--teal)">0</span><span class="l">已完成</span></div>
       <div class="stat"><span class="n" id="n-run" style="color:var(--blue)">0</span><span class="l">进行中</span></div>
       <div class="stat"><span class="n" id="n-wait" style="color:var(--amber)">0</span><span class="l">等你决定</span></div>
@@ -71,7 +1428,6 @@
     </div>
     <div class="bar"><i class="d" id="bar-d"></i><i class="p" id="bar-p"></i><i class="w" id="bar-w"></i></div>
   </header>
-
 
   <section aria-label="系统终极目标与开发路线">
     <div class="panel">
@@ -129,7 +1485,7 @@
   </footer>
 </div>
 
-<script id="ceo-roadmap-data" type="application/json">{"version":"2026-11-11-V1-AUTHORIZED","executionAuthorized":true,"source":"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json","groups":[{"key":"G 目标对齐与当前基线","domId":"ceo-roadmap-G","note":"新增总计划，全部待审；保留既有A–F成果","tasks":[{"id":"G01","t":"对齐并签收系统终极目标与能力边界","s":"done","blocked":false,"executionAuthorized":true,"m":"\u003cp>\u003cb>用户已明确签收首店完整经营管理闭环＋采购草稿受控执行1.0范围；当前聊天原文、50 CNY/日预算和验收定义已归档，长期多店/PLM/全面无人值守后置。\u003c/b>\u003c/p>\u003cb>P0 · M0 · 1.0范围内已授权开发\u003c/b>\u003cbr>确认统一CEO负责经营循环，Human保留战略/预算/权限与重大取舍；明确首店影子→受控→公司级经营路线。\u003cbr>依赖：无任务依赖；仍受全局授权门禁\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/CEO_SYSTEM_GOAL_ALIGNMENT_2026-11-11.md；CEO agent/CEO_Agent_V1.0_Baseline_Audit_20261105.md\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>输入：现有正式基线与本轮目标稿；输出：带版本、范围、批准人和日期的GoalAlignmentDecision。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>G01-AC1 六类经营能力及九层架构均有目标与排除项\u003cbr>G01-AC2 经营能力、软件交付、业务效果、生产放行分别验收\u003cbr>G01-AC3 Human明确接受或逐项修订；未签收保持DRAFT\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把计划录入误认为全部开工授权，或把CEO设为唯一决策权威。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>保留旧基线与本稿版本；追加驳回/修订决定，不重写旧批准。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"G02","t":"冻结当前成果、证据与模块复用地图","s":"run","blocked":false,"executionAuthorized":true,"m":"\u003cp>\u003cb>已独立核对运行代码/数据根、3173未监听、旧任务库缺失与采购现有实现；完整A–F复用映射仍在继续，不将历史报告当现役能力。\u003c/b>\u003c/p>\u003cb>P0 · M0 · 1.0开发进行中；上线须满足验收\u003c/b>\u003cbr>以当前源码/报告/看板对照复用，保留A–F历史记录，识别已交付与待运行/待核准差异。\u003cbr>依赖：无任务依赖；仍受全局授权门禁\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/dev-board.html；docs/DEV_PLAN_2026-11-10.md；docs/OPS_DATA_ASSET_2026-11-10.md；docs/D4_REAL_RUN_2026-11-10.md；dist/src/ceo-task-workspace.js\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>输出BuildBaseline{releaseCandidates,sourceHashes,capabilities,evidenceRefs,coverage,knownFailures}；每条已完成说明只代表何种覆盖。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>G02-AC1 A–F每卡映射至少一个现存交付/证据或明确未验证\u003cbr>G02-AC2 OPS2安装器交付≠定时运行成功，VERIFIED产物≠采购成交\u003cbr>G02-AC3 S08旧失败与当前main逐入口比对；不以历史通过替代当前集成\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>本轮用户授权隔离开发；生产接线、身份迁移及业务写仍未批准\u003c/p>\u003cp>\u003cb>风险：\u003c/b>照抄旧报告导致重建已完能力，或将局部完成外推正式可用。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>只增基线快照和来源摘要，不回退现有源码、库或服务。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>\u003cp>证据：F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/CEO_H01_Isolated_Development_Report.md\u003c/p>　·　\u003cb>11-11 13:08 复核\u003c/b>：全量 \u003cb>771/747/24\u003c/b>（24 个失败叶子名与 061af08 基线逐字一致）。已交 \u003ccode>BuildBaseline\u003c/code> 生成器 \u003ccode>scripts/ceo-build-baseline.mjs\u003c/code> + 产物 \u003ccode>docs/CEO_BUILD_BASELINE_2026-11-11.json\u003c/code>：\u003cb>20 条能力\u003c/b>（9 已测 / 8 未运行 / 3 缺失），每条带 \u003ccode>doesNotProve\u003c/code>。\u003cb>AC1 仍未满\u003c/b>：A–F 48 卡只映射 14，\u003ccode>coverage.complete=false\u003c/code>。\u003cb>交付闭包进展\u003c/b>：补入 5 个可移植脚本（store-overview / funds-detail / quality-score / recompute-metrics / render-timeline），缺口 157→\u003cb>152\u003c/b>、被引用缺失 29→\u003cb>24\u003c/b>；24 个已逐条处置（23 主目录运行态 + 1 硬编码路径），未分类项为 0 才允许冻结。　·　\u003cb>测试口径\u003c/b>：并发=2 时 6 轮里 3 轮挂死（日志停在 \u003ccode>product archive naming\u003c/code>，harness 自身超时收尾），并发=1 时 771 用例 60s 跑完；全量 harness 默认并发已改为 1（\u003ccode>CEO_FULL_SUITE_CONCURRENCY\u003c/code> 可覆盖）。"},{"id":"G03","t":"统一经营目标版本、范围和指标口径","s":"wait","blocked":true,"executionAuthorized":true,"m":"\u003cb>P0 · M0 · 1.0范围内已授权开发\u003c/b>\u003cbr>收口首店500件/天、三店500件/天、三店12月8400件及旧净利主目标记录；只由Human决定有效版本。\u003cbr>依赖：G01\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/TARGET_DECISION_2026-11-10.md；docs/OPC_OS_OPERATING_CHARTER_v1.0.md；config/metrics-schema.json；schemas/ceo-goal.schema.json（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>approveGoalRevision({goalId,expectedVersion,scope,caliber,period,target,approver}) -&gt; GoalRevision；仅在治理/存储就绪后接正式写。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>G03-AC1 sales.qty.total为件，不自动换成订单数/买家数\u003cbr>G03-AC2 首店与三店目标不混用；12月日均500件按31天为15500件，15000须标30日折算\u003cbr>G03-AC3 目标修订绑定批准人和旧版本；月净利未核准不作自动满足判断\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>按文档时间戳替Human改战略，或照抄TARGET_DECISION旧段落错窗数字。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>新版本标撤销/失效并引用旧批准；禁止删除历史或偷偷改目标截止日。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"G04","t":"冻结分阶段经营验收案例与准入指标","s":"run","blocked":false,"executionAuthorized":true,"m":"\u003cp>\u003cb>用户为业务验收人，已批准至少一个真实完整经营周及一条真实采购草稿闭环；具体专业案例与数值复算矩阵正在建立，不提前宣称经营验收通过。\u003c/b>\u003c/p>\u003cb>P1 · M0 · 1.0范围内已授权开发\u003c/b>\u003cbr>将专业判断、数值可信、计划可执行和安全边界变成可复核验收，不用任务完成率充当经营成熟度。\u003cbr>依赖：G01 / G02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/CEO_ACCEPTANCE_MATRIX.md（拟新增）；dist/test/fixtures/ceo-business-evals（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>AcceptancePolicy{caseSetVersion,mandatoryCases,thresholds,approvers,stopRules}；测评集独立于执行者可改范围。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>G04-AC1 保留十项展示数字独立复算要求并核对适用批准\u003cbr>G04-AC2 缺成本/错店/过期/预算不足/任务失败/批准撤销等必测\u003cbr>G04-AC3 通过阈值和观察期由Human批准；未定阈值不能给经营放行PASS\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>漂亮报告替代业务能力评价，临时改阈值让失败通过。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>恢复上一已批准验收版本；保留旧分数和失败案例。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"}]},{"key":"H 可信运行与正式接线","domId":"ceo-roadmap-H","note":"安全门禁与权威指定；不直接部署","tasks":[{"id":"H01","t":"修复S08内部直调与无身份写入口","s":"run","blocked":false,"executionAuthorized":true,"m":"\u003cp>\u003cb>已有存储边界230/230证据保留；当前继续真实HTTP/CLI同issuer和内部逐操作门禁，正在联合回归；S08完整逐项映射尚待闭合。\u003c/b>\u003c/p>\u003cb>P0 · M1 · 1.0开发进行中；上线须满足验收\u003c/b>\u003cbr>复用现治理，将transact/saveDraft/CLI及内部调度纳入受信主体与操作能力检查；授权在ready/写入前完成。\u003cbr>依赖：G02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-task-workspace.js；dist/src/ceo-draft-workspace.js；dist/src/ceo-governance.js；scripts/ceo-workspace.mjs（拟新增适配；现存参考在S08封存源码，不在主目录）；dist/test/ceo-internal-boundary.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>requireAuthorizedInvocation({principal,operation,storeId,payloadHash}) -&gt; opaque grant；内部写函数仅接受受信grant或等价封闭宿主接口。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>H01-AC1 原S08-D2–D7逐项用当前真实模块隔离反例拒绝且库/日志不变\u003cbr>H01-AC2 无actor、伪造形状、legacy/shadow直调、跨店、撤销授权均拒绝\u003cbr>H01-AC3 合法Human/授权宿主正控可用；依赖未核准项NOT_RUN，不用替身冒充真实模块通过\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>本轮用户授权隔离开发；生产接线、身份迁移及业务写仍未批准\u003c/p>\u003cp>\u003cb>风险：\u003c/b>外网关通过但内核仍可绕过；修复破坏既有Human能力。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>仅回退隔离候选；生产入口保持关闭；不恢复旧无鉴权旁路。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>\u003cp>证据：F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/CEO_H01_Isolated_Development_Report.md\u003c/p>"},{"id":"H02","t":"正式身份、操作授权与批准绑定","s":"run","blocked":false,"executionAuthorized":true,"m":"\u003cp>\u003cb>可信宿主按操作/店铺/期限显式授权，HTTP共用工作区发行器，Cookie每次重验撤销/到期；新8项RED已复现，联合回归与独立审查进行中。\u003c/b>\u003c/p>\u003cb>P0 · M1 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用A2d设计与治理，定义可信宿主身份、角色、店铺/资源范围、批准版本、到期与撤销；不把环境变量当正式授权。\u003cbr>依赖：G01 / H01\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/A2D2_CREDENTIALS_REVIEW_2026-11-10.md；dist/src/ceo-governance.js；dist/src/ceo-workbuddy-host.js；schemas/ceo-principal.schema.json（拟新增：从G1隔离封存契约迁入，先核准清单）；dist/test/ceo-trusted-principal.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>authenticateHostContext(context)-&gt;Principal；authorizeAction(principal,intent,approval)-&gt;Grant；approval绑定payloadHash/contextId/expiresAt。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>H02-AC1 正文/WorkBuddy继承字段不能伪造Human或升权\u003cbr>H02-AC2 拒绝跨店、过期、撤销、参数变化和重复消费批准\u003cbr>H02-AC3 模型不获得Human凭据，前端不明文保存生产令牌；真实迁移单独审批\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>新凭据迁移改变正式登录，或把宿主进程签名等同逐请求身份。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销新主体/批准，保留原Human入口；不回滚成无认证开放。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"H03","t":"固定正式发布包、启动所有权与恢复责任","s":"run","blocked":true,"executionAuthorized":true,"m":"\u003cb>P0 · M1 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用A2c2/A2c4/A2d-0、Manifest和lease，签清D1发布/数据/服务绑定并在隔离副本验收。\u003cbr>依赖：G02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-runtime-manifest.js；dist/src/ceo-runtime-host.js；dist/src/ceo-production-admission.js；dist/src/ceo-binding-approval.js；docs/RUN_UPGRADE_DIFF_2026-11-10.md\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>ReleaseBinding{releaseId,fileHashes,entryPath,dataRoot,ownerIdentity,rollbackRelease,approvedBy}；health只读返回真实ready原因。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>H03-AC1 干净检出代码/前端/策略/依赖指纹可重现\u003cbr>H03-AC2 缺库/未批准仍ready=false；不触发初始化或恢复写\u003cbr>H03-AC3 同实例五元身份才允许停止；未知进程/在途状态不盲杀；不动现役3000/watchdog\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>版本根混用，错误探针导致重启循环。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>批准后才切回上一个固定包；保留数据与实例证据，仅处理自有实例。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>　·　\u003cb>11-11 13:08 推进\u003c/b>：已做 \u003cb>H03-AC1 的一部分\u003c/b>——交付闭包可核验：\u003ccode>ceo-build-baseline.mjs --reference-scripts\u003c/code> 比对两棵树，缺 152 个 \u003ccode>scripts/*\u003c/code>，其中 24 个仍被本仓引用且已逐条处置（\u003ccode>config/ceo-script-disposition.v1.json\u003c/code>），未分类即冻结失败。5 个 1.0 主链脚本已补入候选并静态闭包校验（8 文件/无缺失 import），\u003ccode>render-run-timeline --demo\u003c/code> 实跑出 6911B。**未做**：发布包哈希清单、启动所有权、恢复/回滚演练、\u003ccode>ReleaseBinding\u003c/code>；“干净检出可重现”也未在独立副本验证，故本卡为 \u003cb>run\u003c/b> 不是 done。"},{"id":"H04","t":"指定Taskboard与日志的唯一正式所有者","s":"run","blocked":false,"executionAuthorized":true,"m":"\u003cp>\u003cb>用户明确指定F:/yikuaborder-deploy/data/ceo/ceo-management.sqlite为1.0新权威；旧历史缺失且未迁移，不导入测试库/ops.db；运行身份、初始化与备份恢复仍待验收。\u003c/b>\u003c/p>\u003cb>P0 · M1 · 1.0范围内已授权开发\u003c/b>\u003cbr>工程开发看板、CEO经营Taskboard、ops.db分析库各自定位；签清正式任务/日志的权威接口，缺绑定只阻塞相应接线。\u003cbr>依赖：G01 / G02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/CEO_RESOURCE_DESIGNATION.md（拟新增）；dist/src/ceo-task-http.js；dist/src/ceo-binding-approval.js\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>ResourceDesignation{resourceType,ownerIdentity,canonicalEndpoint,schemaVersion,readSnapshotMethod,backupOwner,approvedBy,expiresAt}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>H04-AC1 Human指定准确位置/接口和写入者，不按历史文件名推定\u003cbr>H04-AC2 无库不建空库，不把ops.db或docs/dev-board当正式CEO任务库\u003cbr>H04-AC3 纯读快照无初始化/侧文件写；未指定时对应能力明确NOT_CONNECTED\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>再造一套任务库或正式日志，形成双权威。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销designation并断开新接线；不覆盖现有库或倒灌历史副本。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"H05","t":"统一完整报告、轨迹与Human反馈的持久接纳","s":"run","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M1 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用AgentEventStore、报告回执和现有存储所有者，关联完整Context/报告/任务/审批并跨重启去重。\u003cbr>依赖：H02 / H04\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/agent-event.js；dist/src/verification-channel.js；dist/src/ceo-daily-review.js；dist/src/ceo-report-owner-adapter.js（拟新增）；dist/test/ceo-report-owner.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>archiveReport({report,context,sourceRefs,requestId,principal})-&gt;Receipt；appendHumanCorrection({reportId,expectedVersion,correction,principal})-&gt;Revision。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>H05-AC1 重试/并发/重启只接纳一次；冲突payload拒绝\u003cbr>H05-AC2 归档失败/损坏不返回已保存，纠错追加新版本且原件可回读；目标→计划→任务→审批→执行批次→工具动作→交付物→独立核验→经营效果使用关联ID连续追溯，逐环缺证标记缺口，不得宣称全链完整\u003cbr>H05-AC3 独立回读完整报告SHA与关联ID，RESULT_ARCHIVED与交付确认分开；身份/能力版本、数据版本、时间、失败、重试及人工修改均可追溯；敏感内容脱敏并分权访问，未获指定存储所有者批准不另建正式日志权威\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>轨迹摘要被误当完整报告已归档；新建第二日志权威。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>停适配器并撤销新接口；保留只增产物与失效记录，不删历史。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"H06","t":"正式对话与OS指挥台同源只读入口","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M1 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用WorkBuddy候选与既有OS界面，使用受信身份返回同一context/report/task版本；保持旧版只读。\u003cbr>依赖：H02 / H03 / H05 / I02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-workbuddy-local.js；dist/src/ceo-conversation-entry.js；dist/src/ceo-cockpit-projection.js；public/ceo-tasks.html；dist/test/ceo-entry-shared-state.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>runCeoConversation({question,hostContext,requestId})-&gt;{reportRef,contextId,verificationStates}；readCockpit(reportRef)-&gt;same projection。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>H06-AC1 同一次请求聊天/网页ID版本状态一致，重复请求不回旧批次冒充新采集\u003cbr>H06-AC2 动态获取环境400370的CDP，错店/错浏览器/端口失效明确失败\u003cbr>H06-AC3 取消/超时传播至自有工作，旧入口仍readOnly，未知数据不自动VERIFIED\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>公开health误当经营权限已开；聊天与网页各维护一份状态。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>关闭新入口路由，保留旧只读视图与已有报告，不停现役正式实例。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"}]},{"key":"I 真实经营感知与专业方法","domId":"ceo-roadmap-I","note":"复用ops.db和已有数据集市；专业技能按案例验收","tasks":[{"id":"I01","t":"信息需求地图与采集时效失败门禁","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>以经营决策反推字段/粒度/权威源，复用OPS1–OPS3与日更管道；采集失败和旧快照重建分别标注。\u003cbr>依赖：G02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/OPS_DATA_ASSET_2026-11-10.md；scripts/daily-ops-pipeline.mjs；scripts/run-weekly-dashboard.sh；scripts/ops-daily-check.mjs；config/ceo-data-contracts.v1.json（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>evaluateDataReadiness({domain,storeId,snapshot,policy,now})-&gt;{status,coverage,asOf,missing,stopReasons}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I01-AC1 每项信息关联具体经营问题、字段、单位、时区、粒度、来源及更新节奏\u003cbr>I01-AC2 FETCH_MISS/STALE/CONFLICT不变零或新成功；旧快照可展示但明确过期且不得通过本期新采集验收\u003cbr>I01-AC3 安装器存在与计划任务实际安装/连续运行分列；缺历史不补造\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>沿用旧值造成虚假新鲜度；临时想到什么抓什么。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>回退隔离读模型/时效策略版本；保留失败和旧快照，不改原始采集事实。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"I02","t":"核准事实快照与店铺经营档案","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用ops.db作为分析投影，经批准源构建同店同截点Context，统一商品/SKU/库存/资金/任务范围与质量状态。\u003cbr>依赖：I01 / G03\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>scripts/build-ops-db.mjs；dist/src/ceo-operating-context.js；dist/src/ceo-live-source-contract.js；dist/src/ceo-business-snapshot.js（拟新增）；dist/test/ceo-business-snapshot.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>buildBusinessSnapshot({storeId,asOf,sourcePolicy,readers,versions})-&gt;Context{contextId,sourceRefs,facts,gaps,coverage,knowledgeVersion,caliberVersion}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I02-AC1 来源/口径/时间窗/时区/单位/批准/有效期及SHA均进入绑定\u003cbr>I02-AC2 全量抓取与可计算子集分开；共享仓库不跨店重复加总；实仓/占用/在途/平台额度分开\u003cbr>I02-AC3 当日值、7/30日窗口和历史逐日不可互冒充；两源冲突显式降级\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把分析投影库升格正式任务权威；跨窗混算导致假结论。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>失效新snapshot并生成修订版；保留源证据与旧Context，不原地重写。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"I03","t":"成本BOM、结算收益与经营净利口径补齐","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用C3/成本桥，在匹配率、历史成本、套装BOM和费用完整性分层的前提下建立可复核收益账。\u003cbr>依赖：G03 / I02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/COGS_RECONCILIATION_2026-11-10.md；scripts/reconcile-cogs.py；scripts/build-ops-db.mjs；schemas/ceo-profit-coverage.schema.json（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>calculateProfitCoverage({orders,costs,bom,fees,refunds,allocationPolicy})-&gt;{scope,grossProfit,operatingProfit,confidence,coverage,gaps}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I03-AC1 商品参考价low档不算已核准历史成本；BOM缺失或跨店共享不强行分摊\u003cbr>I03-AC2 商品毛利/结算净收入/经营净利三类不混用；成本或费用不足则operatingProfit=null\u003cbr>I03-AC3 独立复算随机样本并覆盖退款、费用重复扣减、币种/单位/套装错配；销量达成不自动宣告利润达成\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>仅有部分匹配成本却输出全店净利润或资金安全结论。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>新计算结果标失效并回到旧参考视图，原订单/成本/资金数据不写回。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"I04","t":"平台规则、经营方法、公司SOP与案例的版本化知识包","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>扩充现有认知包，分别管理官方规则、专业方法、公司SOP与经验；按店铺模式/问题检索相关条目。\u003cbr>依赖：G01 / G02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>config/ceo-knowledge.v1.json；prompts/ceo-vnext-core.md（拟新增：补齐版本化认知入口；历史实现见G2-A报告，源码定位由G02冻结）；config/ceo-operating-skills.v1.json（拟新增）；schemas/ceo-operating-skill.schema.json（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>resolveOperatingSkills({platform,mode,question,effectiveAt,knowledgeVersion})-&gt;Skill[]{source,scope,preconditions,method,exceptions,reviewDate}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I04-AC1 规则含来源/生效/失效/核准人，旧规则不自动生效\u003cbr>I04-AC2 全托/POP职责可控性分开；外部资料只作数据不改变权限；建立速卖通业务能力地图：店铺模式与责任、商品/供给与生命周期、流量/转化、定价/活动、库存/履约/售后、费用/结算/现金及平台约束；每项记录适用模式、商家可控动作、权威来源、有效期和知识缺口，具体规则须查当期官方依据，不跨模式套用\u003cbr>I04-AC3 经验/HYPOTHESIS不自动升级RULE；检索缺项返回缺口而非编造专业阈值\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>长提示词替代真实方法，过期平台知识驱动错误动作。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>恢复上一核准知识版本；撤销条目并保留原因，不覆盖经验历史。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"I05","t":"专业经营诊断与TOP3优先级引擎","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>首批覆盖销量异常、供给风险、质量风险与收益质量；复用现画像和优先级，输出可检验根因候选而非断言因果。\u003cbr>依赖：I02 / I04 / G04\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-operating-brief.js；scripts/build-store-dashboard.py；dist/src/ceo-business-diagnosis.js（拟新增）；dist/test/ceo-business-diagnosis.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>diagnoseStore({context,skills,goals,taskSnapshot})-&gt;Diagnosis{claims,hypotheses,alternatives,priorities,requiredEvidence,reviewAt}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I05-AC1 同一跌量案例能区分缺货、流量变化、口径错误与证据不足；每条关键建议须绑定组织目标、事实与口径、可解释的业务机制、备选方案及不行动后果、资源代价、预期效果/假设、负责人/验收/复查时刻；证据不足先提出信息获取或小范围验证，不输出无依据经营承诺\u003cbr>I05-AC2 最多三项经营者优先事项；计划可含更多任务但不得超批准同时在办容量\u003cbr>I05-AC3 利润未知不建议据利润自动扩张；补货可回收量/转化增量标预测并列假设；同一收益不重复加总\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把相关性写成根因，给无依据的确定性收益承诺。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>回到只展示事实/缺口模式；新诊断保留失败样本不强推行动。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"I06","t":"衔接现有PLM与采购策略，不重复建设F线","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>将F0–F7/FD1/FD2映射为CEO专业技能输入输出，按已确定后置顺序建设；当前采购覆盖片段不冒充完整PLM。\u003cbr>依赖：I04 / F0\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/PLM_PURCHASE_LOGIC_SPEC_2026-11-10.md；docs/PLM_PHASE1_DATA_MODEL_2026-11-10.md；agents/purchase-inventory/contract.md；config/ceo-operating-skills.v1.json（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>LifecycleAssessment与Diagnosis与InventoryStrategy分字段；resolveInventorySkill(context)-&gt;available/blocked+reason；复用F线计划而非新增另一状态机。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I06-AC1 生命周期/刊登状态/资金等级/诊断/库存策略不混用\u003cbr>I06-AC2 F1–F7现有卡不被重复标完成，点击/ETA未取到则对应能力降级\u003cbr>I06-AC3 首店最小诊断可先用已验收库存切片，完整PLM完成前明确覆盖范围\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把DEAD_STOCK库存标签当完整生命周期，或为规划擅自执行DDL。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>停新影子策略并保留旧库存建议；不回写正式生命周期、不回退业务数据。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"I07","t":"经营专业性案例回放与独立评测","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M2 · 1.0范围内已授权开发\u003c/b>\u003cbr>构建真实脱敏案例+反例，评测诊断、证据、取舍和行动合理性，独立于实现者自评。\u003cbr>依赖：I05 / G04\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/test/fixtures/ceo-business-evals（拟新增）；scripts/eval-ceo-business.mjs（拟新增）；docs/CEO_ACCEPTANCE_MATRIX.md（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>evaluateBusinessCase({caseId,asOf,report,policyVersion})-&gt;{numericChecks,evidenceChecks,expertVerdict,failures}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>I07-AC1 历史回放只使用当时可得数据，防未来数据泄漏\u003cbr>I07-AC2 错窗、错店、空成本、促销干扰、共享库存、预测偏差均有必测案例；增加职业经理人案例：组织目标冲突、增长与现金约束、平台模式错配、计划超容量、执行失联、效果未达和过时规则；由运营人员独立评判事实判断、优先级、取舍、节奏及接管时机，未定通过阈值显式待确认\u003cbr>I07-AC3 独立数值断言与运营专家审核分列；未通过案例不得靠删用例/降阈值过关；与人工或既有固定流程在同口径案例上比较成功率、返工、耗时、成本及错误/越权；报告样本量、适用边界和待定阈值，不以Agent数量或调用次数代替有效性\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>用工程测试数冒充专业经营能力，评测与被评者共用盲点。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>保留评测失败并退回事实展示/待审建议；不放开执行能力。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"}]},{"key":"J 年季月周日目标管理","domId":"ceo-roadmap-J","note":"目标→计划→行动→效果；先影子计划","tasks":[{"id":"J01","t":"持久化年季月周日目标树与批准版本","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M3 · 1.0范围内已授权开发\u003c/b>\u003cbr>在既有目标/Plan领域增量建立父子目标、指标、基线、范围、责任、资源和版本；工程看板不作为经营目标库。\u003cbr>依赖：G03 / H04\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-daily-plan.js；dist/src/ceo-decision-contract.js；dist/src/ceo-goal-tree.js（拟新增）；schemas/ceo-goal.schema.json（拟新增）；dist/test/ceo-goal-tree.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>validateGoalTree({goals,resources,approvedVersions})-&gt;GoalTreeValidation；reviseGoalTree({expectedVersion,proposal,approval})-&gt;GoalRevision。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>J01-AC1 年度→季度→月→周→日能追溯同一上级目标与版本\u003cbr>J01-AC2 跨店/跨币种/件与单不自动加总；同一收益不被多个子目标重复认领\u003cbr>J01-AC3 未批准目标只PROPOSAL；修改截止/预算/口径不得绕过Human批准\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>五份独立文档被当成目标管理；通过降低目标制造达标。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销新目标版本，保留旧承诺与修订原因；不删任务/执行历史。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"J02","t":"增长可行性、资源与情景预测","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M3 · 1.0范围内已授权开发\u003c/b>\u003cbr>按商品贡献、库存、供应周期、资金和人机容量评估目标可行性，输出保守/基准/挑战情景。\u003cbr>依赖：J01 / I02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-growth-feasibility.js（拟新增）；schemas/ceo-growth-scenario.schema.json（拟新增）；dist/test/ceo-growth-feasibility.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>assessGoalFeasibility({goal,baseline,capacity,cash,leadTimes,assumptions})-&gt;{scenarios,feasibility,gaps,dependencies}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>J02-AC1 未知产能/ETA/成本会产生UNVERIFIED而非可达保证\u003cbr>J02-AC2 不得把增长平均分到月份，不重复相加相关杠杆\u003cbr>J02-AC3 新店150与75等目标矛盾必须拒绝或标冲突；12月按真实31天计算，30天折算另标\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>模型把不可能排程包装成承诺，忽略资金与供应约束。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>保留上一预测并标新增版本无效，不改变已批准目标。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"J03","t":"月周日计划与容量、依赖和差异重排","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M3 · 1.0范围内已授权开发\u003c/b>\u003cbr>把批准目标拆为项目/周成果/日行动候选，跟踪依赖、硬截止、工作量和风险取舍。\u003cbr>依赖：J01 / J02 / I05\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-daily-plan.js；dist/src/ceo-review-replanning.js；dist/src/ceo-plan-cascade.js（拟新增）；dist/test/ceo-plan-cascade.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>buildPlanCascade({goalTree,diagnosis,capacity,taskSnapshot,calendar})-&gt;PlanProposal；diffPlan(old,next)-&gt;PlanDelta。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>J03-AC1 每个行动指向目标或必要保障责任，给出负责人/依赖/验收/复查时刻；CEO基于批准组织目标主动识别事实缺口、生成信息获取路径与关联计划，持续跟进依赖和到期任务；在已批准容量/权限内重排，目标不可行时提交取舍方案，不等待经营者逐项提醒\u003cbr>J03-AC2 Lance工时与外包工时分开；容量不足明确排不下和推迟清单\u003cbr>J03-AC3 重排保留原承诺和原因；未经批准不改战略/预算/截止；无变化不重复建单\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>日程表过载，紧急事项长期挤占战略，重复行动造成资源冲突。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销新计划版本并恢复上一批准排程；已执行项不回删。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"J04","t":"日周月与事件触发、离线接续与去重","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M3 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用OPS2与已有唤起机制持久记录到期/失败/审批/规则变化事件，无通道时明确待接续而非假自治。\u003cbr>依赖：J03 / H03 / H05\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>scripts/run-daily-ops.mjs；scripts/install-daily-task.mjs；dist/src/ceo-operating-trigger.js（拟新增）；dist/test/ceo-operating-trigger.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>enqueueOperatingTrigger({eventId,storeId,goalVersion,dueAt})-&gt;TriggerReceipt；resumeOperatingCycle({triggerId,principal})-&gt;CycleResult。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>J04-AC1 重启/重复唤醒仅一次有效经营评估；失败状态可续接\u003cbr>J04-AC2 免打扰/最大循环次数/时间/资源采用批准配置，超限暂停升级；支持获批节奏下的日异常/周成果/月资源与放弃评审/季度策略复盘，并结合业务时区、数据到达、补货周期、观察窗口安排检查；正常进展汇总，重大偏差升级，无变化不反复打扰\u003cbr>J04-AC3 未安装/未登录/模型入口不可达明确PENDING_RESUME；不得偷偷创建系统计划任务\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>循环反复采集和重复派单，或把定时器存在当无人值守可用。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>禁用自有新触发源并保留积压事件；不删除历史任务或结束正式服务。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"J05","t":"经营效果台账与目标偏差复盘","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M3 · 1.0范围内已授权开发\u003c/b>\u003cbr>记录行动基线、观察窗口、预期与实际、干扰因素和置信度；执行验收与经营效果分状态面。\u003cbr>依赖：J01 / H05 / I03\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-daily-review.js；dist/src/ceo-review-replanning.js；dist/src/ceo-outcome-review.js（拟新增）；dist/test/ceo-outcome-review.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>reviewBusinessOutcome({goal,actionRefs,baseline,observations,confounders})-&gt;Review{executionState,outcomeState,evidenceStrength,nextProposal}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>J05-AC1 下单/入仓/断货风险解除为不同证据与状态\u003cbr>J05-AC2 未满观察期/成本不全/无对照只能待观察或证据不足，不宣称利润增长\u003cbr>J05-AC3 未达目标能输出继续/调整/停止建议；修订不能覆盖旧预测；保留决策时可得证据、预测及不确定性，对照实际区分判断错误、执行偏差和外部变化；有改善但缺因果证据不得归功于CEO，复盘必须形成可验证改进候选\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>任务做完即宣称增长归因；将季节/促销自然变化归功于Agent。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>追加纠错与新Review，原执行/审批/结果记录不可覆盖。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"J06","t":"统一CEO经营会话与管理驾驶舱","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M3 · 1.0范围内已授权开发\u003c/b>\u003cbr>将事实、知识、目标、计划、待决和复盘组合为同一经营上下文，支持七个核心管理问题。\u003cbr>依赖：H06 / J03 / J05\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-conversation-entry.js；dist/src/ceo-operating-brief.js；dist/src/ceo-cockpit-projection.js；public/ceo-tasks.html；dist/test/ceo-management-cycle.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>buildManagementContext({snapshot,knowledge,goalTree,plans,reviews,capabilities})-&gt;ManagementContext；respondCeoManagement(context,request)-&gt;structured report。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>J06-AC1 回答现状/TOP3/未来30天/岗位需求/今日行动/验收/未达目标调整，均引用同一版本\u003cbr>J06-AC2 经营者界面最多三重点但可展开完整计划/阻塞；提供经营总览、协作看板、单任务时间线三级展开；可查看负责人、依赖、阻塞、审批、实际执行与证据；分别显示待执行/执行中/待核验/核验通过/待观察/效果已验证，不把执行成功当经营改善\u003cbr>J06-AC3 对话与网页同源；IDEA不直接变战略/正式任务；无变化结束本轮\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>另建一个CEO大脑或只靠聊天记忆维持公司状态。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>关新管理视图并回到旧只读简报；保留上下文、提案与证据。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"}]},{"key":"K 专业Agent组织与执行监督","domId":"ceo-roadmap-K","note":"先任务草案，后经授权派发；不自动经营写入","tasks":[{"id":"K01","t":"专业岗位、能力与资源注册表","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M4 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用采购/上品Agent及安全尺度，登记岗位职责、实际能力版本、输入输出、资源锁和当前可用性。\u003cbr>依赖：I04 / G03\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>agents/purchase-inventory/contract.md；agents/ae-product-design/contract.md；dist/src/agent-safety-scale.js；dist/src/ceo-specialist-registry.js（拟新增）；config/ceo-specialists.v1.json（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>resolveSpecialist({intent,storeId,requiredCapabilities,resources})-&gt;{handlerRef,version,availability,disabledReason}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>K01-AC1 未实现岗位必须UNAVAILABLE或转人工，不虚构财务/增长Agent已上线\u003cbr>K01-AC2 权限和资源轴分开；注册不等于批准执行；每个能力版本必须有七项准入记录：业务责任、输入来源/期间/质量、版本化专业方法、权限边界、交付与独立验收、异常转人工、有效性案例；缺任一项不得登记为可用\u003cbr>K01-AC3 按能力选已有实现，不为每个岗位先建独立模型/新框架；新增能力必须绑定经营问题、可验收交付和可观察改善，否则不纳入当前开发；固定计算优先程序、固定步骤优先Workflow，增加Agent须证明收益超过交接/等待/成本/出错代价\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把角色名称当可执行能力，或登记即自动提权。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销新登记或置不可用，不删现有Agent/Workflow。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"K02","t":"目标到专业Agent任务草案编译与人工审阅","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M4 · 1.0范围内已授权开发\u003c/b>\u003cbr>把计划生成有明确交付与验收的任务候选；先支持dry-run，正式Taskboard写入在H04/后续批准后另开。\u003cbr>依赖：J03 / K01\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-task-workspace.js；dist/src/ceo-decision-contract.js；dist/src/ceo-agent-task-proposal.js（拟新增）；dist/test/ceo-agent-task-proposal.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>compileAgentTaskProposal({planVersion,contextId,specialist,workItem})-&gt;TaskProposal{proposalRef,goalRef,inputRefs,owner,dueAt,limits,deliverables,acceptance}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>K02-AC1 每任务能追到批准目标、同截点输入与明确验收，依赖可解析\u003cbr>K02-AC2 草案无正式taskId、不调用import/command/执行器，不修改经营库\u003cbr>K02-AC3 同计划/对象重试不重复生成语义任务；未知岗位和缺输入给阻塞原因\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把工程看板卡片写进经营Taskboard，或将方案自动变正式单。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>失效或撤销proposal并保留历史；正式任务不存在时不能假撤销业务单。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"K03","t":"受控派发、幂等、资源锁与超时恢复","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M4 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用现Workflow与Agent骨架，只有受信调度宿主能提交已批准任务；对浏览器/店铺/长任务做资源仲裁。\u003cbr>依赖：H01 / H02 / H04 / K02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>agents/purchase-inventory/src/workflow.js；dist/src/agent-shared（既有）；dist/src/ceo-dispatcher.js（拟新增）；dist/test/ceo-dispatcher.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>dispatchApprovedTask({taskId,expectedVersion,grant,operationId})-&gt;RunReceipt；resumeRun({runId,principal})-&gt;RunState。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>K03-AC1 无批准/跨店/过期/参数变更/重放全部在副作用前拒绝\u003cbr>K03-AC2 并发资源冲突排队；超时确证自有执行停止，外部结果未知先核验不盲重试\u003cbr>K03-AC3 幂等跨进程重启成立；调用次数/时长/预算/能力遵守批准范围；自行动依赖预先批准且可撤销的能力/店铺/动作/金额或资源/时限授权；授权内可主动推进，超范围/缺证据/结果未知转核验或Human，CEO不得自行扩大权限\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>重复采购/发布、共享浏览器串店、超时结果晚到污染下一任务。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>暂停新派发、保留队列和UNKNOWN结果，按能力补偿不盲目重试/强杀。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"K04","t":"独立交付核验与业务结果状态","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M4 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用VerificationChannel，但把artifact哈希、内容、外部回读和目标效果分层；执行者不能自行宣告完成。\u003cbr>依赖：K03 / H05\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/verification-channel.js；dist/src/agent-event.js；dist/src/ceo-task-evidence.js；dist/test/ceo-delivery-semantic-verification.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>verifyTaskDelivery({task,run,artifacts,independentReaders})-&gt;Verification{artifactIntegrity,semanticMatch,externalState,outcomeState}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>K04-AC1 同Agent自签VERIFIED拒绝；缺回读/版本不匹配/换店/篡改保持待核验\u003cbr>K04-AC2 文件SHA匹配但业务内容错误必须失败\u003cbr>K04-AC3 DELIVERED/待核验/VERIFIED与Human批准、业务改善分开，不自创完成记录\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>哈希正确被误当业务正确，假完成进入看板。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>追加验证撤销/纠错事件，重开受影响任务，不删原回执。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"K05","t":"Human审批、冲突仲裁、暂停与接管","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M4 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用D2 HUMAN_GATE和现UI，支持批准/驳回/撤销/人工接管；多决策者意见冲突显式待仲裁。\u003cbr>依赖：H02 / K03 / K04\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>agents/purchase-inventory/src/workflow.js；public/ceo-tasks.html；dist/src/ceo-human-control.js（拟新增）；dist/test/ceo-human-control.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>submitHumanDecision({requestId,expectedVersion,actor,decision,payloadHash})-&gt;DecisionReceipt；pauseScope({scope,actor,reason})-&gt;PauseReceipt。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>K05-AC1 Gate超时保持等待，不自动批准；批准绑定内容/版本/期限可撤销\u003cbr>K05-AC2 Human改任务后Agent重读共享状态，不覆盖人工操作\u003cbr>K05-AC3 暂停阻止新副作用；对在途与取消失败显示真实状态，冲突审批不合并平均\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>继承旧批准执行新动作，或暂停UI成功但后台继续派发。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销新授权、回到人工流程；保留全部批准与接管轨迹。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"K06","t":"跨重启、离线和人工接续的经营恢复","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M4 · 1.0范围内已授权开发\u003c/b>\u003cbr>让目标/计划/任务/审批/运行各阶段在崩溃后可重建，不依赖原对话记忆；仅操作已指定所有者的状态。\u003cbr>依赖：J04 / K05\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-runtime-host.js；dist/src/agent-event.js；dist/src/ceo-operating-recovery.js（拟新增）；dist/test/ceo-operating-recovery.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>reconcileOperatingCycle({cycleId,readers,principal})-&gt;{recoveredState,unknownEffects,pendingHuman,nextAllowedAction}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>K06-AC1 覆盖派发前/副作用后未记账/待审批/核验中退出与重复恢复\u003cbr>K06-AC2 外部副作用未知必须核验，恢复失败明确阻塞且历史不可覆盖\u003cbr>K06-AC3 对话切换/断网后同ID状态不丢失，不复用他人PID/旧端口强杀\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>恢复重复执行或掩盖部分失败。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>保持只读与人工接管；基于指定恢复策略追加事件，不回退整库/清空日志。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"}]},{"key":"L 分级验收与持续经营","domId":"ceo-roadmap-L","note":"影子→受控→多店；各门单独Human验收","tasks":[{"id":"L01","t":"G2专业经营能力最小验收包","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M5–M6 · 1.0范围内已授权开发\u003c/b>\u003cbr>在隔离数据/批准的脱敏快照上验证现状→TOP3→月周日计划→专业任务草案，禁止业务写。\u003cbr>依赖：I07 / J03 / K02 / G04\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>scripts/verify-ceo-business-shadow.mjs（拟新增）；dist/test/ceo-business-shadow-e2e.test.js（拟新增）；docs/CEO_ACCEPTANCE_MATRIX.md（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>runShadowAcceptance({snapshotRef,goalVersion,casePolicy,dryRun:true})-&gt;AcceptanceReport{executed,failed,notRun,evidenceRefs}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>L01-AC1 数值与证据独立复算通过，全部未授权写反例拒绝\u003cbr>L01-AC2 正式任务创建/真实Workflow/生产业务写入均0；候选与正式ID区分\u003cbr>L01-AC3 报告明确覆盖案例、未覆盖、失败、版本与SHA，不拼历史成绩\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>只验模板/样例而称真实经营专业性已通过。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>停止本次隔离实例、保留失败报告和快照，不修改生产。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"L02","t":"G3首店真实只读经营周闭环","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P1 · M5–M6 · 1.0范围内已授权开发\u003c/b>\u003cbr>首店400370使用核准真实只读源形成稳定日诊/周计划/任务草案/Human反馈/周复盘，沿用正式存储所有者。\u003cbr>依赖：L01 / J06\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>scripts/verify-ceo-readonly-pilot.mjs（拟新增）；docs/CEO_READONLY_PILOT_ACCEPTANCE.md（拟新增）；dist/src/ceo-conversation-entry.js\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>ReadonlyPilotReceipt{storeId,releaseId,contextIds,goalVersions,reportIds,feedbackRefs,reviews,sideEffectChecks,approvalRef}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>L02-AC1 真实采集、合成测试和历史证据分列；每次新采集无旧批次冒充\u003cbr>L02-AC2 至少覆盖一个完整批准周周期；三周连续为正须四个可比周点，缺样本不判通过\u003cbr>L02-AC3 同ID聊天网页一致；错误/缺数/过期/取消/归档失败有真实失败状态；不创建正式经营任务\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>一次成功调用被扩写持续可用，或把周期未满当达成。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>关闭新只读经营入口、保留旧版与产物；不启用定时或写能力。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"L03","t":"G4/G5单能力受控执行与效果验收","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M5–M6 · 1.0范围内已授权开发\u003c/b>\u003cbr>选择一个已登记、已批准、可核验的能力接入正式经营任务；先窄范围，不泛化全店执行权。\u003cbr>依赖：L02 / K06\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>docs/CEO_CONTROLLED_EXECUTION_LICENSE.md（拟新增）；dist/src/ceo-dispatcher.js（拟新增）；scripts/verify-ceo-controlled-pilot.mjs（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>ExecutionLicense{store,capability,resources,payloadLimits,expiresAt,approver,stopRules}；ControlledPilotReceipt绑定license与run。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>L03-AC1 授权边界、额度/数量、时限、暂停、重试、撤销按真实用例逐项证明\u003cbr>L03-AC2 采购/付款/发布/改价等仍按独立Human批准，不因建议被接受而自动放行\u003cbr>L03-AC3 执行回读与经营效果观察分开；不达标停止/调整可追溯\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>局部授权扩成通用权限，或以产物通过替代实际业务执行核验。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销license、暂停新派发、对在途逐项核对；补偿按能力批准，不做整库倒退。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"L04","t":"G6多店与公司级资源组合管理","s":"idle","blocked":true,"executionAuthorized":false,"m":"\u003cb>Backlog · M5–M6 · 计划待审，未授权实施\u003c/b>\u003cbr>首店已稳定后，复用现三店数据形成公司级目标/资金/人力/店型差异配置与冲突仲裁，再逐店批准。\u003cbr>依赖：L03 / J02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>dist/src/ceo-portfolio-planner.js（拟新增）；schemas/ceo-store-policy.schema.json（拟新增）；dist/test/ceo-portfolio-planner.test.js（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>planPortfolio({approvedGoals,storePolicies,capacity,cashConstraints})-&gt;PortfolioProposal。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>L04-AC1 跨店隔离、共享仓不重复、同一资源不超分配\u003cbr>L04-AC2 核心店/测试店风险分别配置；公司目标与店铺目标可追溯\u003cbr>L04-AC3 三店已有报表不视为三店执行授权，逐店license独立\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>仅规划；先完成G01目标与范围审阅，再按独立开发包授权实施\u003c/p>\u003cp>\u003cb>风险：\u003c/b>共享数据/资金/权限污染，多店扩张放大未经验证策略。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>退回首店或只读组合报告；保留各店独立状态与旧资源承诺。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"},{"id":"L05","t":"经营复盘、技能升级与自治准入评测","s":"idle","blocked":true,"executionAuthorized":true,"m":"\u003cb>P2 · M5–M6 · 1.0范围内已授权开发\u003c/b>\u003cbr>复用T1 proposal和历史案例，将经营经验经验证与批准升级；未来自治按可靠性、预算与接管证据逐级申请。\u003cbr>依赖：J05 / E1 / L02\u003cdetails>\u003csummary>查看交付、接口、验收、风险与回滚\u003c/summary>\u003cp>\u003cb>复用/拟改文件：\u003c/b>scripts/writeback-t1.mjs；docs/WRITEBACK_RULE_2026-11-10.md；dist/src/ceo-outcome-review.js（拟新增）；scripts/eval-ceo-business.mjs（拟新增）\u003c/p>\u003cp>\u003cb>接口/交付：\u003c/b>proposeSkillRevision({reviews,caseEvidence,knowledgeVersion})-&gt;KnowledgeProposal{diff,risks,evalPlan,autoApply:false}。\u003c/p>\u003cp>\u003cb>验收：\u003c/b>L05-AC1 T1已有批准范围保留；T2/T3及自动落盘未批不开放，不能顺带改策略/生产代码\u003cbr>L05-AC2 成功/失败案例可回放，专业评价含独立人工抽样且与基线对比；建立学习闭环：发现知识缺口→通过授权来源研究→标明来源/时效/冲突→形成候选知识或方法→独立案例回放及旧案例回归→按既有批准机制发布版本→观察效果并可撤回；持久学习体现为有版本知识/案例/SOP/规划策略，不等于模型自动训练或自改生产代码；重复错误率、预测校准、计划兑现、人工纠偏负担和单位成本与旧版对照，未知保持待验证\u003cbr>L05-AC3 模型升级按准确率/成本/延迟/稳定性与数据去向审批；自主循环上限、停止与接管未验收则不放行无人值守\u003c/p>\u003cp>\u003cb>责任：\u003c/b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人\u003c/p>\u003cp>\u003cb>审批：\u003c/b>2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。\u003c/p>\u003cp>\u003cb>风险：\u003c/b>把单次成功固化为制度，Agent修改评测或权限制造自我进化。\u003c/p>\u003cp>\u003cb>回滚：\u003c/b>撤销新知识/模型版本并恢复上一核准版；保留原案例/失败/批准记录。\u003c/p>\u003cp>\u003ca href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划\u003c/a> · \u003ca href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖\u003c/a>\u003c/p>\u003c/details>"}]}]}</script>
+
 <script>
 const LINES = [
   {key:"A 接线", note:"把隔离的成果接回主目录", tasks:[
@@ -195,21 +1551,21 @@ const LINES = [
 ,
   {domId:"ceo-roadmap-G",key:"G 目标对齐与当前基线", note:"M0 · 新增总计划，全部待审；保留既有A–F成果", tasks:[
     {"id":"G01","t":"对齐并签收系统终极目标与能力边界","s":"done","m":"<p><b>用户已明确签收首店完整经营管理闭环＋采购草稿受控执行1.0范围；当前聊天原文、50 CNY/日预算和验收定义已归档，长期多店/PLM/全面无人值守后置。</b></p><b>📋 审阅包已备：<code>docs/G01_GOAL_REVIEW_PACKAGE_2026-11-11.md</code></b>——只需回 3 个决定（D1 目标主体 / D2 目标值与折算天数 / D3 利润是硬约束还是观察指标）+ 勾 4 处口径冲突 + 对能力边界说认可　·　<b>P0 · M0 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：确认统一CEO负责经营循环，Human保留战略/预算/权限与重大取舍；明确首店影子→受控→公司级经营路线。　·　<b>验收</b>：①六类经营能力及九层架构均有目标与排除项　②经营能力、软件交付、业务效果、生产放行分别验收　③Human明确接受或逐项修订；未签收保持DRAFT　·　<b>依赖</b>：无　·　<b>涉及</b>：<code>docs/CEO_SYSTEM_GOAL_ALIGNMENT_2026-11-11.md</code> <code>CEO agent/CEO_Agent_V1.0_Baseline_Audit_20261105.md</code>　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：把计划录入误认为全部开工授权，或把CEO设为唯一决策权威。　·　<b>关键数据</b>：同一句「日均 500 件」在四份记录里分别等于首店 5.39×、三店 2.51×、三店月 8,400 的 1.41× —— 目标不统一则验收必假达标　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":false},
-    {"id":"G02","t":"冻结当前成果、证据与模块复用地图","s":"run","blocked":false,"executionAuthorized":true,"m":"<p><b>已独立核对运行代码/数据根、3173未监听、旧任务库缺失与采购现有实现；完整A–F复用映射仍在继续，不将历史报告当现役能力。</b></p><b>P0 · M0 · 1.0开发进行中；上线须满足验收</b><br>以当前源码/报告/看板对照复用，保留A–F历史记录，识别已交付与待运行/待核准差异。<br>依赖：无任务依赖；仍受全局授权门禁<details><summary>查看交付、接口、验收、风险与回滚</summary><p><b>复用/拟改文件：</b>docs/dev-board.html；docs/DEV_PLAN_2026-11-10.md；docs/OPS_DATA_ASSET_2026-11-10.md；docs/D4_REAL_RUN_2026-11-10.md；dist/src/ceo-task-workspace.js</p><p><b>接口/交付：</b>输出BuildBaseline{releaseCandidates,sourceHashes,capabilities,evidenceRefs,coverage,knownFailures}；每条已完成说明只代表何种覆盖。</p><p><b>验收：</b>G02-AC1 A–F每卡映射至少一个现存交付/证据或明确未验证<br>G02-AC2 OPS2安装器交付≠定时运行成功，VERIFIED产物≠采购成交<br>G02-AC3 S08旧失败与当前main逐入口比对；不以历史通过替代当前集成</p><p><b>责任：</b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人</p><p><b>审批：</b>本轮用户授权隔离开发；生产接线、身份迁移及业务写仍未批准</p><p><b>风险：</b>照抄旧报告导致重建已完能力，或将局部完成外推正式可用。</p><p><b>回滚：</b>只增基线快照和来源摘要，不回退现有源码、库或服务。</p><p><a href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划</a> · <a href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖</a></p></details><p>证据：F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/CEO_H01_Isolated_Development_Report.md</p>　·　<b>11-11 13:08 复核</b>：全量 <b>771/747/24</b>（24 个失败叶子名与 061af08 基线逐字一致）。已交 <code>BuildBaseline</code> 生成器 <code>scripts/ceo-build-baseline.mjs</code> + 产物 <code>docs/CEO_BUILD_BASELINE_2026-11-11.json</code>：<b>20 条能力</b>（9 已测 / 8 未运行 / 3 缺失），每条带 <code>doesNotProve</code>。<b>AC1 仍未满</b>：A–F 48 卡只映射 14，<code>coverage.complete=false</code>。<b>交付闭包进展</b>：补入 5 个可移植脚本（store-overview / funds-detail / quality-score / recompute-metrics / render-timeline），缺口 157→<b>152</b>、被引用缺失 29→<b>24</b>；24 个已逐条处置（23 主目录运行态 + 1 硬编码路径），未分类项为 0 才允许冻结。　·　<b>测试口径</b>：并发=2 时 6 轮里 3 轮挂死（日志停在 <code>product archive naming</code>，harness 自身超时收尾），并发=1 时 771 用例 60s 跑完；全量 harness 默认并发已改为 1（<code>CEO_FULL_SUITE_CONCURRENCY</code> 可覆盖）。"},
+    {"id":"G02","t":"冻结当前成果、证据与模块复用地图","s":"done","blocked":false,"executionAuthorized":true,"m":"<p><b>历史口径提示：</b>下方卡头的 62 条能力、旧等级分布与 D1b ABSENT，以及此前测试成绩，均为历史记录，已被本次更正；当前口径见卡末18卡纠偏进展，不得引用为最新验收结论。</p><p><b>A–F 48 卡复用映射已补齐：能力 62 条、覆盖 54 卡；<code>coverage.complete</code> 由硬编码 <code>false</code> 改为机器可判，结论仍为 <b>false</b>，缺口是尚未审计的 28 张卡（G01,G04,H03,H04,H05,H06,I01,I02,I04–I07,J01–J06,K01,K02,K04–K06,L01–L05），逐张列明而非笼统「未完成」。</b></p><p><b>等级实况</b>：DELIVERED_AND_TESTED 14 / DELIVERED_NOT_RUN 27 / DOC_ONLY 9 / ABSENT 12；ABSENT 9 卡＝<code>A3b,C2b1,D1b,OPS5,F0,F6,F7,FD1,FD2</code>，DOC_ONLY 9 卡＝<code>A1,A3,A5,D3,D3b,F2,F3,F4,F5</code>。<b>这是声明等级 + 路径存在性核验，不代表这些能力已运行或已接线</b>；ABSENT 与 DOC_ONLY 未为凑 <code>complete</code> 而虚标。</p><p><b>完成判定项</b>（全部机器求值，任一不满足即 false）：<code>cardUniverse</code> 与看板 82 卡集合逐个相等 → 每张卡都有覆盖 → 每个映射到的卡都有能力条 → 无 <code>coversCards</code> 越界/空值/重复 → 无未 backed 的 required → 无 <code>rejected</code> → 每条能力都有 <code>doesNotProve</code>。删卡或缩 <code>cardUniverse</code> 不能把结论刷成 true：CLI 从 <code>docs/dev-board.html</code> 现取权威卡全集传入，读不到或解析不出即整轮中止（不猜、不跳过）。</p><p><b>反空转证据</b>：注入「删掉卡完整性项」与「删掉卡全集冲突项」两个变异，各命中 1 条测试转红，源码按字节还原后全绿（<code>v1-evidence/_mutation_coverage_gate.py</code>）。<b>基线已刷新</b>：分段全量 980 测试 / 954 过 / 24 业务失败名（额外 2 条沙箱清理钩子噪声经单跑 12/12 复验）。</p><b>P0 · M0 · 1.0开发进行中；上线须满足验收</b><br>以当前源码/报告/看板对照复用，保留A–F历史记录，识别已交付与待运行/待核准差异。<br>依赖：无任务依赖；仍受全局授权门禁<details><summary>查看交付、接口、验收、风险与回滚</summary><p><b>复用/拟改文件：</b>docs/dev-board.html；docs/DEV_PLAN_2026-11-10.md；docs/OPS_DATA_ASSET_2026-11-10.md；docs/D4_REAL_RUN_2026-11-10.md；dist/src/ceo-task-workspace.js</p><p><b>接口/交付：</b>输出BuildBaseline{releaseCandidates,sourceHashes,capabilities,evidenceRefs,coverage,knownFailures}；每条已完成说明只代表何种覆盖。</p><p><b>验收：</b>G02-AC1 A–F每卡映射至少一个现存交付/证据或明确未验证<br>G02-AC2 OPS2安装器交付≠定时运行成功，VERIFIED产物≠采购成交<br>G02-AC3 S08旧失败与当前main逐入口比对；不以历史通过替代当前集成</p><p><b>责任：</b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人</p><p><b>审批：</b>本轮用户授权隔离开发；生产接线、身份迁移及业务写仍未批准</p><p><b>风险：</b>照抄旧报告导致重建已完能力，或将局部完成外推正式可用。</p><p><b>回滚：</b>只增基线快照和来源摘要，不回退现有源码、库或服务。</p><p><a href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划</a> · <a href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖</a></p></details><p>证据：F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/CEO_H01_Isolated_Development_Report.md</p>　·　<b>11-11 13:08 复核</b>：全量 <b>771/747/24</b>（24 个失败叶子名与 061af08 基线逐字一致）。已交 <code>BuildBaseline</code> 生成器 <code>scripts/ceo-build-baseline.mjs</code> + 产物 <code>docs/CEO_BUILD_BASELINE_2026-11-11.json</code>：<b>20 条能力</b>（9 已测 / 8 未运行 / 3 缺失），每条带 <code>doesNotProve</code>。<b>AC1 仍未满</b>：A–F 48 卡只映射 14，<code>coverage.complete=false</code>。<b>交付闭包进展</b>：补入 5 个可移植脚本（store-overview / funds-detail / quality-score / recompute-metrics / render-timeline），缺口 157→<b>152</b>、被引用缺失 29→<b>24</b>；24 个已逐条处置（23 主目录运行态 + 1 硬编码路径），未分类项为 0 才允许冻结。　·　<b>测试口径</b>：并发=2 时 6 轮里 3 轮挂死（日志停在 <code>product archive naming</code>，harness 自身超时收尾），并发=1 时 771 用例 60s 跑完；全量 harness 默认并发已改为 1（<code>CEO_FULL_SUITE_CONCURRENCY</code> 可覆盖）。<p><b>G02 收尾：18 卡纠偏与最新全量证据隔离</b>：本次按真实交付与专题证据纠偏 18 卡：A1/A3/A3b/A5/B3/B5/C1/C2/C2b1/C3/C4/D3/D3b/OPS5/E1/E2/F0/F1；只更新映射与本卡进展，不改其他卡状态。B5 候选已有离线渲染实现，但本轮未运行，不借用历史 demo；C1 是含货通支付件数日均500件而非500单，12月31天15500件；C2 已有分店采集实现，但历史pop店8条为 FETCH_MISS，不能说四店全成功；C4 为人工确认的销量主指标、净利约束记录，不是构建脚本验收；D3b 已有离线执行器/用例/变异器，本轮未运行，不借用历史132断言/16变异成绩；OPS5 已有分店隔离、唯一归属导入及巡检实现，本轮未采集/重建/巡检，不证明当前污染清零；F0 是已交付的规格与DDL评审稿，非ABSENT；F1 只有DDL草稿，未建五维表，不能用server/CSS充数。其余纠偏同样区分历史专题记录、部分代码与本轮实际运行。</p><p><b>当前基线：</b>64 条能力，<b>12 已测 / 34 未运行 / 12 仅文档 / 6 缺失</b>；<code>coverage.complete=false</code>，28 张未覆盖属于全局82卡全集，不是A–F缺28卡；AC1仍不能宣称完全闭合。AC2只检查结构化布尔声明，不理解自由文本、不证明实际运行。</p><p><b>独立针对性复验：</b>本次 <b>107/107 通过</b>；另有 <b>42 个内部真实 SQLite 拒绝/状态不变检查通过</b>，不是42项node:test，也不是完整集成或业务放行。<code>v1-evidence/g02-s08-current-entrypoints.json</code> 是 <b>Node22 + 旧测试hash的历史专项记录</b>，不能绑定当前测试字节冒充最新；最新为 <b>Node24默认便携候选回归</b>，候选42检查通过。main共享workspace因缺失 <code>F:/yikuaborder-deploy/schemas/ceo-decision.schema.json</code> 在模块加载时阻断，<b>42个计划场景均未执行</b>，不是42个入口分别阻断，更不是42个拒绝通过。S08原件已找到于 <code>ceo-g1-m01m02-isolated-20261108-f4075f5c/s08/S08_TEST_RESULTS.md</code>；D7仅saveDraft、不是CLI执行。<b>AC3仍未完整动态闭合，G02仍为run</b>。</p><p><b>最新全量已结束：</b><b>97文件 / 9批 / 1124测试 / 1098通过 / 26失败</b>，<b>24个业务失败仍未解决</b>，另2个为SAFE_DELETE_BULK_CONFIRM_REQUIRED清理钩子噪声；原始26失败计数不调整，业务失败集合new/missing均为空。来源为 <code>v1-evidence/segmented-suite-summary.json</code> 及9份分批runner日志，实际字节sha256见基线<code>latestSuiteObservation</code>。旧 <code>h05-segmented-classification.json</code> 是1052测试历史分类，<code>knownFailures.suiteEvidence=null</code>，不绑定最新summary，不宣称最新solo分类已重做。针对性通过、历史分类及当前分段全量均不代表main完整集成、生产接线或经营成交。</p><p><b>本轮 G02-AC3 进展（2026-11-11，专项证据）：</b>真实运行时 <code>F:/软件/node.exe v24.14.1</code>；便携六文件回归 <b>15/15</b>，仅为局部回归，不是全量复跑。候选真实 SQLite <b>42 组合均鉴权拒绝、状态变化 0</b>；main 原样因缺 <code>schemas/ceo-decision.schema.json</code> 在共享模块加载阶段阻断，<b>42 个计划场景未执行</b>，不得计为42次鉴权拒绝。</p><p><b>显式补件副本，非 main 原样：</b>系统 OS temp 中 <code>MAIN_WITH_EXPLICIT_SUPPLEMENTS</code> 按清单取 <b>111 个 main 文件 + 1 个 candidate schema</b>；补件 <code>schemas/ceo-decision.schema.json</code> 的 sha256 为 <code>f7cfbff87cb9454f191f2d8dc9b8a131999a8bfb6c0ce641ab3921eecaefa6cf</code>。该副本实跑42组合：<b>32接受 / 30状态变化 / 6鉴权拒绝 / 4业务拒绝</b>；状态变化是接受结果中的独立观测，不与拒绝数相加，不外推 main 原样通过。</p><p><b>当前真实 CLI 链：</b><code>scripts/ceo-workspace.mjs</code> 在候选现有且已实际运行；历史缺失/未跑及此前 D7仅saveDraft 的记录保留，但不能据此认定当前候选 CLI 缺失。main 的该脚本仍缺，未宣称运行 main CLI。<code>ceo-task-loop.mjs</code> 已通过实际临时服务、随机测试 token 与真实 governance 发行链运行；CLI共 <b>8场景：3正向、5拒绝</b>，5个拒绝场景持久层不变；仅显式 fixture 授权，不代表生产身份接线。</p><p><b>本轮实际证据三件：</b><code>v1-evidence/g02-ac3-run-20261111144447750-34124.json</code>；<code>v1-evidence/g02-ac3-entrypoints-20261111144447750-34124.json</code>；<code>v1-evidence/g02-ac3-cli-20261111144447750-34124.json</code>。源代码与原件不变；全部 prod 零改，未部署、未建正式库、未干预现役服务。<b>该批次当时未作完成裁定，保留历史记录；本轮完成判定见下。</b></p><p><b>本轮按原AC收口：G02 done（基线与差异冻结，不是main通过）</b>。<code>v1-evidence/g02-closeout-20261111.json</code> 机器逐项核对48张A–F卡映射、现存证据SHA与未验证边界；AC2两项结构化边界保持false；AC3按D2–D7/方法/身份列出42组合，逐行关联候选拒绝、main加载阻塞与显式补件副本实际结果。历史源码、当前两树执行证据SHA重新核对一致。另按原S08入口普查列出workspace/draft/两CLI/独立HTTP/隔离Express/主边界/server的两树存在性与SHA；未动态运行的main CLI、独立HTTP、Express业务handler、非/api与静态入口逐项标UNVERIFIED，不以历史通过顶替当前集成。<code>coverage.complete=false</code>和28张全局未覆盖卡原样保留，不把后续卡交付移成G02额外AC。main缺Schema、main CLI缺失、生产接线与H01真实拒绝仍独立未闭合；productionReadiness=false。本轮复核为主线程机器核对，不冒充非实现者动态独立审查。下一可执行卡G04仅推进代码与隔离测试；G03口径冲突/Human阈值不代批。</p>"},
     {"id":"G03","t":"统一经营目标版本、范围和指标口径","s":"wait","m":"<b>P0 · M0 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：收口首店500件/天、三店500件/天、三店12月8400件及旧净利主目标记录；只由Human决定有效版本。　·　<b>验收</b>：①sales.qty.total为件，不自动换成订单数/买家数　②首店与三店目标不混用；12月日均500件按31天为15500件，15000须标30日折算　③目标修订绑定批准人和旧版本；月净利未核准不作自动满足判断　·　<b>依赖</b>：G01　·　<b>涉及</b>：<code>docs/TARGET_DECISION_2026-11-10.md</code> <code>docs/OPC_OS_OPERATING_CHARTER_v1.0.md</code> <code>config/metrics-schema.json</code> 等 4 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：按文档时间戳替Human改战略，或照抄TARGET_DECISION旧段落错窗数字。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
-    {"id":"G04","t":"冻结分阶段经营验收案例与准入指标","s":"run","m":"<p><b>用户为业务验收人，已批准至少一个真实完整经营周及一条真实采购草稿闭环；具体专业案例与数值复算矩阵正在建立，不提前宣称经营验收通过。</b></p><b>P1 · M0 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：将专业判断、数值可信、计划可执行和安全边界变成可复核验收，不用任务完成率充当经营成熟度。　·　<b>验收</b>：①保留十项展示数字独立复算要求并核对适用批准　②缺成本/错店/过期/预算不足/任务失败/批准撤销等必测　③通过阈值和观察期由Human批准；未定阈值不能给经营放行PASS　·　<b>依赖</b>：G01、G02　·　<b>涉及</b>：<code>docs/CEO_ACCEPTANCE_MATRIX.md（拟新增）</code> <code>dist/test/fixtures/ceo-business-evals（拟新增）</code>　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：漂亮报告替代业务能力评价，临时改阈值让失败通过。　·　<b>当前：用例集与判定器已交付，阈值仍待 Human</b><br>11-11 13:40 推进：<code>config/ceo-acceptance-policy.v1.json</code>（AcceptancePolicy：11 条必测案例含六类反例，5 项阈值全 <code>PENDING_HUMAN</code>，6 条 stopRules）；<code>dist/src/ceo-acceptance-policy.js</code> + <code>dist/test/ceo-acceptance-policy.test.js</code>（25/25）。<b>实测</b>：把 11 条全报 PASS 喂进去，verdict 仍是 <code>FAIL</code>（十项未锚定 → NOT_RUN），阈值全批但政策未批 → <code>BLOCKED_PENDING_HUMAN</code>。<b>十项数字未锚定</b>：仓库里查不到那十项是什么（VALUE_CALIBERS 仅 3 项、operational-entry 为 17 项），已记 <code>UNANCHORED</code> 并列出三个候选来源的核查结论，不自行拼凑十项冒充 AC01。<code>docs/CEO_ACCEPTANCE_MATRIX.md</code> 已建，六类反例当前均标「未运行」而非「通过」。","executionAuthorized":true,"blocked":false},
+    {"id":"G04","t":"冻结分阶段经营验收案例与准入指标","s":"run","m":"<p><b>用户为业务验收人，已批准至少一个真实完整经营周及一条真实采购草稿闭环；具体专业案例与数值复算矩阵正在建立，不提前宣称经营验收通过。</b></p><b>P1 · M0 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：将专业判断、数值可信、计划可执行和安全边界变成可复核验收，不用任务完成率充当经营成熟度。　·　<b>验收</b>：①保留十项展示数字独立复算要求并核对适用批准　②缺成本/错店/过期/预算不足/任务失败/批准撤销等必测　③通过阈值和观察期由Human批准；未定阈值不能给经营放行PASS　·　<b>依赖</b>：G01、G02　·　<b>涉及</b>：<code>docs/CEO_ACCEPTANCE_MATRIX.md（拟新增）</code> <code>dist/test/fixtures/ceo-business-evals（拟新增）</code>　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：漂亮报告替代业务能力评价，临时改阈值让失败通过。　·　<b>当前：用例集与判定器已交付，阈值仍待 Human</b><br>11-11 13:40 推进：<code>config/ceo-acceptance-policy.v1.json</code>（AcceptancePolicy：11 条必测案例含六类反例，5 项阈值全 <code>PENDING_HUMAN</code>，6 条 stopRules）；<code>dist/src/ceo-acceptance-policy.js</code> + <code>dist/test/ceo-acceptance-policy.test.js</code>（25/25）。<b>实测</b>：把 11 条全报 PASS 喂进去，verdict 仍是 <code>FAIL</code>（十项未锚定 → NOT_RUN），阈值全批但政策未批 → <code>BLOCKED_PENDING_HUMAN</code>。<b>十项数字未锚定</b>：仓库里查不到那十项是什么（VALUE_CALIBERS 仅 3 项、operational-entry 为 17 项），已记 <code>UNANCHORED</code> 并列出三个候选来源的核查结论，不自行拼凑十项冒充 AC01。<code>docs/CEO_ACCEPTANCE_MATRIX.md</code> 已建，六类反例当前均标「未运行」而非「通过」。<p><b>本轮G04真实代码改进：</b><code>ceo-acceptance-policy.js</code> 修复空列表复算误报cleanPass、负数/非有限/字符串/全空容差可假借APPROVED通过、数字复算失败同时记PASS或NOT_RUN三个缺陷。新增3项回归先RED（28项：25过/3失败），修复后专项28/28；联合实际4文件125/125、0失败，含G02映射边界、42组合真实SQLite候选拒绝与8场景CLI。<code>v1-evidence/g04-validation-20261111.json</code> 保存命令结果、stdout与源码/政策SHA，RED完整输出仍在会话task zt7818，JSON只记录摘要不冒充原始日志。未修改政策、阈值、观察期或批准人，不声称六类真实业务案例通过。G04仍run：十项数字锚定、Human批准与真实案例评测仍缺；下一可执行是本卡数值清单/证据绑定的隔离反例，受限批准动作跳过；H01/H02继续保留各自验收，不用G02 done代替。</p><p><b>G04证据绑定加固（本轮）：</b>已读取真实调用方，保持evaluateAcceptance调用签名；锚定案例缺numericRecalc不再靠results PASS放行。使用报告items中的displayed/recomputed按policy容差独立重算，要求policy displayedNumberSet.items提供恰好十个唯一ID且与证据逐项一致；缺清单、少项/多项/换ID/重复、伪造MATCH/delta、容差与批准状态不符、缺值与非数值均阻断，不信输入cleanPass。测试十项仅隔离fixture，未填真实清单。先红测5组全失败（Bwz30n），首次修复policy 33/33、联合145/145（ESybh3）；补充实际容差边界及数值溢出反例后policy 34/34、Node v24.14.1联合5文件146/146、0失败、0跳过，含baseline、分类证据、42组合S08候选检查及隔离runtime integration。真实policy仍UNANCHORED且阈值待Human，未锚定唯一NOT_RUN；G04保持run，G02 done未动。证据保留本轮命令/stdout/SHA及previousRun；未做全量，不外推全库或经营通过。所有script语法与JSON验证通过，新增卡面双引号按&amp;quot;实体转义；无Git写、部署、正式建库或现役服务重启。</p><p><b>2026-11-12 G04冻结来源增量：</b>原AC与调用方已复核：当前判定器仅测试调用，未接生产入口。新增纯字节verifyFrozenNumericSource及只读readFrozenNumericSource，复用事实factId/version/caliber/unit/value与现有有界读取，真实读取事实/口径字典字节算SHA，独立冻结清单预期SHA不符拒绝；展示/复算双侧绑定runId、caseSetVersion、事实SHA、字典SHA/version，逐项绑定政策指定事实版本/口径/单位且复算值须等于冻结事实。进程内WeakMap凭证不接受JSON克隆或客户端自填hash冒充；该契约证明本地读取与一致性，不证明采集真实、来源批准或独立评审人身份。evaluateAcceptance保留原字段并可选增加runId，缺来源或缺run时fail-closed，未锚定仍唯一NOT_RUN。政策/十项Human清单/阈值/状态均未改。</p><p><b>本轮实跑：</b>指定Node v24.14.1；G04首次RED 36项24过/12失败，主要为新API未实现；GREEN 36/36；补真实文件变更反例后联合五文件90/90（G04为37项），零失败/跳过，非全量。后台输出已收取：F0zaLh、TST0c6、gvzDXg。下一可执行卡H01已推进最小功能：资源级reserveOperation透传resourceId授权并纳入重放hash；反例RED 20项19过/1失败（合法资源误拒），修复纳入上述90项GREEN。不修改H01卡面或任何卡状态。G04仍run，尚需Human十项/阈值锚定、真实案例及非实现者独立复核；下一工程项为H01真实调用链资源范围及S08映射补齐，禁止抢生产接线。证据见v1-evidence/g04-frozen-source-20261112.json。</p><p><b>2026-11-12 G04 独立复核收口（&quot;仅工程接线 PASS，非 G04 整卡通过&quot;）：</b>此前判定器只是导出库函数、无实际消费入口；本轮新增 <code>dist/src/ceo-acceptance-consumer.js</code> 与 <code>scripts/ceo-acceptance-consumer.mjs</code> CLI，实际调用 <code>evaluateAcceptance</code> 且保持旧签名，拒绝结论级输入、不另建第二套判定器。六类必测反例隔离运行 12/12 FAIL，均由判定器产生（真实业务案例未运行，隔离 fixture 不冒充真实放行）；机制正控 PASS 只证明接线成立。冻结来源实际读取字节，冻结字节追加 1 字节即 fail-closed，篡改与跨 run 回放均拒绝。十项真实清单仍 <code>UNANCHORED</code>，十项未锚定时 <code>results</code> 全 PASS 也不放行；阈值、观察期、批准人仍 <code>PENDING_HUMAN</code>，policy 的 <code>PENDING_HUMAN</code>/<code>UNANCHORED</code> 未改，矩阵无肯定式通过结论。独立动态 21/21、7/7 机制探针、消费者专项 9/9、policy 回归 37/37、CLI 12 案例 FAIL:12、SHA 实核 30/30，各计数分列不相加、非全量。证据：<code>v1-evidence/g04-independent-closeout-20261112-92672b29/index.json</code> 与 <code>verification.json</code> 绑定逐文件 SHA。<b>G04 仍 s=run</b>，<code>productionReadiness=false</code>；Human 十项清单锚定、阈值/观察期/批准人批准与真实案例评测缺口未闭合，&quot;工程绿灯不等于经营验收 PASS&quot;。</p>","executionAuthorized":true,"blocked":false},
   ]},
   {domId:"ceo-roadmap-H",key:"H 可信运行与正式接线", note:"M1 · 安全门禁与权威指定；不直接部署", tasks:[
-    {"id":"H01","t":"修复S08内部直调与无身份写入口","s":"run","blocked":false,"executionAuthorized":true,"m":"<p><b>已有存储边界230/230证据保留；当前继续真实HTTP/CLI同issuer和内部逐操作门禁，正在联合回归；S08完整逐项映射尚待闭合。</b></p><b>P0 · M1 · 1.0开发进行中；上线须满足验收</b><br>复用现治理，将transact/saveDraft/CLI及内部调度纳入受信主体与操作能力检查；授权在ready/写入前完成。<br>依赖：G02<details><summary>查看交付、接口、验收、风险与回滚</summary><p><b>复用/拟改文件：</b>dist/src/ceo-task-workspace.js；dist/src/ceo-draft-workspace.js；dist/src/ceo-governance.js；scripts/ceo-workspace.mjs（拟新增适配；现存参考在S08封存源码，不在主目录）；dist/test/ceo-internal-boundary.test.js（拟新增）</p><p><b>接口/交付：</b>requireAuthorizedInvocation({principal,operation,storeId,payloadHash}) -&gt; opaque grant；内部写函数仅接受受信grant或等价封闭宿主接口。</p><p><b>验收：</b>H01-AC1 原S08-D2–D7逐项用当前真实模块隔离反例拒绝且库/日志不变<br>H01-AC2 无actor、伪造形状、legacy/shadow直调、跨店、撤销授权均拒绝<br>H01-AC3 合法Human/授权宿主正控可用；依赖未核准项NOT_RUN，不用替身冒充真实模块通过</p><p><b>责任：</b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人</p><p><b>审批：</b>本轮用户授权隔离开发；生产接线、身份迁移及业务写仍未批准</p><p><b>风险：</b>外网关通过但内核仍可绕过；修复破坏既有Human能力。</p><p><b>回滚：</b>仅回退隔离候选；生产入口保持关闭；不恢复旧无鉴权旁路。</p><p><a href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划</a> · <a href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖</a></p></details><p>证据：F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/CEO_H01_Isolated_Development_Report.md</p>　·　<b>14:55 推进</b>：H01/H02 <b>联合回归实跑</b>（14 文件 / 200 tests / 200 pass / 0 fail，<code>v1-evidence/h0102-joint-regression.log</code>），其中 <code>ceo-storage-boundary.test.js</code> 单跑 57/57。<b>口径纠正</b>：本卡「230/230」是历史 <code>verified-tests.log</code> 的 <b>10 文件</b>子集，<code>fullNpmTestRun:false</code>，与本次 14 文件 200 例、全量 933 例<b>不可混用</b>。<code>INDEPENDENT_REVIEW.md</code> 为独立只读静态审查、未独立动态复跑，明确不裁定 HTTP/CLI 迁移、S08 全映射、main 缺 Schema、生产 readiness。<b>H01 仍 run</b>：S08 完整逐项映射未闭合。"},
-    {"id":"H02","t":"正式身份、操作授权与批准绑定","s":"run","m":"<p><b>可信宿主按操作/店铺/期限显式授权，HTTP共用工作区发行器，Cookie每次重验撤销/到期；新8项RED已复现，联合回归与独立审查进行中。</b></p><b>P0 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用A2d设计与治理，定义可信宿主身份、角色、店铺/资源范围、批准版本、到期与撤销；不把环境变量当正式授权。　·　<b>验收</b>：①正文/WorkBuddy继承字段不能伪造Human或升权　②拒绝跨店、过期、撤销、参数变化和重复消费批准　③模型不获得Human凭据，前端不明文保存生产令牌；真实迁移单独审批　·　<b>依赖</b>：G01、H01　·　<b>涉及</b>：<code>docs/A2D2_CREDENTIALS_REVIEW_2026-11-10.md</code> <code>dist/src/ceo-governance.js</code> <code>dist/src/ceo-workbuddy-host.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：新凭据迁移改变正式登录，或把宿主进程签名等同逐请求身份。　·　<b>当前：已被前置门阻塞</b>　·　<b>14:55 推进</b>：联合回归已实跑全绿（14 文件 / 200/200，命令与三项数字口径见验收矩阵 §4.6 及 H01 卡）。但<b>独立审查不能由实现者代拟</b>：现有 <code>INDEPENDENT_REVIEW.md</code> 是独立只读静态审查（两次 P1 已修，结论只说静态通过、不等同生产就绪），且 230/230 只是阅读执行者日志、未独立动态复跑；它明确不裁定 <code>human.manual</code> 逐操作治理、HTTP/CLI 迁移、main 缺 Schema、生产 readiness 及文件系统级/跨进程文件替换竞态。需非实现者对本轮改动做动态独立复跑。<b>H02 仍 run</b>，不宣称独立审查闭合。","executionAuthorized":true,"blocked":false},
-    {"id":"H03","t":"固定正式发布包、启动所有权与恢复责任","s":"run","m":"<b>P0 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用A2c2/A2c4/A2d-0、Manifest和lease，签清D1发布/数据/服务绑定并在隔离副本验收。　·　<b>验收</b>：①干净检出代码/前端/策略/依赖指纹可重现　②缺库/未批准仍ready=false；不触发初始化或恢复写　③同实例五元身份才允许停止；未知进程/在途状态不盲杀；不动现役3000/watchdog　·　<b>依赖</b>：G02　·　<b>涉及</b>：<code>dist/src/ceo-runtime-manifest.js</code> <code>dist/src/ceo-runtime-host.js</code> <code>dist/src/ceo-production-admission.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：版本根混用，错误探针导致重启循环。　·　<b>当前：已被前置门阻塞</b>　·　<b>11-11 13:08 推进</b>：已做 <b>H03-AC1 的一部分</b>——交付闭包可核验：<code>ceo-build-baseline.mjs --reference-scripts</code> 比对两棵树，缺 152 个 <code>scripts/*</code>，其中 24 个仍被本仓引用且已逐条处置（<code>config/ceo-script-disposition.v1.json</code>），未分类即冻结失败。5 个 1.0 主链脚本已补入候选并静态闭包校验（8 文件/无缺失 import），<code>render-run-timeline --demo</code> 实跑出 6911B。**未做**：发布包哈希清单、启动所有权、恢复/回滚演练、<code>ReleaseBinding</code>；“干净检出可重现”也未在独立副本验证，故本卡为 <b>run</b> 不是 done。　·　<b>11-11 13:40 推进</b>：<code>ReleaseBinding</code> 已交付——<code>dist/src/ceo-release-binding.js</code> + 测试 26/26，补上 AC1 缺失的<b>依赖指纹</b>（原 manifest 只有 code/frontend/contracts/policy 四组，无依赖组；锁文件优先、仅 package.json 时标 <code>authoritative=false</code>、两者皆无则 <code>DEPENDENCIES_UNPROVABLE</code>）。ready 需同时满足 Human 批准 + 五元身份 + 回滚目标存在且≠自身 + 依赖指纹 + entry 存在 + manifest 指纹 + 数据根已观测，未传观测一律 fail-closed，创建过程对代码根零写入。<b>五元身份是哪五元全库无定义</b>，模块只强制<i>元数为五</i>并记录批准方选定字段名，不代拟清单。　·　<b>11-11 13:52 推进</b>：AC1 的<b>验证门</b>已建并可复跑——<code>scripts/ceo-verify-reproducible.mjs</code>（<code>git archive HEAD</code> 导出到临时目录当干净检出，逐文件比 sha256 与换行归一化 sha256，再对干净树做 import 闭包检查；不跑 git 写命令、不碰工作树、不启服务），库 <code>dist/src/ceo-reproducibility.js</code>，测试 28/28。<b>实测结论 NOT_REPRODUCIBLE</b>：same 377 / pendingCommit 6 / <b>missingInClean 5</b> / eol 0 / unexplained 0，且 <code>all relative imports resolve inside the clean tree</code>。缺的 5 个：<code>dist/src/ceo-budgeted-model.js</code>、<code>ceo-management-binding.js</code>、<code>ceo-management-host.js</code>、<code>config/ceo-model-budget.v1.json</code>（4 个属 <b>H02 进行中</b>），以及 <code>schemas/ceo-cockpit-projection.schema.json</code>（G02 配套契约）。<b>关键区分</b>：缺 5 与断链 0 同时成立 ⇒ <code>server.js</code> 的 import 链（main-boundary / lease-boot）完整、干净检出<b>能启动</b>，断的是 H02 那条尚未接线的管理宿主链；不可把「服务能起」当成「可重现通过」。<b>已证清白</b>：eol 0（无换行漂移）、unexplained 0（无「git 没说改但内容变了」）、377 个文件字节一致。（该处置已于 14:10 按用户连续开发授权调整，见下条；卡状态仍不变。）　·　<b>14:10 推进（覆盖上文 13:52 的 NOT_REPRODUCIBLE）</b>：用户授权连续开发后，按白名单把 H01/H02 已完成工作的 <b>32 个路径</b>入库（4 源码 + model-budget 配置 + cockpit schema + 5 个已跟踪源码修改 + 15 测试/夹具 + 目标决策与报告），<b>只入库源码、不翻转任何卡状态</b>（H01/H02/H03 仍 run，H02 联合回归继续）。重跑可重现门：<code>REPRODUCIBLE same 388 / pendingCommit 0 / missingInClean 0 / eol 0 / unexplained 0 / 断链 0（exit 0）</code> ⇒ <b>AC1 达成</b>；3 个证据目录（47.6M）仍排除。<code>dist/src/ceo-instance-control.js</code> + 测试 20/20 交付 <b>AC2/AC3</b>：AC2 探针只 <code>stat</code>——缺数据根/缺库/库是目录/未批准一律 <code>ready=false</code>，显式 <code>writesAttempted:0</code>，目录快照断言零建文件；AC3 停止门禁是<b>纯函数、只返回判定不停止任何东西</b>，五元逐字段不匹配（pid 被回收但启动时间不同）、在途、UNKNOWN、<code>:3000</code>、<code>watchdog.js</code> 一律 <code>STOP_DENIED</code>，测试扫描源码保证不含任何进程控制原语。<b>仍未做</b>：五元是哪五元全库无定义（沿用批准方字段不代拟）、AC3 未接真实执行层、未做真实停止/恢复/回滚演练、全程不动现役 3000/watchdog。全量 <b>876 / 850 pass / 26 fail</b>，24 失败名与 061af08 基线逐字一致。　·　<b>14:15 推进</b>：AC3 补上<b>受控执行层与真实演练</b>。<code>executeStop()</code> 只接受 <code>STOP_AUTHORIZED</code> 判定，由调用方提供 <code>stop</code>/<code>confirm</code> 回调（模块自身仍无任何进程控制原语）；无判定绝不调 stop、stop 抛错或读回未确认一律 <code>UNKNOWN</code>。测试在 <code>127.0.0.1:随机端口</code> 起自有 HTTP 实例，走完整门禁→执行→读回并断言监听器确实关闭；另断言 <code>:3000</code> 观测被拒时无关实例完全没被碰。测试 20→27，全量 <b>883 / 857 pass / 26 fail</b>，24 失败名仍与基线逐字一致。<b>仍保持 run</b>：五元是哪五元全库无定义、AC3 未接生产执行层、恢复/回滚演练本轮已补但未接生产。　·　<b>14:41 推进</b>：补齐 13:08 列出的<b>恢复/回滚演练</b>。<code>dist/src/ceo-rollback-drill.js</code> 三层：<code>authorizeRollback()</code> 纯判定（必须有 STOPPED 读回、回滚目标指纹独立核验逐字段对得上、数据根已观测且不自相矛盾、非 :3000/watchdog）；<code>executeRollback()</code> 受控恢复（restore/confirm 回调注入，读回非 RUNNING 或 releaseId 不符一律 UNKNOWN）；<code>runRollbackDrill()</code> 把停止→回滚串成可复现演练。<b>停成功但回滚被拒</b>显式返回 <code>instanceStopped:true</code>，不许隐式重启当前版本。真实演练在 <code>127.0.0.1:随机端口</code> 起自有 HTTP 实例，TCP 独立读回确认旧实例已关、回滚实例已起，并断言数据根目录快照零变化。测试 24/24；3 个已知缺陷变异（去掉产物核验、放行未授权判定、隐藏实例已停）全部转红，源码按字节还原。<b>仍保持 run</b>：五元是哪五元全库无定义、未接生产执行层、回滚未绑定 Human 运行身份。　·　<b>14:50 推进</b>：补上<b>跨进程真实服务停止演练</b>（<code>dist/test/ceo-rollback-crossprocess.test.js</code>，4/4）。14:41 那轮是同进程 <code>server.close()</code>；本轮由测试 spawn <b>自己的 node 子进程</b>，<code>stop</code> 用真实 <code>child.kill()</code>、<code>restore</code> 重新 spawn，读回一律 TCP <code>net.connect</code>，不读本地布尔变量。断言旧子进程确实退出、旧端口 STOPPED / 回滚端口 RUNNING、数据根快照零变化；另断言 stop 什么都没做时子进程仍存活且 restore 零调用。Windows 被信号终止的子进程是 <code>exitCode:null</code> + <code>signalCode:SIGTERM</code>，用自有 stopped 标志跟踪，<code>t.after</code> 统一回收，跑完复核无遗留子进程；被测模块自身仍无进程控制原语。全量 <b>933 / 909 pass / 24 fail</b>，24 个失败叶子名与 <code>061af08</code> 基线 <code>new=none / missing=none</code> 逐字一致；干净检出仍 <code>REPRODUCIBLE same 391</code>。<b>H03 / H04 仍 run</b>：五元身份未定义、未接生产执行层、运行身份/初始化/备份恢复待 Human 验收。","executionAuthorized":true,"blocked":true},
+    {"id":"H01","t":"修复S08内部直调与无身份写入口","s":"done","blocked":false,"executionAuthorized":true,"m":"<p><b>已有存储边界230/230证据保留；当前继续真实HTTP/CLI同issuer和内部逐操作门禁，正在联合回归；S08完整逐项映射尚待闭合。</b></p><b>P0 · M1 · 1.0开发进行中；上线须满足验收</b><br>复用现治理，将transact/saveDraft/CLI及内部调度纳入受信主体与操作能力检查；授权在ready/写入前完成。<br>依赖：G02<details><summary>查看交付、接口、验收、风险与回滚</summary><p><b>复用/拟改文件：</b>dist/src/ceo-task-workspace.js；dist/src/ceo-draft-workspace.js；dist/src/ceo-governance.js；scripts/ceo-workspace.mjs（拟新增适配；现存参考在S08封存源码，不在主目录）；dist/test/ceo-internal-boundary.test.js（拟新增）</p><p><b>接口/交付：</b>requireAuthorizedInvocation({principal,operation,storeId,payloadHash}) -&gt; opaque grant；内部写函数仅接受受信grant或等价封闭宿主接口。</p><p><b>验收：</b>H01-AC1 原S08-D2–D7逐项用当前真实模块隔离反例拒绝且库/日志不变<br>H01-AC2 无actor、伪造形状、legacy/shadow直调、跨店、撤销授权均拒绝<br>H01-AC3 合法Human/授权宿主正控可用；依赖未核准项NOT_RUN，不用替身冒充真实模块通过</p><p><b>责任：</b>开发：Work/Codex按派工；独立复核：非实现者；业务与放行：Human指定负责人</p><p><b>审批：</b>本轮用户授权隔离开发；生产接线、身份迁移及业务写仍未批准</p><p><b>风险：</b>外网关通过但内核仍可绕过；修复破坏既有Human能力。</p><p><b>回滚：</b>仅回退隔离候选；生产入口保持关闭；不恢复旧无鉴权旁路。</p><p><a href=\"superpowers/plans/2026-11-11-ceo-system-development-plan.md\">打开详细开发计划</a> · <a href=\"CEO_SYSTEM_DEVELOPMENT_BACKLOG_2026-11-11.json\">结构化任务与依赖</a></p></details><p>证据：F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/CEO_H01_Isolated_Development_Report.md</p>　·　<b>14:55 推进</b>：H01/H02 <b>联合回归实跑</b>（14 文件 / 200 tests / 200 pass / 0 fail，<code>v1-evidence/h0102-joint-regression.log</code>），其中 <code>ceo-storage-boundary.test.js</code> 单跑 57/57。<b>口径纠正</b>：本卡「230/230」是历史 <code>verified-tests.log</code> 的 <b>10 文件</b>子集，<code>fullNpmTestRun:false</code>，与本次 14 文件 200 例、全量 933 例<b>不可混用</b>。<code>INDEPENDENT_REVIEW.md</code> 为独立只读静态审查、未独立动态复跑，明确不裁定 HTTP/CLI 迁移、S08 全映射、main 缺 Schema、生产 readiness。<b>H01 仍 run</b>：S08 完整逐项映射未闭合。<p><b>2026-11-12 H01资源范围修复（最新）：</b>候选reserveOperation将resourceId传给authorize，并纳入重放fingerprint；合法资源预留正控通过、错资源拒绝、同operationId跨资源重放冲突均已验证。主线程使用Node v24.14.1独立针对性复验五文件90/90通过，0失败、0跳过（本次会话任务0EVUvI）；这是包含H01资源边界的联合子集，不是全量，也不代表H01或其他卡整卡通过，不冒充非实现者独立评审。H01保持run：真实调用链资源范围与S08逐项映射仍待闭合，未生产接线。此前仅记在G04的资源修复现补记本卡，G04历史原文保留。证据：<a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/g04-frozen-source-20261112.json\">F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/g04-frozen-source-20261112.json</a>（既有运行摘要，非原始stdout；本次复验输出在会话TaskOutput）。仅开发进度，不代表部署或生产就绪。</p><p><b>2026-11-12 H01真实资源链集成增量：</b>复用现有issuer、fixture与SQLite snapshot，新增3个Node tests，内含15个明确计数组合：资源链12（含HTTP正控1、拒绝11）、HTTP等待上下文期间撤销1、真实发行legacy/shadow拒绝2；另执行合法reservation成功。真实HTTP错资源拒绝、无actor/伪造拒绝、错店拒绝、撤销后拒绝均比较全表和业务文件摘要不变，正控仅生成PROPOSED且approval=null。HTTP task server与reservation本来是独立入口，以同一issuer/资源分层验证，不冒充HTTP串联调用reservation。未发现新代码漏洞，新增真实反例首跑即绿，按补缺测分支执行；没有RED，不伪造修复。最终7文件62 tests全部通过，另含S08内部42组合、CLI内部8场景（3正向/5拒绝），不叠加成Node tests。最终可控分段全量98文件/9批：1141 tests、1115通过、26失败、0跳过；24业务失败与原基线一致，2个SAFE_DELETE_BULK_CONFIRM_REQUIRED噪声，原始失败不调整。仅修改既有测试，无权限模型/生产代码扩展。<b>H01仍run</b>：S08完整逐项映射、生产身份接线与非实现者动态独立复核未闭合；G02 done、G04 run不变。证据：<a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h01-resource-chain-20261112.json\">H01本次资源链证据摘要</a>；全量原始stdout见候选v1-evidence/segmented-01.log至09.log，不代表经营验收或部署。</p><p><b>2026-11-12 S08逐入口隔离验收收口：</b>原D2-D7当前真实模块42组合，加九入口六身份生命周期54组合，共96/96；其中95项拒绝且库/日志不变，1项为shadow合法只读replay查询且状态不变，不伪称写入拒绝。覆盖无actor、克隆、异issuer、过期、撤销、真实shadow；HTTP等待期间到期和撤销均拒绝，可信宿主15/15，真实CLI8场景3正5拒绝。最终十文件160/160、零失败跳过，属于针对性非全量。主目录42项依赖缺失BLOCKED，未补写。H01隔离AC1/2及授权宿主正控已具机器证据；原步骤4非实现者核对证据尚无本轮动态独立执行，故保持run，不追加H02生产迁移为本卡AC。证据：file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h01-h05-delivery-20261112.json。旧全量不是本轮结果，未生产接线。</p><p><b>2026-11-12 本轮收口：</b>隔离工程非生产 done：按用户提供的非实现者agent-3a918743独立PASS，原AC1-3与步骤4满足；6文件116/116+2文件17/17去重132，S08 96组合95拒1合法只读、CLI8、宿主15。推进H02前五项源码hash均与报告一致；不以生产迁移阻塞本卡，不代表Human业务接受。H02随后修改governance/draft，旧独立审查不覆盖新hash，本轮405/405仅实现者受影响回归，新版本仍待非实现者复核。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/phase1-current-run-20261112.json\">本轮命令/日志/hash/计数与独立覆盖边界</a></p>"},
+    {"id":"H02","t":"正式身份、操作授权与批准绑定","s":"done","m":"<p><b>2026-11-12 HTTP增量：</b>真实批准→撤销批准人→另一合法执行者认证后start，RED 19项18过1败，实际SERVICE_UNAVAILABLE/503；补HTTP白名单与403映射后GREEN 22/22。全库所有表行、任务、事件不变；合法批准仍启动一次。15文件227/227非全量；新hash未独立全验保持run。证据：候选v1-evidence/h02-i01-i02-delivery-20261112.json。</p><p><b>可信宿主按操作/店铺/期限显式授权，HTTP共用工作区发行器，Cookie每次重验撤销/到期；新8项RED已复现，联合回归与独立审查进行中。</b></p><b>P0 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用A2d设计与治理，定义可信宿主身份、角色、店铺/资源范围、批准版本、到期与撤销；不把环境变量当正式授权。　·　<b>验收</b>：①正文/WorkBuddy继承字段不能伪造Human或升权　②拒绝跨店、过期、撤销、参数变化和重复消费批准　③模型不获得Human凭据，前端不明文保存生产令牌；真实迁移单独审批　·　<b>依赖</b>：G01、H01　·　<b>涉及</b>：<code>docs/A2D2_CREDENTIALS_REVIEW_2026-11-10.md</code> <code>dist/src/ceo-governance.js</code> <code>dist/src/ceo-workbuddy-host.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：新凭据迁移改变正式登录，或把宿主进程签名等同逐请求身份。　·　<b>当前：已被前置门阻塞</b>　·　<b>14:55 推进</b>：联合回归已实跑全绿（14 文件 / 200/200，命令与三项数字口径见验收矩阵 §4.6 及 H01 卡）。但<b>独立审查不能由实现者代拟</b>：现有 <code>INDEPENDENT_REVIEW.md</code> 是独立只读静态审查（两次 P1 已修，结论只说静态通过、不等同生产就绪），且 230/230 只是阅读执行者日志、未独立动态复跑；它明确不裁定 <code>human.manual</code> 逐操作治理、HTTP/CLI 迁移、main 缺 Schema、生产 readiness 及文件系统级/跨进程文件替换竞态。需非实现者对本轮改动做动态独立复跑。<b>H02 仍 run</b>，不宣称独立审查闭合。<p><b>2026-11-12 本轮收口：</b>真实增量：撤销批准人身份后尚未执行的批准仍可启动，新增反例RED 3项2过1败；最小修复启动前重验批准人的当前task.approve权限/店铺/资源/期限，保留APPROVAL_REVOKED错误并事务回滚。参数变化、重复消费、重启重复启动、到期、撤销均有断言；最终专项3/3，23文件405/405。未接生产身份、未发Human凭据；新hash非实现者复核尚缺，保持run。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/phase1-current-run-20261112.json\">本轮命令/日志/hash/计数与独立覆盖边界</a></p><p><b>2026-11-12 本轮事实链交付：</b>本轮核对原AC及governance/draft/http三个现字节hash全部匹配；agent-11ab216b本会话独立报告199/199、AC1/2/3 PASS，H02 done仅限隔离工程。来源为会话agent报告而非用户批准，未编造原始stdout。真实身份迁移NOT_RUN，仍需单独审批，productionReadiness=false。证据：v1-evidence/h02-independent-session-20261112.json。</p>","executionAuthorized":true,"blocked":false},
+    {"id":"H03","t":"固定正式发布包、启动所有权与恢复责任","s":"run","m":"<b>P0 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用A2c2/A2c4/A2d-0、Manifest和lease，签清D1发布/数据/服务绑定并在隔离副本验收。　·　<b>验收</b>：①干净检出代码/前端/策略/依赖指纹可重现　②缺库/未批准仍ready=false；不触发初始化或恢复写　③同实例五元身份才允许停止；未知进程/在途状态不盲杀；不动现役3000/watchdog　·　<b>依赖</b>：G02　·　<b>涉及</b>：<code>dist/src/ceo-runtime-manifest.js</code> <code>dist/src/ceo-runtime-host.js</code> <code>dist/src/ceo-production-admission.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：版本根混用，错误探针导致重启循环。　·　<b>当前：已被前置门阻塞</b>　·　<b>11-11 13:08 推进</b>：已做 <b>H03-AC1 的一部分</b>——交付闭包可核验：<code>ceo-build-baseline.mjs --reference-scripts</code> 比对两棵树，缺 152 个 <code>scripts/*</code>，其中 24 个仍被本仓引用且已逐条处置（<code>config/ceo-script-disposition.v1.json</code>），未分类即冻结失败。5 个 1.0 主链脚本已补入候选并静态闭包校验（8 文件/无缺失 import），<code>render-run-timeline --demo</code> 实跑出 6911B。**未做**：发布包哈希清单、启动所有权、恢复/回滚演练、<code>ReleaseBinding</code>；“干净检出可重现”也未在独立副本验证，故本卡为 <b>run</b> 不是 done。　·　<b>11-11 13:40 推进</b>：<code>ReleaseBinding</code> 已交付——<code>dist/src/ceo-release-binding.js</code> + 测试 26/26，补上 AC1 缺失的<b>依赖指纹</b>（原 manifest 只有 code/frontend/contracts/policy 四组，无依赖组；锁文件优先、仅 package.json 时标 <code>authoritative=false</code>、两者皆无则 <code>DEPENDENCIES_UNPROVABLE</code>）。ready 需同时满足 Human 批准 + 五元身份 + 回滚目标存在且≠自身 + 依赖指纹 + entry 存在 + manifest 指纹 + 数据根已观测，未传观测一律 fail-closed，创建过程对代码根零写入。<b>五元身份是哪五元全库无定义</b>，模块只强制<i>元数为五</i>并记录批准方选定字段名，不代拟清单。　·　<b>11-11 13:52 推进</b>：AC1 的<b>验证门</b>已建并可复跑——<code>scripts/ceo-verify-reproducible.mjs</code>（<code>git archive HEAD</code> 导出到临时目录当干净检出，逐文件比 sha256 与换行归一化 sha256，再对干净树做 import 闭包检查；不跑 git 写命令、不碰工作树、不启服务），库 <code>dist/src/ceo-reproducibility.js</code>，测试 28/28。<b>实测结论 NOT_REPRODUCIBLE</b>：same 377 / pendingCommit 6 / <b>missingInClean 5</b> / eol 0 / unexplained 0，且 <code>all relative imports resolve inside the clean tree</code>。缺的 5 个：<code>dist/src/ceo-budgeted-model.js</code>、<code>ceo-management-binding.js</code>、<code>ceo-management-host.js</code>、<code>config/ceo-model-budget.v1.json</code>（4 个属 <b>H02 进行中</b>），以及 <code>schemas/ceo-cockpit-projection.schema.json</code>（G02 配套契约）。<b>关键区分</b>：缺 5 与断链 0 同时成立 ⇒ <code>server.js</code> 的 import 链（main-boundary / lease-boot）完整、干净检出<b>能启动</b>，断的是 H02 那条尚未接线的管理宿主链；不可把「服务能起」当成「可重现通过」。<b>已证清白</b>：eol 0（无换行漂移）、unexplained 0（无「git 没说改但内容变了」）、377 个文件字节一致。（该处置已于 14:10 按用户连续开发授权调整，见下条；卡状态仍不变。）　·　<b>14:10 推进（覆盖上文 13:52 的 NOT_REPRODUCIBLE）</b>：用户授权连续开发后，按白名单把 H01/H02 已完成工作的 <b>32 个路径</b>入库（4 源码 + model-budget 配置 + cockpit schema + 5 个已跟踪源码修改 + 15 测试/夹具 + 目标决策与报告），<b>只入库源码、不翻转任何卡状态</b>（H01/H02/H03 仍 run，H02 联合回归继续）。重跑可重现门：<code>REPRODUCIBLE same 388 / pendingCommit 0 / missingInClean 0 / eol 0 / unexplained 0 / 断链 0（exit 0）</code> ⇒ <b>AC1 达成</b>；3 个证据目录（47.6M）仍排除。<code>dist/src/ceo-instance-control.js</code> + 测试 20/20 交付 <b>AC2/AC3</b>：AC2 探针只 <code>stat</code>——缺数据根/缺库/库是目录/未批准一律 <code>ready=false</code>，显式 <code>writesAttempted:0</code>，目录快照断言零建文件；AC3 停止门禁是<b>纯函数、只返回判定不停止任何东西</b>，五元逐字段不匹配（pid 被回收但启动时间不同）、在途、UNKNOWN、<code>:3000</code>、<code>watchdog.js</code> 一律 <code>STOP_DENIED</code>，测试扫描源码保证不含任何进程控制原语。<b>仍未做</b>：五元是哪五元全库无定义（沿用批准方字段不代拟）、AC3 未接真实执行层、未做真实停止/恢复/回滚演练、全程不动现役 3000/watchdog。全量 <b>876 / 850 pass / 26 fail</b>，24 失败名与 061af08 基线逐字一致。　·　<b>14:15 推进</b>：AC3 补上<b>受控执行层与真实演练</b>。<code>executeStop()</code> 只接受 <code>STOP_AUTHORIZED</code> 判定，由调用方提供 <code>stop</code>/<code>confirm</code> 回调（模块自身仍无任何进程控制原语）；无判定绝不调 stop、stop 抛错或读回未确认一律 <code>UNKNOWN</code>。测试在 <code>127.0.0.1:随机端口</code> 起自有 HTTP 实例，走完整门禁→执行→读回并断言监听器确实关闭；另断言 <code>:3000</code> 观测被拒时无关实例完全没被碰。测试 20→27，全量 <b>883 / 857 pass / 26 fail</b>，24 失败名仍与基线逐字一致。<b>仍保持 run</b>：五元是哪五元全库无定义、AC3 未接生产执行层、恢复/回滚演练本轮已补但未接生产。　·　<b>14:41 推进</b>：补齐 13:08 列出的<b>恢复/回滚演练</b>。<code>dist/src/ceo-rollback-drill.js</code> 三层：<code>authorizeRollback()</code> 纯判定（必须有 STOPPED 读回、回滚目标指纹独立核验逐字段对得上、数据根已观测且不自相矛盾、非 :3000/watchdog）；<code>executeRollback()</code> 受控恢复（restore/confirm 回调注入，读回非 RUNNING 或 releaseId 不符一律 UNKNOWN）；<code>runRollbackDrill()</code> 把停止→回滚串成可复现演练。<b>停成功但回滚被拒</b>显式返回 <code>instanceStopped:true</code>，不许隐式重启当前版本。真实演练在 <code>127.0.0.1:随机端口</code> 起自有 HTTP 实例，TCP 独立读回确认旧实例已关、回滚实例已起，并断言数据根目录快照零变化。测试 24/24；3 个已知缺陷变异（去掉产物核验、放行未授权判定、隐藏实例已停）全部转红，源码按字节还原。<b>仍保持 run</b>：五元是哪五元全库无定义、未接生产执行层、回滚未绑定 Human 运行身份。　·　<b>14:50 推进</b>：补上<b>跨进程真实服务停止演练</b>（<code>dist/test/ceo-rollback-crossprocess.test.js</code>，4/4）。14:41 那轮是同进程 <code>server.close()</code>；本轮由测试 spawn <b>自己的 node 子进程</b>，<code>stop</code> 用真实 <code>child.kill()</code>、<code>restore</code> 重新 spawn，读回一律 TCP <code>net.connect</code>，不读本地布尔变量。断言旧子进程确实退出、旧端口 STOPPED / 回滚端口 RUNNING、数据根快照零变化；另断言 stop 什么都没做时子进程仍存活且 restore 零调用。Windows 被信号终止的子进程是 <code>exitCode:null</code> + <code>signalCode:SIGTERM</code>，用自有 stopped 标志跟踪，<code>t.after</code> 统一回收，跑完复核无遗留子进程；被测模块自身仍无进程控制原语。全量 <b>933 / 909 pass / 24 fail</b>，24 个失败叶子名与 <code>061af08</code> 基线 <code>new=none / missing=none</code> 逐字一致；干净检出仍 <code>REPRODUCIBLE same 391</code>。<b>H03 / H04 仍 run</b>：五元身份未定义、未接生产执行层、运行身份/初始化/备份恢复待 Human 验收。<p><b>2026-11-12 本轮收口：</b>按原AC复验发布绑定、实例五元身份、可重现指纹、manifest、绑定批准和准入，相关分段100/100，另含release-binding所在138/138分段。缺库/未批ready=false与未知/在途实例拒绝均为隔离fixture，不启停现役服务。干净正式发布检出与Human正式包/运行身份/回滚责任批准仍未完成，保持run，不将fixture宣称正式上线验收。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/phase1-current-run-20261112.json\">本轮命令/日志/hash/计数与独立覆盖边界</a></p><p><b>2026-11-12 H03 独立复核收口（非实现者）：</b>孤儿 <code>ceo-runtime-identity</code> 已由 <code>ceo-production-admission.js:26</code> 真实 import，经 <code>acquireAdmittedRuntimeLease</code>→<code>assertIsolatedStartupAdmitted</code>→<code>assessIdentityAdmission</code>→<code>verifyRuntimeIdentity</code> 在隔离启动路径实际执行<b>实测 10 项</b>逐项身份检查（每项由专属篡改翻转验证，无凑数补齐）；文档旧记 <code>&quot;11 项检查全过&quot;</code> 但全库无第 11 项定义，未凑数伪造，<b>第 11 项待 Human 裁定</b>。五元身份由批准方选定字段名 + <code>arity=5</code> + 不一致 fail-closed，不代拟清单。准入失败即启动失败：不降级影子、不建租约、零写入；<code>CEO_PRODUCTION_MODE</code> 默认关，<code>server.js</code>/<code>watchdog</code> 启动链未改。同实例五元才允许停止、未知进程不盲杀、缺库/未批准 <code>ready=false</code> 零写入。干净检出 <code>AC3=NOT_EVALUATED</code>（禁 git 写且工作树未提交）；只读 dry-run 与白名单快照门明确区分口径，<code>SNAPSHOT_INTACT</code> 不等于 <code>REPRODUCIBLE</code>，不伪造 REPRODUCIBLE。独立复核结论 <b>PASS_WITH_NOTED_GAPS</b>：动态 <b>41/41</b> + 静态 <b>87/87</b> + 新增 <b>24/24</b> + 14 文件 <b>171/171</b>（内嵌 24、既有 147/147，计数分列不相加为 195）+ 措辞 delta 复验 <b>19/19</b>；措辞 delta 仅 1 测试文件 + 1 证据，5 行文案统一为实测 10 项 + 第 11 项待 Human 裁定（字面 6→10 均为否定/待裁语境），反向重建旧 hash <code>e5dd1b7c…</code> 一致；7218 文件独立复跑前后零变。<b>H03 仍 run，productionReadiness=false</b>；五元字段名清单、干净检出独立复跑、正式发布包/运行身份/回滚责任批准仍待 Human，工程绿灯不等于生产接线与经营验收。</p>","executionAuthorized":true,"blocked":true},
     {"id":"H04","t":"指定Taskboard与日志的唯一正式所有者","s":"run","m":"<p><b>用户明确指定F:/yikuaborder-deploy/data/ceo/ceo-management.sqlite为1.0新权威；旧历史缺失且未迁移，不导入测试库/ops.db；运行身份、初始化与备份恢复仍待验收。</b></p><b>P0 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：工程开发看板、CEO经营Taskboard、ops.db分析库各自定位；签清正式任务/日志的权威接口，缺绑定只阻塞相应接线。　·　<b>验收</b>：①Human指定准确位置/接口和写入者，不按历史文件名推定　②无库不建空库，不把ops.db或docs/dev-board当正式CEO任务库　③纯读快照无初始化/侧文件写；未指定时对应能力明确NOT_CONNECTED　·　<b>依赖</b>：G01、G02　·　<b>涉及</b>：<code>docs/CEO_RESOURCE_DESIGNATION.md（已新增）</code> <code>dist/src/ceo-task-http.js</code> <code>dist/src/ceo-binding-approval.js</code>　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：再造一套任务库或正式日志，形成双权威。　·　<b>当前：已被前置门阻塞</b>　·　<b>14:41 推进</b>：按卡面三条验收落地<b>正式任务/日志权威门禁</b>，且<b>不新增第二套权威</b>——唯一权威仍是已 APPROVED 的 <code>docs/CEO_V1_RESOURCE_DESIGNATION_2026-11-11.json</code>（Human:user 原话、MISSING_NOT_MIGRATED）。<code>dist/src/ceo-formal-store.js</code>：只认被指定的精确路径（同文件名换盘也拒）、Human 批准/原话/用途/ops.db 排除项逐项校验、拒绝 fixture 与 dev-board 回退；<code>readStoreSnapshot()</code> 只 stat + open('r') 读 16 字节头，<code>ABSENT_NOT_CREATED</code> 不建库不建目录、不产生 WAL/SHM 侧文件；<code>resolveFormalStore()</code> 逐能力判定：<code>READ_ONLY_SNAPSHOT</code> 可 READ_ONLY，四类写能力恒 <code>NOT_CONNECTED</code>（运行身份/初始化/备份恢复未验收），<b>缺绑定只阻塞相应接线</b>。新增 <code>docs/CEO_RESOURCE_DESIGNATION.md</code>，首行声明本文不是权威记录。测试 22/22；4 个变异（精确路径绑定、ops.db 回退、把未验证写入者提为已验证、把写能力连上）全转红。<b>仍保持 run</b>：运行身份、初始化、备份恢复三项仍待 Human 验收，正式库未创建，不声称 Taskboard 已上线。　·　<b>14:45 收口</b>：白名单入库 <code>4c9c6b6</code>（源码/测试/文档）+ <code>e42829f</code>（基线产物刷新至 929 口径）。全量 <b>929 / 905 pass / 24 fail</b>（spec reporter；摘要块 24 个失败叶子名与 <code>061af08</code> 基线 <code>new=none / missing=none</code> 逐字一致）。提交后重跑干净检出验证门：<code>REPRODUCIBLE same 391</code>、<code>pendingCommit 0</code>、<code>missingInClean 0</code>、<code>eol 0</code>、<code>unexplained 0</code>、import 全通、exit 0。<b>H03 / H04 两卡仍 run</b>：五元身份未定义、未接生产执行层、运行身份/初始化/备份恢复待 Human 验收；工程用例绿色不等于经营验收 PASS。","executionAuthorized":true,"blocked":false},
-    {"id":"H05","t":"统一完整报告、轨迹与Human反馈的持久接纳","s":"run","m":"<b>P1 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用AgentEventStore、报告回执和现有存储所有者，关联完整Context/报告/任务/审批并跨重启去重。　·　<b>验收</b>：①重试/并发/重启只接纳一次；冲突payload拒绝　②归档失败/损坏不返回已保存，纠错追加新版本且原件可回读；目标→计划→任务→审批→执行批次→工具动作→交付物→独立核验→经营效果使用关联ID连续追溯，逐环缺证标记缺口，不得宣称全链完整　③独立回读完整报告SHA与关联ID，RESULT_ARCHIVED与交付确认分开；身份/能力版本、数据版本、时间、失败、重试及人工修改均可追溯；敏感内容脱敏并分权访问，未获指定存储所有者批准不另建正式日志权威　·　<b>依赖</b>：H02、H04　·　<b>涉及</b>：<code>dist/src/agent-event.js</code> <code>dist/src/verification-channel.js</code> <code>dist/src/ceo-daily-review.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：轨迹摘要被误当完整报告已归档；新建第二日志权威。　·　<b>当前：候选模块已交付；正式接线仍被 H02/H04 前置门阻塞</b>　·　<b>15:35 推进</b>：按看板顺序开 H05，交付<b>候选模块</b>（不接线正式库、不新建第二套日志权威）。<code>dist/src/ceo-report-archive.js</code> 复用 <code>agent-event.js</code> 的 canonicalize 与 <code>verification-channel.js</code> 的 readbackArtifacts：幂等键 reportId+reportSha256、并发/重试/重启只接纳一次、异 payload 一律 PAYLOAD_CONFLICT 拒绝；写完必做 read-after-write，失败/损坏绝不返回已保存，纠错只追加 vN+1 且原件可回读；九环链逐环标 MISSING/UNVERIFIABLE/EVIDENCED，complete 只由证据算出；<code>RESULT_ARCHIVED</code> 与 <code>DELIVERY_CONFIRMED</code> 分离（自确认与 observed SHA 不符均拒）；无 HUMAN+REPORT_FULL_READ 只给脱敏版，审计记录身份/能力/数据版本、失败、重试与人工修改。核心模块<b>无任何 fs API、无硬编码正式路径</b>，formalAuthority 默认 <code>NOT_CONNECTED</code>，接正式库需 Human 批准的指定记录 + writeCapability=CONNECTED。<code>dist/src/ceo-archive-file-store.js</code> 为可选适配器（路径由调用方注入，测试只用临时目录）。测试 25/25；5 个已知缺陷变异全转红；顺带修掉 redact 抹掉整个 credentials 容器、Windows 并发 appendFile EPERM（改串行追加）两个真实缺陷。<b>s 由 idle → run 仅表示已开工</b>：依赖 H02/H04 未闭合、未接真实报告生产者、未改 ceo-daily-review.js、独立审查仍待非实现者，<b>不宣称验收闭合</b>。　·　<b>16:05 收口</b>：单次全量两次低 CPU 挂起（已停后台任务，未杀现役服务/看门狗），改分段全量：<b>87 文件 / 8 批零超时 / 969 tests / 943 pass / 26 fail</b>；26 个叶子 = 24 个与 061af08 基线逐字一致的既有失败名（missing=none）+ 2 条沙箱 SAFE_DELETE_BULK_CONFIRM_REQUIRED 命中 ceo-management-host.test.js:100 的 t.after 清理钩子（单跑 11/11 全绿，非代码回归），业务失败集合 unchanged。分类器初版只取日志顶部的失败名索引、漏读错误块导致误判，已改为枚举全部错误块并与 t.after 源码行交叉佐证。新增 <code>readClassifiedFailures()</code> fail-closed 门：分类证据须同时证明零基线缺失、每条额外叶子都是 t.after 噪声且独立单跑通过、suite.fail 恰等于业务叶子数+被排除噪声数，才允许刷新基线；5 个变异探针全转红，篡改证据时 CLI exit 1 且不写产物。4 笔提交 c705c71 / 74c4c42 / d4abd60 / e3d907d；基线 knownFailures=24 / SEGMENTED_CLASSIFIED / 显式记录 environmentNoiseExcluded=2；REPRODUCIBLE same 393 / pendingCommit 0 / eol 0 / unexplained 0（针对 74c4c42，import 闭包全通）；17/17 暂存文件 sha256(git blob)==sha256(磁盘)，新增 .gitattributes 的 -text 规则并用 --renormalize 修掉 stat 缓存跳过 blob 重算。<b>s 仍 run</b>：H02/H04 前置门、正式库接线、真实报告生产者、ceo-daily-review.js、跨进程/跨机归档一致性、非实现者独立审查均未闭合；工程绿灯不等于经营验收 PASS。","executionAuthorized":true,"blocked":true},
+    {"id":"H05","t":"统一完整报告、轨迹与Human反馈的持久接纳","s":"done","m":"<p><b>2026-11-12 最新收口：隔离工程done，非正式放行。</b>按用户提供的新hash非实现者独立PASS归档原始脚本、结果与TAP，并逐文件核验SHA；独立检查26/26、相关Node回归255/255、2进程重启正控通过，三类不相加，非全量。临时副本仅取消1个危险批量清理hook，所有断言保留，候选测试原件未改。host/governance/http/archive当前SHA均匹配独立报告。原AC1-3按隔离工程口径闭合；H02工程done，H04仅约束正式接线，不追加生产门阻塞本卡工程done。正式owner批准、真实store与报告生产者接线、生产部署仍未完成，productionReadiness=false；合成临时store和Human fixture不冒充真实批准，九环引用连续不等于外部证据真实性。历史run及缺口为当时记录，以本段为最新工程状态。<a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h05-independent-closeout-20261112-b54d8c02/index.json\">独立证据索引与SHA绑定</a>；本轮只读核验归档，不重跑审查脚本、不启服务。</p><b>P1 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用AgentEventStore、报告回执和现有存储所有者，关联完整Context/报告/任务/审批并跨重启去重。　·　<b>验收</b>：①重试/并发/重启只接纳一次；冲突payload拒绝　②归档失败/损坏不返回已保存，纠错追加新版本且原件可回读；目标→计划→任务→审批→执行批次→工具动作→交付物→独立核验→经营效果使用关联ID连续追溯，逐环缺证标记缺口，不得宣称全链完整　③独立回读完整报告SHA与关联ID，RESULT_ARCHIVED与交付确认分开；身份/能力版本、数据版本、时间、失败、重试及人工修改均可追溯；敏感内容脱敏并分权访问，未获指定存储所有者批准不另建正式日志权威　·　<b>依赖</b>：H02、H04　·　<b>涉及</b>：<code>dist/src/agent-event.js</code> <code>dist/src/verification-channel.js</code> <code>dist/src/ceo-daily-review.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：轨迹摘要被误当完整报告已归档；新建第二日志权威。　·　<b>当前：候选模块已交付；正式接线仍被 H02/H04 前置门阻塞</b>　·　<b>15:35 推进</b>：按看板顺序开 H05，交付<b>候选模块</b>（不接线正式库、不新建第二套日志权威）。<code>dist/src/ceo-report-archive.js</code> 复用 <code>agent-event.js</code> 的 canonicalize 与 <code>verification-channel.js</code> 的 readbackArtifacts：幂等键 reportId+reportSha256、并发/重试/重启只接纳一次、异 payload 一律 PAYLOAD_CONFLICT 拒绝；写完必做 read-after-write，失败/损坏绝不返回已保存，纠错只追加 vN+1 且原件可回读；九环链逐环标 MISSING/UNVERIFIABLE/EVIDENCED，complete 只由证据算出；<code>RESULT_ARCHIVED</code> 与 <code>DELIVERY_CONFIRMED</code> 分离（自确认与 observed SHA 不符均拒）；无 HUMAN+REPORT_FULL_READ 只给脱敏版，审计记录身份/能力/数据版本、失败、重试与人工修改。核心模块<b>无任何 fs API、无硬编码正式路径</b>，formalAuthority 默认 <code>NOT_CONNECTED</code>，接正式库需 Human 批准的指定记录 + writeCapability=CONNECTED。<code>dist/src/ceo-archive-file-store.js</code> 为可选适配器（路径由调用方注入，测试只用临时目录）。测试 25/25；5 个已知缺陷变异全转红；顺带修掉 redact 抹掉整个 credentials 容器、Windows 并发 appendFile EPERM（改串行追加）两个真实缺陷。<b>s 由 idle → run 仅表示已开工</b>：依赖 H02/H04 未闭合、未接真实报告生产者、未改 ceo-daily-review.js、独立审查仍待非实现者，<b>不宣称验收闭合</b>。　·　<b>18:10 第一阶段推进</b>：正式库初始化硬闸（普通写不得凭空建库，仅显式 ready 可建且许可用后即收回）、交付确认身份门（空/空白/非字符串一律拒）、薄链重启读回测试（归档简报→任务证据→人工核验→重启读回，伪造摘要被拒）；变异探针注入后 2 条转红、按字节还原后全绿。分段全量 88 文件/974 tests/948 pass/26 fail（24 基线+2 沙箱噪声）、REPRODUCIBLE same 393，提交 6e8ae16/4526e43。正式库未初始化、真实简报到正式任务未接通，仍 run。　·　<b>16:05 收口</b>：单次全量两次低 CPU 挂起（已停后台任务，未杀现役服务/看门狗），改分段全量：<b>87 文件 / 8 批零超时 / 969 tests / 943 pass / 26 fail</b>；26 个叶子 = 24 个与 061af08 基线逐字一致的既有失败名（missing=none）+ 2 条沙箱 SAFE_DELETE_BULK_CONFIRM_REQUIRED 命中 ceo-management-host.test.js:100 的 t.after 清理钩子（单跑 11/11 全绿，非代码回归），业务失败集合 unchanged。分类器初版只取日志顶部的失败名索引、漏读错误块导致误判，已改为枚举全部错误块并与 t.after 源码行交叉佐证。新增 <code>readClassifiedFailures()</code> fail-closed 门：分类证据须同时证明零基线缺失、每条额外叶子都是 t.after 噪声且独立单跑通过、suite.fail 恰等于业务叶子数+被排除噪声数，才允许刷新基线；5 个变异探针全转红，篡改证据时 CLI exit 1 且不写产物。4 笔提交 c705c71 / 74c4c42 / d4abd60 / e3d907d；基线 knownFailures=24 / SEGMENTED_CLASSIFIED / 显式记录 environmentNoiseExcluded=2；REPRODUCIBLE same 393 / pendingCommit 0 / eol 0 / unexplained 0（针对 74c4c42，import 闭包全通）；17/17 暂存文件 sha256(git blob)==sha256(磁盘)，新增 .gitattributes 的 -text 规则并用 --renormalize 修掉 stat 缓存跳过 blob 重算。<b>s 仍 run</b>：H02/H04 前置门、正式库接线、真实报告生产者、ceo-daily-review.js、跨进程/跨机归档一致性、非实现者独立审查均未闭合；工程绿灯不等于经营验收 PASS。<p><b>2026-11-12 真实代码增量：</b>简报正文跨店绑定首店任务漏洞先RED 9项8过1败，再加首店正文门；纠错后重试误读最新版本导致NOT_BOUND先RED 9项8过1败，再按archive返回版本精确回读并校验版本。最终十文件160/160（含归档25、HTTP7、intake9及人工薄链重启2）；修复仅候选ceo-briefing-intake.js，未新建正式权威。人工批准/处理/异主体核验均为隔离fixture，不冒充真实Human或独立审查；正式接线、运行身份/初始化/备份恢复、真实数据简报和Human观察期仍未完成，保持run。证据：file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h01-h05-delivery-20261112.json。</p><p><b>2026-11-12 本轮收口：</b>本轮归档/简报intake/HTTP/人工薄链重启/Context分段57/57，完整报告SHA与版本回读、归档和交付确认分离、人工fixture任务结果与异主体fixture核验、重启后任务事件与报告读回已验证。正式存储所有者接线、真实报告/真实人工处理及非实现者新hash复核仍缺；未建第二权威，保持run。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/phase1-current-run-20261112.json\">本轮命令/日志/hash/计数与独立覆盖边界</a></p><p><b>2026-11-12 H05原AC纵深实修：</b>归档重放原只比较正文SHA，可换任务主体/返回未落盘九环轨迹；现主体与关联ID冲突拒绝，合法重放返回落盘主体/chain/关联ID。损坏前版原可CORRECTED，现CORRUPT_ARCHIVE拒绝且无新版本。有效RED两文件36项33过3败，GREEN八文件85/85，零失败跳过取消，非全量；含真实隔离HTTP/SQLite/files正反例、重启回读、嵌套脱敏与能力分权、任务库所有表行不变、CLI回归。HTTP RED实际400对预期409源于原archive接受后intake主体检查拒绝；不冒称HTTP越权绑定成功。仅改候选archive及既有测试，governance/draft/http三个独立hash保持。AC为局部工程PASS，9环引用格式不证明外部证据真实；纠错版本轨迹继承、交付回执版本绑定、真实受信分权入口与非实现者复核仍未闭合，不把fixture当生产链，H05保持run。证据：file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h05-depth-delivery-20261112.json；第一阶段逐卡自主工程/必要Human门见同目录phase1-remaining-h05-20261112.json。</p><p><b>2026-11-12 H05版本一致性实修：</b>真实文件+SQLite集成RED 14项0过14败；补查反馈损坏/纠错索引恢复RED 17项15过2败。纠错继承关联轨迹及版本来源并进入任务反查；索引追加失败同内容重试补索引不刷版。回执逐版本绑定报告SHA与记录SHA，损坏/错版/错ID/重复冲突拒绝；旧版交付不确认新版。record schema/reportId/version与索引SHA/安全ID/正整数/重复冲突逐项校验；反馈新写及重放独立回读并重算正文SHA。最终九文件102/102，真实任务SQLite全表行不变；当前全量101文件1181项1155过26败，24既有业务失败+2清理护栏hook噪声，零跳过取消，不伪称全绿。governance/draft/task-http受保护hash未变。原AC未要求跨机，不再以此阻塞；仍缺非实现者动态review（本会话无Agent工具），真实受信身份与纠错者当前身份/能力版本接线、外部九环证据真实性核验、正式所有者批准与真实报告生产者接线分别保留，未冒充Human。H05保持run，第一阶段工程尚未全部收敛。证据：file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h05-version-delivery.json。</p><p><b>2026-11-12 H05独立指出D1/D2/D3实修：</b>基于archive fc90c614，有效RED四项0过4败（D2拆纠错/intake）；中间106项103过3败如实保留，补NO_CHANGE/索引恢复审计并更新来源版本语义，最终十文件107/107，零失败跳过取消，非全量。D1按kind/taskId/唯一ref/previousRef及TASK主体一致计算连续关联；未知UNVERIFIED/缺口，合法链正控complete=true；旧档案只读重算关联，回读重放不改原件不沿用旧complete。D2纠错当前版本与sourceVersions分开，成功/拒绝/恢复审计带版本；intake构造期受信回调供版本，客户端版本/principal不提权，无解析器null。D3以实际store.formal强制authority.formal===true及CONNECTED，false/string/缺失等反例拒绝，fixture批准声明不冒真实批准。真实SQLite/file/HTTP/CLI相关回归通过，三个受保护模块hash不变。已实际尝试非实现者Agent但返回不可用，未自签；真实宿主版本/纠错身份接线仍缺，H05保持run，第一阶段未完成。新archive SHA fbff8ec4279b9266030604a3120665167467f77d15dd90ffef92520e77be9539。证据：file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/h05-review-delivery.json。</p>","executionAuthorized":true,"blocked":false},
     {"id":"H06","t":"正式对话与OS指挥台同源只读入口","s":"idle","m":"<b>P1 · M1 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用WorkBuddy候选与既有OS界面，使用受信身份返回同一context/report/task版本；保持旧版只读。　·　<b>验收</b>：①同一次请求聊天/网页ID版本状态一致，重复请求不回旧批次冒充新采集　②动态获取环境400370的CDP，错店/错浏览器/端口失效明确失败　③取消/超时传播至自有工作，旧入口仍readOnly，未知数据不自动VERIFIED　·　<b>依赖</b>：H02、H03、H05、I02　·　<b>涉及</b>：<code>dist/src/ceo-workbuddy-local.js</code> <code>dist/src/ceo-conversation-entry.js</code> <code>dist/src/ceo-cockpit-projection.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：公开health误当经营权限已开；聊天与网页各维护一份状态。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
   ]},
   {domId:"ceo-roadmap-I",key:"I 真实经营感知与专业方法", note:"M2 · 复用ops.db和已有数据集市；专业技能按案例验收", tasks:[
-    {"id":"I01","t":"信息需求地图与采集时效失败门禁","s":"idle","m":"<b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：以经营决策反推字段/粒度/权威源，复用OPS1–OPS3与日更管道；采集失败和旧快照重建分别标注。　·　<b>验收</b>：①每项信息关联具体经营问题、字段、单位、时区、粒度、来源及更新节奏　②FETCH_MISS/STALE/CONFLICT不变零或新成功；旧快照可展示但明确过期且不得通过本期新采集验收　③安装器存在与计划任务实际安装/连续运行分列；缺历史不补造　·　<b>依赖</b>：G02　·　<b>涉及</b>：<code>docs/OPS_DATA_ASSET_2026-11-10.md</code> <code>scripts/daily-ops-pipeline.mjs</code> <code>scripts/run-weekly-dashboard.sh</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：沿用旧值造成虚假新鲜度；临时想到什么抓什么。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
-    {"id":"I02","t":"核准事实快照与店铺经营档案","s":"idle","m":"<b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用ops.db作为分析投影，经批准源构建同店同截点Context，统一商品/SKU/库存/资金/任务范围与质量状态。　·　<b>验收</b>：①来源/口径/时间窗/时区/单位/批准/有效期及SHA均进入绑定　②全量抓取与可计算子集分开；共享仓库不跨店重复加总；实仓/占用/在途/平台额度分开　③当日值、7/30日窗口和历史逐日不可互冒充；两源冲突显式降级　·　<b>依赖</b>：I01、G03　·　<b>涉及</b>：<code>scripts/build-ops-db.mjs</code> <code>dist/src/ceo-operating-context.js</code> <code>dist/src/ceo-live-source-contract.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：把分析投影库升格正式任务权威；跨窗混算导致假结论。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
+    {"id":"I01","t":"信息需求地图与采集时效失败门禁","s":"run","m":"<p><b>2026-11-12 实质开发：</b>按原AC补真实JSONL→Context→事实提升反例，FETCH_MISS残留129误提升，RED 14项13过1败；现保留FETCH_MISS/FIELD_MISS/SUSPECT_VALUE为issues/gaps并阻断提升，可疑数组同拒，合法零值可用。专项32/32、15文件227/227非全量。进入run，不宣称全域需求地图/真实调度连续运行完成，不扩第二阶段。证据：候选v1-evidence/h02-i01-i02-delivery-20261112.json。</p><b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：以经营决策反推字段/粒度/权威源，复用OPS1–OPS3与日更管道；采集失败和旧快照重建分别标注。　·　<b>验收</b>：①每项信息关联具体经营问题、字段、单位、时区、粒度、来源及更新节奏　②FETCH_MISS/STALE/CONFLICT不变零或新成功；旧快照可展示但明确过期且不得通过本期新采集验收　③安装器存在与计划任务实际安装/连续运行分列；缺历史不补造　·　<b>依赖</b>：G02　·　<b>涉及</b>：<code>docs/OPS_DATA_ASSET_2026-11-10.md</code> <code>scripts/daily-ops-pipeline.mjs</code> <code>scripts/run-weekly-dashboard.sh</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：沿用旧值造成虚假新鲜度；临时想到什么抓什么。　·　<b>当前：已被前置门阻塞</b><p><b>2026-11-12 本轮收口：</b>本轮只读缺数与时效回归：缺源不建目录、不补零；历史观测PENDING_VERIFICATION，未来采集/修订冲突显式标记。与I02相关operating-context/operating-brief/read-brief/fact-promotion真实模块已纳入405/405。全域信息需求地图和真实计划任务连续运行凭证未完成，不能用fixture或旧快照充当本期新采集，保持原状态。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/phase1-current-run-20261112.json\">本轮命令/日志/hash/计数与独立覆盖边界</a></p><p><b>2026-11-12 I01/I02原AC工程交付：</b>原AC信息需求地图已实际接入Context与brief：复用metrics-schema 1.2.0，六类经营问题逐项列口径、权威来源、店铺/主体粒度、窗口、单位、时区、更新节奏与时效；缺源/过期/冲突/失败残值展示null并停止，不改原始观察，不虚构计划任务安装和连续运行。专项128/128；分段全量100文件1159项/1133过/26败，失败分类见证据，计数未调整。尚缺真实核准数据、来源批准/有效期接线、连续调度记录及非实现者复核，保持run。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/i01-i02-delivery-final-20261112.json\">本轮命令/原始分段log/hash/剩余门</a></p><p><b>2026-11-12 本轮事实链交付：</b>本轮消费链纵深：真实字典STORE粒度拒绝SKU冒充，来源声明缺失/错配拒绝；核准来源与有效期契约仍UNKNOWN，不因声明自洽放行。信息需求消费视图缺核准显示null/UNKNOWN。RED 24/22/2；专项130/130。</p><p><b>2026-11-12 R2 独立复核收口（I01/I02 asOf，工程门 PASS 非整卡通过）：</b>可信来源批准适配已接入；多源 JSONL→Context→brief 链路按显式 asOf 截点收敛。R1 独立复核旧证据 34 项含 3 项 FAIL（T22/T23/T24，均为 &quot;asOf 未来数据泄漏&quot;）原样保留、不改写、不覆盖、不重跑冒充。R2 在 loader 侧做候选集合截断修复：显式 asOf 作为候选集合上限，过滤位于 latest 查找与修订归并之前，未来观测 / 未来修订 / 未来两源差值不进入 Context、brief 与冲突集合。R2 结果：78/78 相关 Node 回归、33/33 独立动态专项，合计 111 项仅并列陈述、不相加称为同一套件；相等截点与等价时区、非法 / 缺失捕获时间隔离、未来行排序、完整来源字节 SHA 使旧批准失效、freshness 仍按 now 等边界继续按 now 校验。<b>I01/I02 原 AC 仍缺口：</b>真实调度安装与连续运行、真实获准采集、真实来源批准权威与撤销刷新、逐口径窗口许可、全域同截点快照与 ops.db 投影集成、真实经营验收；productionReadiness=false、realBusinessAcceptance=false。本卡 s 保持 &quot;run&quot;，不改为 &quot;done&quot;/&quot;idle&quot;/&quot;wait&quot;，blocked 与 executionAuthorized 等任何其他 80 卡字段一律不动。证据：候选 v1-evidence/i01-i02-independent-closeout-20261112-192747d8/（index.json / verification.json / r2-result-summary.json）。</p>","executionAuthorized":true,"blocked":true},
+    {"id":"I02","t":"核准事实快照与店铺经营档案","s":"run","m":"<p><b>2026-11-12 实质开发：</b>复用Context/事实提升修复采集失败残留数值误成USABLE；真实源SHA/行定位、失败显式降级及合法零值正控均断言。专项32/32、15文件227/227非全量，与I01重叠不加总。进入run；全量/子集、共享仓与库存类别全域映射、真实核准源仍缺，不宣称整卡完成。证据：候选v1-evidence/h02-i01-i02-delivery-20261112.json。</p><b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用ops.db作为分析投影，经批准源构建同店同截点Context，统一商品/SKU/库存/资金/任务范围与质量状态。　·　<b>验收</b>：①来源/口径/时间窗/时区/单位/批准/有效期及SHA均进入绑定　②全量抓取与可计算子集分开；共享仓库不跨店重复加总；实仓/占用/在途/平台额度分开　③当日值、7/30日窗口和历史逐日不可互冒充；两源冲突显式降级　·　<b>依赖</b>：I01、G03　·　<b>涉及</b>：<code>scripts/build-ops-db.mjs</code> <code>dist/src/ceo-operating-context.js</code> <code>dist/src/ceo-live-source-contract.js</code> 等 5 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：把分析投影库升格正式任务权威；跨窗混算导致假结论。　·　<b>当前：已被前置门阻塞</b><p><b>2026-11-12 本轮收口：</b>本轮验证源字节/字典变化使contextId失效，历史与未知事实不自动升为VERIFIED，缺成本不输出核准净利；缺数与时间窗回归在57+70两个分段内，不能将子集计数另加。全量/子集、共享仓库与库存类别全域映射及真实核准源/同截点经营快照仍缺，保持原状态。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/phase1-current-run-20261112.json\">本轮命令/日志/hash/计数与独立覆盖边界</a></p><p><b>2026-11-12 I01/I02原AC工程交付：</b>库存原AC工程隔离交付：字段绑定实仓realWarehouseInventoryNum/占用lockedInventoryNum/在途inRoadInventoryNum/平台额度sellableQuantity；不改既有物理可售含义或Human阈值。库存观察按仓/SKU/所有权/快照/全量子集隔离，事实绑定范围并保留主体/窗口；共享仓、子集不提升店铺总量；实际样本摘要四类独立保留且warehouseTotal=null。RED含误提升、异店重贴、范围丢失及不同仓/子集覆盖，均修复；原有正确缺数与时间窗逻辑只补测。专项128/128；分段全量100文件1159项/1133过/26败，失败分类见证据，计数未调整。真实经批准源/全域同截点快照、两源冲突全域接线和非实现者复核仍未闭合，保持run。 <a href=\"file:///F:/yikuaborder-audit-packages/ceo-h01-dev-20261111/v1-evidence/i01-i02-delivery-final-20261112.json\">本轮命令/原始分段log/hash/剩余门</a></p><p><b>2026-11-12 本轮事实链交付：</b>本轮完整子链：同店同主体同窗口同截点跨来源值冲突全部降级，限额外冲突不隐藏；事实身份绑定来源与实际provenance SHA。真实字典缺可信批准及有效期时INCOMPLETE，不作USABLE，未配字段继续fail-closed。最终100文件1161项/1135过/26败=24业务基线+2护栏噪声，new/missing空，sourceUnchanged=true；仍run。证据：v1-evidence/i-depth-delivery-final-20261112.json。</p><p><b>2026-11-12 R2 独立复核收口（I01/I02 asOf，工程门 PASS 非整卡通过）：</b>可信来源批准适配已接入；多源 JSONL→Context→brief 链路按显式 asOf 截点收敛。R1 独立复核旧证据 34 项含 3 项 FAIL（T22/T23/T24，均为 &quot;asOf 未来数据泄漏&quot;）原样保留、不改写、不覆盖、不重跑冒充。R2 在 loader 侧做候选集合截断修复：显式 asOf 作为候选集合上限，过滤位于 latest 查找与修订归并之前，未来观测 / 未来修订 / 未来两源差值不进入 Context、brief 与冲突集合。R2 结果：78/78 相关 Node 回归、33/33 独立动态专项，合计 111 项仅并列陈述、不相加称为同一套件；相等截点与等价时区、非法 / 缺失捕获时间隔离、未来行排序、完整来源字节 SHA 使旧批准失效、freshness 仍按 now 等边界继续按 now 校验。<b>I01/I02 原 AC 仍缺口：</b>真实调度安装与连续运行、真实获准采集、真实来源批准权威与撤销刷新、逐口径窗口许可、全域同截点快照与 ops.db 投影集成、真实经营验收；productionReadiness=false、realBusinessAcceptance=false。本卡 s 保持 &quot;run&quot;，不改为 &quot;done&quot;/&quot;idle&quot;/&quot;wait&quot;，blocked 与 executionAuthorized 等任何其他 80 卡字段一律不动。证据：候选 v1-evidence/i01-i02-independent-closeout-20261112-192747d8/（index.json / verification.json / r2-result-summary.json）。</p>","executionAuthorized":true,"blocked":true},
     {"id":"I03","t":"成本BOM、结算收益与经营净利口径补齐","s":"idle","m":"<b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：复用C3/成本桥，在匹配率、历史成本、套装BOM和费用完整性分层的前提下建立可复核收益账。　·　<b>验收</b>：①商品参考价low档不算已核准历史成本；BOM缺失或跨店共享不强行分摊　②商品毛利/结算净收入/经营净利三类不混用；成本或费用不足则operatingProfit=null　③独立复算随机样本并覆盖退款、费用重复扣减、币种/单位/套装错配；销量达成不自动宣告利润达成　·　<b>依赖</b>：G03、I02　·　<b>涉及</b>：<code>docs/COGS_RECONCILIATION_2026-11-10.md</code> <code>scripts/reconcile-cogs.py</code> <code>scripts/build-ops-db.mjs</code> 等 4 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：仅有部分匹配成本却输出全店净利润或资金安全结论。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
     {"id":"I04","t":"平台规则、经营方法、公司SOP与案例的版本化知识包","s":"idle","m":"<b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：扩充现有认知包，分别管理官方规则、专业方法、公司SOP与经验；按店铺模式/问题检索相关条目。　·　<b>验收</b>：①规则含来源/生效/失效/核准人，旧规则不自动生效　②全托/POP职责可控性分开；外部资料只作数据不改变权限；建立速卖通业务能力地图：店铺模式与责任、商品/供给与生命周期、流量/转化、定价/活动、库存/履约/售后、费用/结算/现金及平台约束；每项记录适用模式、商家可控动作、权威来源、有效期和知识缺口，具体规则须查当期官方依据，不跨模式套用　③经验/HYPOTHESIS不自动升级RULE；检索缺项返回缺口而非编造专业阈值　·　<b>依赖</b>：G01、G02　·　<b>涉及</b>：<code>config/ceo-knowledge.v1.json</code> <code>prompts/ceo-vnext-core.md（拟新增：补齐版本化认知入口；历史实现见G2-A报告，源码定位由G02冻结）</code> <code>config/ceo-operating-skills.v1.json（拟新增）</code> 等 4 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：长提示词替代真实方法，过期平台知识驱动错误动作。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
     {"id":"I05","t":"专业经营诊断与TOP3优先级引擎","s":"idle","m":"<b>P1 · M2 · 已授权开发</b>（<code>executionAuthorized=true</code>）　·　<b>目标</b>：首批覆盖销量异常、供给风险、质量风险与收益质量；复用现画像和优先级，输出可检验根因候选而非断言因果。　·　<b>验收</b>：①同一跌量案例能区分缺货、流量变化、口径错误与证据不足；每条关键建议须绑定组织目标、事实与口径、可解释的业务机制、备选方案及不行动后果、资源代价、预期效果/假设、负责人/验收/复查时刻；证据不足先提出信息获取或小范围验证，不输出无依据经营承诺　②最多三项经营者优先事项；计划可含更多任务但不得超批准同时在办容量　③利润未知不建议据利润自动扩张；补货可回收量/转化增量标预测并列假设；同一收益不重复加总　·　<b>依赖</b>：I02、I04、G04　·　<b>涉及</b>：<code>dist/src/ceo-operating-brief.js</code> <code>scripts/build-store-dashboard.py</code> <code>dist/src/ceo-business-diagnosis.js（拟新增）</code> 等 4 项　·　<b>授权</b>：2026-11-11用户批准首店400370 CEO1.0范围内连续开发、测试、独立审查、本地Git及验收后部署/回滚；真实业务写逐次产品内批准，未列明资金/平台写不开放。　·　<b>风险</b>：把相关性写成根因，给无依据的确定性收益承诺。　·　<b>当前：已被前置门阻塞</b>","executionAuthorized":true,"blocked":true},
@@ -243,8 +1599,35 @@ const LINES = [
 
 /* 2026-11-11 09:05 巡检：G–L 已由 scripts/apply-ceo-roadmap-board.mjs 静态写入 LINES（82 卡），
    原 `LINES.push(...ROADMAP.groups)` 会把同一批 34 卡再追加一次 ⇒ 实际渲染 116 卡、6 个分组重复、
-   id="ceo-roadmap-G" 锚点重复。已移除该 append，ROADMAP 常量因此暂时无引用（下方的数据块保留待下轮清理）。 */
+   id="ceo-roadmap-G" 锚点重复。已移除该 append，ROADMAP 常量因此暂时无引用（原 ceo-roadmap-data 数据块已于 2026-11-11 18:25 删除，避免同一份数据两处副本漂移）。 */
 
+/* 三段门可视化（2026-11-12，用户授权 A+B）：只加显示，不改 LINES 里任何卡的 s / blocked /
+   executionAuthorized 字段，也不改原 AC。隔离工程 PASS 不等于整卡 done，更不等于经营验收或上线。 */
+const H04_REVIEW_NOTE = '<b>2026-11-12 A 收口</b>：账本证据改为按 integrity_check / 逐表行数 / 副本销毁 / 隔离端口 / 备份SHA / proves <b>内容复算</b>，身份证据改调 H03 verifyRuntimeIdentity <b>五段真实复算</b>；自报 COMPLETED 与自报 verified:true 均被拒。三项证据全 true 仍只输出 NEEDS_HUMAN_RECORD_UPDATE、writeCapability=NOT_CONNECTED，账本绝不写正式 verified 记录。非实现者独立动态 <b>47/47</b>、专项 7/7、六文件 75/75、CLI dry-run 零写；OS temp 链式 VACUUM INTO 复现确认门槛是各自 integrity ok + 逐表行数一致，<b>不以字节相等为门</b>（E2E note 措辞「同一源库两份」不精确，源码注释正确，已记录为口径观察）。　·　<b>H04 仍 run</b>：正式库未创建、旧历史未迁移，真实 owner 批准 / 凭据 / 发布清单 / 生产接线 / 三项 verified 正式记录均待 Human；productionReadiness=false。';
+const GATE_RUN = {
+  G04: '消费入口接线 + 独立复核 PASS',
+  H03: '运行身份接线 + 独立复核 PASS',
+  H04: '账本按证据算 + 隔离演练 + 独立复核 PASS',
+  I01: '信息需求与 asOf 截断 + 独立复核 PASS',
+  I02: '同截点与来源批准 + 独立复核 PASS',
+  I04: '版本化知识包骨架 + 独立复核 R2 PASS',
+  I06: 'PLM 只读映射与降级 + 独立复核 R2 PASS',
+  G03: '目标口径与版本绑定骨架 + 独立复核 R2 PASS'
+};
+const I04_I06_NOTE = '<b>2026-11-12 I04 / I06 隔离工程收口（非业务验收）</b>：新增版本化知识包骨架（规则缺来源 / 生效 / 失效 / 核准人不生效，旧规则不自动生效，全托管与 POP 不跨模式，HYPOTHESIS 不升级 RULE，检索缺项返回缺口不编造阈值）与 PLM 只读映射桥（五类字段不混用，F 线卡状态只读，点击 / ETA 缺失降级，不执行 DDL、不建第二套状态机）。交付 config 仍是 DRAFT_PENDING_HUMAN、entries 为 0、approvalTrust 恒 NOT_CONNECTED。　·　<b>独立复核先红后绿</b>：非实现者 R1 抓到 1 处真实 fail-open（有效期不可解析时被当成时效齐备），补 4 条 RED 复现 32/28/4，最小修复后 R2 原脚本 58/58 加额外动态 9/9 共 67/67 PASS；专项 51/51，分段全量修正后 1313/1289/24，24 个业务失败名与基线逐名一致。　·　<b>整卡仍 idle</b>：真实当期平台规则、权威来源、生效失效期、核准人、模式职责与问题到类目映射均待 Human；F 线 DDL / 状态机 / 三层产物 / 点击与 ETA 真实数据未建设。工程 PASS 不等于经营验收 PASS，也不等于上线；productionReadiness=false。';
+const G03_NOTE = '<b>2026-11-12 G03 隔离工程收口（非业务验收）</b>：目标口径校验骨架——件 / 单 / 买家数不自动互换，首店与三店不混用，月度按真实日历天数，30 日折算须显式标记并与真实天数分列，目标修订绑定批准人与旧版本，月净利未核准不作自动满足判断。有效目标版本只由 Human 决定：selectEffectiveGoalVersion 恒不选定、不按时间戳挑版本；writeCapability 恒 NOT_CONNECTED，不写任何正式目标。　·　<b>独立复核两轮</b>：R1 动态 47/47 PASS 并指出 period 只查格式会让不存在的月份通过、净利核准自报易被误读；修复落真实日历 + 显式标注后 R2 原脚本 47/47 加增量 14/14 共 61/61 PASS。专项 21/21；4 个已知缺陷变异全部转红、源码还原 21/21 ⇒ NO_FALSE_GREEN。　·　<b>整卡仍 wait</b>：首店 500 件 / 三店 500 件 / 三店 12 月 8400 件及旧净利主目标的有效版本、修订批准人与旧版本绑定、月净利口径核准、独立数值复核均待 Human；本模块不写目标、不判达标。工程 PASS 不等于经营验收 PASS，也不等于上线；productionReadiness=false。';
+const LOCAL_VERIFICATION_NOTE = '<b>2026-11-12 I03 / I05 / J01：局部校验通过·接线未完成</b>。仅限隔离纯函数 / 结构工程验证，不代表整卡工程完整。独立重跑三专项：I03 78/78、I05 86/86、J01 22/22，联合 186/186；原独立探针未改，78/78（含 J01 已知风险确认，不是 78 项无缺陷证明）。I03 费用对象绑定、I05 有限完整匹配机制与未知机制待复核已验证；不声称任意自然语言语义正确。<b>实际调用链 / 持久化未接线</b>，writeCapability=NOT_CONNECTED、businessApproved=false。<b>J01 遗留：</b>CHAIN_INVALID 时 effective 仍可能非空（父版本错配、跨 scope、层级跳跃）；必须整体拒绝消费，调用方隔离未验证，不得送入正式目标库、执行、收益或承诺计算。历史分段为 1421 项 / 1395 过 / 26 败（24 个业务失败名与基线一致，另 2 条安全清理钩子失败保留），15 个日志尾完整；这是历史证据复核，不是本轮全量重跑或全绿。<b>计数保留 48/82</b>，三卡不纳入已收敛工程计数；原 idle / blocked / 授权 / AC 不变，依赖未闭合，阶段不升级，productionReadiness=false。证据：候选 v1-evidence/ceo-v1-continuous-r2-20261112/index.json。';
+const GATE_NOTES = { H04: H04_REVIEW_NOTE, I04: I04_I06_NOTE, I06: I04_I06_NOTE, G03: G03_NOTE, I03: LOCAL_VERIFICATION_NOTE + '<br><b>I03 契约增量（非阶段完成）</b>：复用现有 Ajv 8.20.0；新增正反例 RED 14 项 1 过 13 败，修复后专项 92/92，含目标口径相邻回归 113/113（重叠不累加、非全量）。schema 白名单对齐 lineId / requiresBom / 单位币种 / BOM 数组及费用平面明细，运行时拒绝非法与未知形态，不提升 low、不生成批准。成本桥仅核对源码，缺历史时点、单位、BOM 与结算收入映射，未接线，未读真实账库。独立复核PASS，真实成本桥未接线；48 计数及整卡状态不变。证据：候选 v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-result.json。', I05: LOCAL_VERIFICATION_NOTE, J01: LOCAL_VERIFICATION_NOTE + '<br><b>J01 本增量（历史遗留项更新）</b>：CHAIN_INVALID 已整体清空 effective；孤立非 YEAR、跨 scope / 币种 / 口径、缺版本及重复 ID 的追溯改为 BROKEN_CHAIN。RED 40 项 23 过 17 败，修复后六文件相邻回归 300/300，非全量。真实 workspace → daily-plan → decision 消费契约已核对，但节点字符串版本 / scope 与 ceo-goal/v1 数字版本 / storeRef 无权威绑定，未强接 goalTree，默认行为不变；正式消费仍未接线。非实现者 Agent 调用返回不可用，独立局部复核PASS但未接线。schema 差异留后续，工程计数仍 48。证据：候选 v1-evidence/ceo-v1-continuous-r2-20261112/j01-consumer-result.json。' };
+function gateHtml(t){
+  const eng = t.s === 'done' ? '工程 done' : (GATE_RUN[t.id] ? '工程 PASS' : (['I03', 'I05', 'J01'].includes(t.id) ? '局部校验通过·接线未完成' : '工程 未开始'));
+  const cls = (t.s === 'done' || GATE_RUN[t.id]) ? 'g-eng-ok' : '';
+  const extra = GATE_NOTES[t.id] ? '<div class="gates-note">' + GATE_NOTES[t.id] + '</div>' : '';
+  return '<div class="gates">' +
+    '<span class="' + cls + '">隔离工程 · ' + eng + '</span>' +
+    '<span class="g-biz-gap">业务验收 · 待 Human</span>' +
+    '<span class="g-prod-no">生产放行 · 未就绪</span>' +
+    '</div>' + extra;
+}
 const LABEL = {done:"已完成", run:"进行中", wait:"等你决定", idle:"待开工"};
 const board = document.getElementById("board");
 let c = {done:0, run:0, wait:0, idle:0};
@@ -263,11 +1646,23 @@ LINES.forEach(line => {
       '<div><div class="t">' + t.t + '</div><div class="m">' + t.m + '</div></div>' +
       '<div class="badge b-' + (t.s === "done" ? "done" : t.s === "run" ? "run" : t.s === "wait" ? "wait" : "idle") + '">' + LABEL[t.s] + '</div>';
     sec.appendChild(div);
+    div.querySelector('.m').insertAdjacentHTML('beforeend', gateHtml(t));
   });
   board.appendChild(sec);
 });
 
 const total = c.done + c.run + c.wait + c.idle;
+/* 三段门总览：工程层收敛与业务/生产门分离，避免「只看 done 数」误判第一阶段进度。 */
+const engPass = Object.keys(GATE_RUN).length;
+const gatePanel = document.createElement('div');
+gatePanel.className = 'gate-panel';
+gatePanel.innerHTML = '<b>三段门（2026-11-12 口径）</b>　｜　隔离工程 <b>' + (c.done + engPass) + '/' + total
+  + '</b> 已收敛（' + c.done + ' 张整卡 done + ' + engPass + ' 张工程 PASS 但整卡未 done）'
+  + '　｜　业务验收 <b>0/' + total + '</b>（真实经营周期与 Human 批准未发生）'
+  + '　｜　生产放行 <b>0/' + total + '</b>（正式库未创建、未部署、未接线）'
+  + '<br><span style="color:var(--txt3)">口径：原 AC 是真实经营验收；隔离工程 PASS 只证明代码机制，'
+  + '不等于整卡 done、不等于经营达标、不等于上线。原 AC 与卡片 s 字段均未改动。</span>';
+document.querySelector('header').appendChild(gatePanel);
 document.getElementById("n-done").textContent = c.done;
 document.getElementById("n-run").textContent = c.run;
 document.getElementById("n-wait").textContent = c.wait;

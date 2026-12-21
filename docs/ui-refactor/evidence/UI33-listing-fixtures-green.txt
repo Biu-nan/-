@@ -1,0 +1,30 @@
+✔ isolates artifact writes from the source and business data directories (4.5241ms)
+▶ standard listing image generation
+  ✔ does not hard-stop image generation on storyboard or prompt-pack QC failures (11.4594ms)
+✔ standard listing image generation (11.9486ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-wZVph7\product-facts.json'
+▶ standard listing SEO and content handoff
+  ✔ sends listing content with a stable backend fingerprint (15.2787ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-wZVph7\product-facts.json'
+  ✔ recovers listing content only when the previously sent Chinese prompt is confirmed (3047.473ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-wZVph7\product-facts.json'
+  ✔ does not reuse an unbound assistant fallback as a completed Listing (39.0741ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-wZVph7\product-facts.json'
+  ✔ does not mark completion when seo artifact is below the existing readback threshold (27.2446ms)
+[keywords] 未注入：READ_FAILED:ENOENT: no such file or directory, open 'C:\Users\User\AppData\Local\Temp\ykb-listing-test-wZVph7\product-facts.json'
+  ✔ does not mark completion when listing artifact is below the existing readback threshold (9.8761ms)
+✔ standard listing SEO and content handoff (3140.1425ms)
+▶ standard listing interruption recovery
+  ✔ uses one short recovery prompt when ChatGPT stops without output (4.0877ms)
+  ✔ keeps an active workflow stage when checking browser health (2.3185ms)
+  ✔ keeps an active workflow stage when browser health checking fails (1.8603ms)
+  ✔ maps a pause received during a response wait to PAUSED (2.191ms)
+✔ standard listing interruption recovery (10.9386ms)
+ℹ tests 11
+ℹ suites 3
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3306.1059

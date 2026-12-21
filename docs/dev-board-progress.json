@@ -1,0 +1,1184 @@
+{
+  "schema": "dev-board-progress/v1",
+  "sourceRoot": "F:/yikuaborder-audit-packages/ceo-h01-dev-20261111",
+  "revision": 34,
+  "updatedAt": "2026-11-14T05:37:24.309Z",
+  "activeWork": [
+    "BOARD"
+  ],
+  "criticalPath": [
+    {
+      "title": "G · 目标与验收基线",
+      "cards": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "acceptance": "复用原82卡与批准范围；目标冲突由Human裁定，不按时间戳选值。"
+    },
+    {
+      "title": "H · 可信接线与唯一权威",
+      "cards": [
+        "H03",
+        "H04",
+        "H05",
+        "H06"
+      ],
+      "acceptance": "WorkBuddy为对话入口，一跨承载同一业务记录；发布身份、唯一owner与恢复门分列。"
+    },
+    {
+      "title": "I · 真实事实到专业诊断",
+      "cards": [
+        "I01",
+        "I02",
+        "I03",
+        "I04",
+        "I05",
+        "I07"
+      ],
+      "acceptance": "优先现有host→Context→brief真实消费链，再接成本和TOP3；缺核准数据不补零、不新建孤立模块。"
+    },
+    {
+      "title": "J · 批准目标到日行动",
+      "cards": [
+        "J01",
+        "J02",
+        "J03",
+        "J05",
+        "J06"
+      ],
+      "acceptance": "先验证goalTree到既有workspace/daily-plan/decision消费绑定，结构自洽不是批准真实。"
+    },
+    {
+      "title": "K · 任务草案与受控组织",
+      "cards": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ],
+      "acceptance": "先复用已有岗位与Workflow；任务、批准、执行、独立回读分层，不凭角色名扩权。"
+    },
+    {
+      "title": "L · 首店闭环逐门验收",
+      "cards": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "acceptance": "先专业影子→真实经营周→单能力受控；完整F线PLM、公司级与自治后置，不改变原授权范围。"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "goal-conflict",
+      "cards": [
+        "G03",
+        "J01",
+        "I03"
+      ],
+      "reason": "首店400370 日均500件已由 Human 于 2026-11-14 确认（sales.qty.total，含货通；与 docs/TARGET_DECISION_2026-11-10.md 及 config v3 一致，config 无需改动）。三店合计500件/日、12月8400件整月口径仍待裁定；月净利12,000 CNY 成本口径仍 PENDING。本次不替 Human 选值。",
+      "resolvedScope": "STORE_400370_DAILY_500_ONLY",
+      "decidedAt": "2026-11-13T21:58:00.520Z",
+      "decidedBy": "Human:user",
+      "decisionRef": "docs/DECISION_A2_STORE_400370_DAILY_500_20261114.json",
+      "remainingScope": [
+        "THREE_STORE_500",
+        "MONTHLY_8400",
+        "MONTHLY_PROFIT_COST_CALIBER"
+      ]
+    },
+    {
+      "id": "j01-review",
+      "cards": [
+        "J01"
+      ],
+      "reason": "最新可选绑定已交接，旧79项独立局部通过不覆盖新接线版本；需新hash独立复核与真实批准信任。"
+    },
+    {
+      "id": "i-host-regression",
+      "cards": [
+        "I01",
+        "I02"
+      ],
+      "reason": "最新宿主功能独立3/3、专项5/5；整体审查FAIL，相关回归2项SAFE_DELETE清理护栏失败，未绕过、不计通过。"
+    },
+    {
+      "id": "profit-wire",
+      "cards": [
+        "I03",
+        "I05"
+      ],
+      "reason": "成本历史时点/单位/BOM/结算收入真实绑定及诊断消费未闭合；局部函数绿色不等于完整接线。"
+    },
+    {
+      "id": "formal-release",
+      "cards": [
+        "H03",
+        "H04"
+      ],
+      "reason": "正式owner批准、发布清单、身份凭据、初始化/恢复正式记录及生产接线待核准；本次不接库、不重启、不部署。"
+    },
+    {
+      "id": "business-gates",
+      "cards": [
+        "G04",
+        "L02",
+        "L03"
+      ],
+      "reason": "真实核准源、十项指标/阈值观察期、真实经营周及Human业务签收/生产放行不得由工程代批。"
+    },
+    {
+      "id": "identity-record-no-producer",
+      "cards": [
+        "H02",
+        "H03"
+      ],
+      "reason": "五元运行身份记录没有生产者：createRuntimeIdentity 在 dist/src 中无任何调用（仅 dist/test 调用），而 verifyRuntimeIdentity 有两处消费者（ceo-production-admission.js:194、ceo-verification-ledger.js:171）。因此 identityVerified 结构上不可达，不是本机配置问题。补生产者要改发布清单内模块 ⇒ 指纹变化 ⇒ 须重新签署绑定批准。 **已解决（2026-11-14，提交 d204ad9）**：宿主在租约落盘后写 data/runtime-identity.json（leaseToken 从磁盘回读，非句柄），观测器 scripts/ceo-observe-identity.mjs 只取 OS 与磁盘事实。正式实例 pid 16452 实测 verifyRuntimeIdentity 10/10 通过（failures 为空），账本 identityVerified=true；停机后同一份记录只剩 PID_IS_THE_LIVE_PROCESS 一项失败 ⇒ 该标志随真实运行状态变化而不是写死的。指纹 60eae1d1… → 11294979…，已由 Human:lance 重签（4efb09ce…）。下方另两条缺口未变。"
+    },
+    {
+      "id": "designation-schema-split",
+      "cards": [
+        "H02"
+      ],
+      "reason": "init 与 serve 读的不是同一种 designation：init 用 ceo-store-designation/v1（可位于 projectRoot 或 dataRoot），serve 经 ceo-management-binding.readDesignation 要求 ceo-resource-designation/v1 且必须位于 dataRoot 内。当前 init-record 绑定 store-schema 那份（720942a1…），运行使用 dataRoot 内的 resource-schema 副本（c1c5eb8b…），追溯链因此分成两段。 **已解决（2026-11-14，提交 75a08d9）**：init 现在要求 `ceo-resource-designation/v1`（常量从 ceo-formal-store.js 引入，杜绝两处各写一份再漂移），并补上 serve 已有的 storeId 校验；两条拒绝都发生在 workspace.ready() 之前。发布树实测差分：store-schema → `DESIGNATION_SCHEMA_INVALID`；resource-schema → 通过 schema 检查后才卡在 `MANAGEMENT_ADMISSION_DENIED`；两侧 exit 1 且均未留下库文件。变异负控 2/2 KILLED。**遗留**：现有正式库的 init-record 产生于旧规则之下（绑 720942a1…），不追溯改写；新规则只约束此后的 init。"
+    },
+    {
+      "id": "ledger-module-not-in-manifest",
+      "cards": [
+        "H03"
+      ],
+      "reason": "账本模块 dist/src/ceo-verification-ledger.js 不在 46 文件发布清单内：修改它之后 manifest fingerprint 仍为 60eae1d1… 未变，说明该模块字节从未被批准覆盖。属发布清单覆盖缺口；把它纳入清单会改变指纹，须重新签署绑定批准。 **已解决（2026-11-14，提交 d27f780）**：清单从 46 增至 53 文件（code 33→40），显式纳入 7 个准入相关文件（formal-init / formal-store / store-backup / verification-ledger 及三个含准入逻辑或产证据的 CLI）。它们同时进入 loadedHashes，因此\"从已批准清单里删掉一项\"会在启动时被 MANAGEMENT_LOADED_RELEASE_CHANGED 拦住。**实测结论**：指纹比对抓不到\"少一个文件\"——宿主用磁盘真实闭包重建，指纹恰好相等；真正抓住的是逐项交叉核对。变异负控 1/1 KILLED。指纹 11294979… → 825542b8…，须重新签署批准。 **补充（2026-11-14，提交 fa16ede / b2c391c）**：第三次重建只把 7 个文件点名塞进清单，没有展开它们自己的 import —— ceo-ae-metrics-source.js 进了清单，它 import 的 ceo-live-source-contract.js（assertLivePageIdentity / assertLiveBrowserIdentity 本体）仍留在外，等于批准了调用者没批准被调用者。依赖正则也只认 .js，采集器 .mjs 与稳卖客户端 .cjs 被判成非法文件、根本没进入遍历。动态绝对路径 import（file:/// 前缀）静态正则抓不到，而 collectors/ae-metrics.v2.mjs 正用它引用树外的 scripts/metrics-store.mjs（一个写盘器）。三处一并修：种子改为入口加 ADMISSION_FILES 全展开；扩展名放宽到 .js/.mjs/.cjs；绝对导入一律 ABSOLUTE_FILE_IMPORT_DENIED 并按路径指名；采集器两个写入口改为 fail-closed（COLLECTOR_RAW_WRITE_DENIED / COLLECTOR_FACT_WRITE_DENIED）。清单 57→59（code 44→46；新增 ceo-live-source-contract.js 与 nawu-fetch/lib/wenmai-api.cjs；移除 0；改动 2），指纹 c63c3112… → 6ca3b5e3…。变异负控 3/3 全 KILLED（含未注入基线正控，防止探针自身坏掉也算红）。全量回归 1707 项、32 条既有失败，失败集合与 HEAD 逐条相同、零新增零消失。顺带查出发布不可复现的真缺陷：nawu-fetch/** 一直没有 -text 规则，core.autocrlf 把 blob 归一成 LF 而磁盘是 CRLF（差 154 字节，恰好是 154 个 CR），于是指纹覆盖的字节干净检出永远得不到；已整目录加 -text 并 renormalize，116/116 受管文件索引字节等于磁盘字节。现行验收口径：清单 59 个文件必须 sha256(git blob) == sha256(磁盘) == manifest.sha256 三方全等；重算清单应逐字节相同（实测 11426B / 16ee140e…）。批准仍绑 c63c3112…，serve 现在必然 fail-closed，须重新签署。"
+    },
+    {
+      "id": "facts-not-in-management-root",
+      "cards": [
+        "I02",
+        "I05"
+      ],
+      "reason": "真机采集已跑通（2026-11-14，提交 a57c517）：status COLLECTED、17 指标、14 可用、cdpPort 22085 经 OS_LISTENING_PORT_OF_PID 解析、cacheDisabled=true；信封落 F:/ceo-400370/data/facts/ae-metrics-batch-aeb-20261113T234621-1bf443.json。但 facts 的规范化写入目标 data/metrics/facts/<source>/<date>.jsonl 与管理根的读取目标不是同一个根：v2 采集器硬引用 file:///F:/yikuaborder-deploy/scripts/metrics-store.mjs，其 PROJECT_ROOT 由该文件自身位置决定（部署根），appendFacts 无 root 参数；而 ceo-management-host.js:157 用 sourceRoot（= 部署根 F:/ceo-400370）加载上下文。实测两处现状：正式根加载上下文得到 observation 0 / informationNeeds 34 条全为 0 记录（缺数如实 UNKNOWN，未编造）；部署根加载得到 observation 68，但字典是 v1.1.0、缺 informationNeeds、goal version 2，brief 直接 BRIEF_CONTEXT_CHANGED —— 用部署根\"验证\"事实链是错的根。结论：真实数字进不了正式实例的简报，不是采集问题，是缺一个\"管理根事实写入者\"。候选（未选，需 Human 裁定）：(i) 给生产 metrics-store.mjs 加可选 root（须同时改部署树与 dev 树两份，且动的是现役文件）；(ii) 由 ceo-ae-metrics-source 自己拥有一个管理根写入者（须保证不复制 appendFacts 的幂等/修订语义）；(iii) 把部署根当管理根（已实测否决：字典/目标版本都不对）。 **进展（2026-11-14，提交 4da9cdd）**：写入者已落地 dist/src/ceo-fact-writer.js（信封→ data/metrics/facts/<source>/<statDate>.jsonl，幂等/修订/上限/原子四道门，10 项测试 + 5 条变异负控全 KILLED）。三选一随之作废——选了(ii) 管理根自持写入者。真实信封试跑暴露两个非代码阻塞：①config/metrics-schema.json 34 个口径 0 个声明 allowedWindows、仅 4 个有 freshness ⇒ 晋升一律 WINDOW_PERMISSION_UNKNOWN / FRESHNESS_UNDECLARED，行写了但一个数都上不了台面；②采集器 statDate 用北京日（11-14）而平台日是 PDT（11-13），字典原话禁止这样换算，写入者按 PLATFORM_DAY_MISMATCH 硬拒、不替它改。裁定清单见 docs/METRICS_DICTIONARY_DECISION_2026-11-14.md。**复算修正（同日晚）**：实产有值的口径是 12 个不是 15 个 —— inventory.actual/occupied/transit 三条是 FIELD_MISS（采集器读了、字段没读到，coverage PARTIAL，sampleSize 10/476），不能算实产；6 条 informationNeeds 里只有 funds（gmv/pending/net 3/3）能变 USABLE，sales 缺 sales.qty.direct、traffic 缺 traffic.impression、supply 缺 5 个 catalog.*、inventory 缺 5 个、market 缺 10 个，均为结构性不可能。更关键：采集器 statDate 用北京日（11-14）而平台日 PDT（11-13），写入者对每条 metric 都判 statDate===platformDay ⇒ 北京 16:00 前采集 100% 被 PLATFORM_DAY_MISMATCH 拒，日常 10:30 那一跑永远全拒，与字典填没填无关；修采集器日期是前置。**已修（2026-11-14 12:20，提交 d26b99e）**：不是补一个 if，而是把算法提到 ceo-fact-promotion.js 的 platformDayOf(at,zone)，采集器与写入者调同一个——原始 bug 就是两边各写一遍。新增 6 项测试 + 变异负控 5 条全 KILLED（v1-evidence/platform-day-mutation-20261114.json）；M2 抓出第一版断言的真漏洞：只断言「出现过 platformDayOf」时 import 行本身满足它，把赋值换成 localDate() 仍全绿。全量 1723 项/1698 过/25 失败，失败集合与 HEAD 基线零新增零消失。清单第六次重建 60 文件不变、指纹 7371eb07…→8934103e…，旧清单已按 HEAD 字节精确复现并备份。旧批准测过 fail-closed（MANAGEMENT_ADMISSION_DENIED / exit 1）。**已重签并通过（2026-11-14 04:15Z，提交 43fc0c9）**：批准绑定 8934103e…，三步复现 —— /healthz ready=true、观测 10/10 无失败、账本三项全 true；停机负控只翻 identityVerified（RUNTIME_IDENTITY_NOT_VERIFIED），另两项仍 true，库 94208B/5a4b32b2… 起停前后未变。证据 v1-evidence/three-step-8934103e-20261114.json。**下一步不是代码是字典**：factChain 仍 LEGACY_DEGRADED，12 行 allowedWindows/9 行 freshness 待裁，且采集器修复尚未在真实采集上跑过。**仍未写任何字节进正式数据根。**"
+    }
+  ],
+  "cardSteps": {
+    "J01": {
+      "title": "目标树：候选消费绑定待复核",
+      "engineeringDenominator": 5,
+      "steps": [
+        {
+          "id": "chain",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "无效链整体清空effective并拒绝错误追溯；仅局部机制。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/j01-consumer-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:00:00Z"
+        },
+        {
+          "id": "consumer",
+          "group": "wiring",
+          "status": "unverified",
+          "acceptance": "验证最新workspace→daily-plan→decision可选目标绑定与重放隔离。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/j01-binding-handoff.json"
+          ],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "binding-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "交接报告专项33项包含在相邻236/236中；非全量，不相加。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/j01-binding-handoff.json"
+          ],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "binding-review",
+          "group": "independent",
+          "status": "unverified",
+          "acceptance": "非实现者对最新绑定及源码hash独立动态复核；旧局部79项不替代。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "persistence",
+          "group": "wiring",
+          "status": "blocked",
+          "acceptance": "真实批准目标、节点版本映射和正式持久化消费具备权威绑定。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "Human确认有效目标与业务版本，不从工程通过推定。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "生产放行单独批准与接线核验。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I03": {
+      "title": "收益契约：独立局部通过，真实成本桥未接",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "contract",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "重复成本/BOM与有限运算溢出保守拒绝，利润缺口保持null。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-final-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:23:16Z"
+        },
+        {
+          "id": "cost-bridge",
+          "group": "wiring",
+          "status": "blocked",
+          "acceptance": "真实成本历史时点/单位/BOM/结算收入进入既有消费链，不猜换算。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "contract-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "实读终验专项102/102、相邻123/123分列非全量不加总。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-final-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:23:16Z"
+        },
+        {
+          "id": "contract-review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "非实现者终验28/28与原49探针49/49；只证明契约局部。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i03-contract-final-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:23:16Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实核准历史成本与净利口径/随机业务样本由Human签收。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式来源与发布准入另行核验批准。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I05": {
+      "title": "TOP3：有限机制验证，实际诊断消费未验证",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "mechanism",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "有限完整匹配历史机制；未知文本待复核，不宣称通用语义理解。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/display-rerun-independent-final-review.json"
+          ],
+          "updatedAt": "2026-11-12T12:34:14Z"
+        },
+        {
+          "id": "brief-consumer",
+          "group": "wiring",
+          "status": "unverified",
+          "acceptance": "既有brief实际消费专业诊断及收益缺口，端到端覆盖TOP3与拒绝链。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "local-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "已读局部联合186/186，不外推全量或当前接线版本。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/display-rerun-independent-final-review.json"
+          ],
+          "updatedAt": "2026-11-12T12:34:14Z"
+        },
+        {
+          "id": "local-review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "独立局部报告PASS，仅覆盖有限机制及当时源码。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/display-rerun-independent-final-review.json"
+          ],
+          "updatedAt": "2026-11-12T12:34:14Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "运营案例判断与收益假设由业务验收，不以测试数替代。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "生产真实诊断接线与准入需单独放行。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I01": {
+      "title": "需求地图与宿主可信时效",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "asof",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "Context/brief同截点且排除未来数据；R2局部机制已复核。",
+          "evidence": [
+            "../v1-evidence/i01-i02-independent-closeout-20261112-192747d8/index.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-options",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "真实host可信asOf/adapter/provider透传及失败不回退，功能独立探针3/3。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "最新宿主专项5/5，非全量、不掩盖相邻失败。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-review",
+          "group": "independent",
+          "status": "failed",
+          "acceptance": "最新独立整体审查须如实保留2项清理护栏失败，不能由功能PASS代替。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实核准源与真实连续调度/时效由业务验收，缺历史不补造。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "不安装调度或接生产，待正式批准。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "I02": {
+      "title": "事实链局部覆盖：动态复核已实现，待独立审查 ｜ 保留另一侧原文：同截点事实与来源批准宿主链",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "snapshot",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "同截点事实及未来修订隔离R2局部机制通过，不冒充真实数据。",
+          "evidence": [
+            "../v1-evidence/i01-i02-independent-closeout-20261112-192747d8/index.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-trust",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "2026-11-13展示缺口修复：固定provider动态批准撤销时context/brief/replanning返回409 CONTEXT_CHANGED；源变更明确unknown不沿用旧数。保留legacy与身份异步重验；13文件169/169、19项前后hash一致，见facts-display-final-20261113.json/.tap。开发者实测非独立签收；foundation仍rework，旧112/114及本次2项清理护栏fail保留，不覆盖真实事实。 ｜ 保留另一侧原文：批准撤销/版本及源字节变化降级经host→Context→brief独立功能检查。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "host-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "共享I01宿主专项5/5，不跨卡累计测试数量。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json",
+            "../v1-evidence/metrics-consumer-final-20261113.json",
+            "../v1-evidence/metrics-consumer-final-20261113.tap",
+            "../v1-evidence/metrics-consumer-red-20261113.tap",
+            "../v1-evidence/metrics-readers-red-20261113.tap",
+            "../v1-evidence/workspace-facts-reviewed-20261113.json",
+            "../v1-evidence/workspace-facts-reviewed-20261113.tap",
+            "../v1-evidence/facts-display-final-20261113.json",
+            "../v1-evidence/facts-display-final-20261113.tap",
+            "../v1-evidence/facts-display-red-20261113.tap",
+            "../v1-evidence/facts-live-verified-20261113.json",
+            "../v1-evidence/facts-live-verified-20261113.tap",
+            "../v1-evidence/facts-live-red-20261113.tap",
+            "../v1-evidence/read-side-file-green-20261113.json",
+            "../v1-evidence/read-side-file-green-20261113.tap",
+            "../v1-evidence/review-gaps-final-20261113.json",
+            "../v1-evidence/review-gaps-final-20261113.tap",
+            "../v1-evidence/board-reconcile-2026-11-12T18-35-51-308Z/reconciliation.json"
+          ],
+          "updatedAt": "2026-11-12T18:35:51.308Z"
+        },
+        {
+          "id": "host-review",
+          "group": "independent",
+          "status": "failed",
+          "acceptance": "独立整体FAIL_ENVIRONMENT_CLEANUP_GUARD，2项失败不改成通过。",
+          "evidence": [
+            "../v1-evidence/ceo-v1-continuous-r2-20261112/i01-i02-host-independent-result.json"
+          ],
+          "updatedAt": "2026-11-12T13:59:51Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实核准源、全域同截点和共享仓全量业务快照仍需验收。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式来源、身份及库接线准入独立批准。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "H03": {
+      "title": "运行身份与发布恢复边界",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "identity",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "五段运行身份真实复算及准入fail-closed局部实现已审查。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "admission",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "隔离运行身份接入准入链，仅候选工程，不启停现役。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "专项24/24、相邻171/171内嵌专项，分列不相加。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "独立41/41及delta PASS，保留NOTED_GAPS，不称整卡完成。",
+          "evidence": [
+            "../v1-evidence/h03-independent-closeout-20261112-ba0f00a4/index.json"
+          ],
+          "updatedAt": "2026-11-12T06:06:50Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实发布责任、owner及业务恢复责任由Human确认。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式发布清单/绑定/凭据与放行批准，本次不执行init或部署。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "H04": {
+      "title": "唯一Taskboard权威与隔离恢复证据",
+      "engineeringDenominator": 4,
+      "steps": [
+        {
+          "id": "ledger",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "账本按实际内容而非自报verified判定，不能代写正式记录。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "isolated-chain",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "隔离备份恢复/身份链已核验；正式writeCapability仍NOT_CONNECTED。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "专项7/7、相邻75/75、CLI dry-run零写分列，非正式库演练。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "review",
+          "group": "independent",
+          "status": "passed",
+          "acceptance": "非实现者47/47，只证明隔离工程，保留措辞观察。",
+          "evidence": [
+            "../v1-evidence/h04-independent-closeout-20261112-d9f85q/index.json"
+          ],
+          "updatedAt": "2026-11-12T08:02:12Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "blocked",
+          "acceptance": "真实owner批准及三项verified正式记录待Human，不迁移缺失旧历史。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "正式库未创建/未接线；需单独准入，不以工程100%放行。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    },
+    "BOARD": {
+      "title": "本次看板工程（不新增原82卡）",
+      "engineeringDenominator": 5,
+      "steps": [
+        {
+          "id": "goal-audit",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "读取权威定位/backlog/两原页，实数82卡并保留各自LINES字节。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/goal-audit.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:42.434Z"
+        },
+        {
+          "id": "data-ui",
+          "group": "implementation",
+          "status": "passed",
+          "acceptance": "同源JSON与顶部审查/当前执行/关键路径/固定分母及六门分组可见。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/validation.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:42.865Z"
+        },
+        {
+          "id": "refresh-mirror",
+          "group": "wiring",
+          "status": "passed",
+          "acceptance": "HTTP十秒no-store刷新、失败保留旧值、file静态快照与双树同字节镜像。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/validation.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:43.272Z"
+        },
+        {
+          "id": "safety-tests",
+          "group": "specialist",
+          "status": "passed",
+          "acceptance": "语法DOM/分母/非法状态/无证据passed/XSS/未知证据/版本冲突拒绝实际验证。",
+          "evidence": [
+            "../v1-evidence/board-progress-20261112/validation.json"
+          ],
+          "updatedAt": "2026-11-12T14:37:43.653Z"
+        },
+        {
+          "id": "independent-review",
+          "group": "independent",
+          "status": "unverified",
+          "acceptance": "非实现者独立看板工程复核；工具不可用不自签。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "business",
+          "group": "business",
+          "status": "unverified",
+          "acceptance": "用户查看与签收本次看板；工程交付不代用户签收。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        },
+        {
+          "id": "production",
+          "group": "production",
+          "status": "blocked",
+          "acceptance": "本次明确不部署、不重启3000，无生产放行。",
+          "evidence": [],
+          "updatedAt": "2026-11-12T14:10:00Z"
+        }
+      ]
+    }
+  },
+  "executionPlan": {
+    "schema": "dev-board-execution/v1",
+    "version": 1,
+    "basis": [
+      "CEO_V1_ACCEPTANCE_SPEC_2026-11-11.md",
+      "superpowers/plans/2026-11-11-ceo-v1-delivery.md"
+    ],
+    "scope": "已批准首店400370 V1；阶段重排仅为展示顺序，不视为新增业务批准。F线PLM、多店公司级、自治后置。",
+    "current": "foundation",
+    "items": [
+      {
+        "id": "foundation",
+        "title": "底座：身份、唯一权威与恢复准入",
+        "dependencies": [],
+        "completion": "核对真实资源所有者与发布闭包，隔离身份/恢复验证及独立复核；缺失权威不建空库",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "rework",
+        "blockerType": "none",
+        "pauseReason": "验证失败/返工，须修复并重新验证，不计通过",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-14T00:11:57.665Z",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json",
+          "../v1-evidence/continuous-trial-20261113.json"
+        ],
+        "subtasks": [
+          {
+            "id": "resource-readback",
+            "title": "核对真实资源/owner及未接线缺口",
+            "status": "passed",
+            "evidence": [
+              "../v1-evidence/continuous-trial-final-20261113.json"
+            ]
+          },
+          {
+            "id": "identity-regression",
+            "title": "身份、发布闭包与恢复隔离回归",
+            "status": "passed",
+            "evidence": [
+              "../v1-evidence/foundation-identity-regression-20261114.json"
+            ]
+          },
+          {
+            "id": "independent-review",
+            "title": "固定版本独立复核",
+            "status": "blocked",
+            "evidence": [
+              "../v1-evidence/continuous-trial-final-20261113.json"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "facts",
+        "title": "事实简报：同截点事实与专业诊断",
+        "dependencies": [
+          "foundation"
+        ],
+        "completion": "真实来源/单位/时效可追溯；缺数UNKNOWN，TOP3与诊断实际消费验证；宿主清理护栏失败须修复",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "planning",
+        "title": "计划任务与人工回读",
+        "dependencies": [
+          "facts"
+        ],
+        "completion": "月周日计划、岗位任务、审批版本同源；不可执行能力转人工，计划与实际回读证据分开",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "trial",
+        "title": "受限试用：准入、接管与回滚工程",
+        "dependencies": [
+          "planning"
+        ],
+        "completion": "隔离准入/暂停恢复/接管/回滚及独立评审；无真实运行证据不称已试用",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "purchase-engineering",
+        "title": "采购受控：草稿及独立回读工程",
+        "dependencies": [
+          "trial"
+        ],
+        "completion": "完整草稿版本/期限/撤销/重放/跨店/未知结果回读验证；不下单不付款",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "purchase-approval",
+        "title": "采购真实内容逐次批准",
+        "dependencies": [
+          "purchase-engineering"
+        ],
+        "completion": "Human在产品内批准完整店铺/内容/版本/期限；真实草稿创建与独立回读核验",
+        "owner": "Human业务验收人",
+        "authorization": "human",
+        "authorizationStatus": "waiting",
+        "status": "blocked",
+        "blockerType": "human",
+        "pauseReason": "等待对应业务内容批准或真实周期；不冻结独立工程",
+        "resumeCondition": "Human在产品内批准完整店铺/内容/版本/期限；真实草稿创建与独立回读核验",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "weekly-readiness",
+        "title": "真实周验收准备（独立工程可推进）",
+        "dependencies": [
+          "purchase-engineering"
+        ],
+        "completion": "周指标、来源版本、周期边界及证据采集/缺口展示验证；不伪造真实经营周",
+        "owner": "开发者（待上报执行证据）",
+        "authorization": "engineering",
+        "authorizationStatus": "approved",
+        "status": "unverified",
+        "blockerType": "none",
+        "pauseReason": "未上报当前开发进程运行证据",
+        "resumeCondition": "开发者按顺序执行并提交实际验证证据；不需重复批准范围内工程",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      },
+      {
+        "id": "real-week",
+        "title": "真实完整经营周与用户业务验收",
+        "dependencies": [
+          "purchase-approval",
+          "weekly-readiness"
+        ],
+        "completion": "批准真实完整经营周周期及采购真实闭环，由Human最终业务签收；周期未满保持待验收",
+        "owner": "Human业务验收人",
+        "authorization": "human",
+        "authorizationStatus": "waiting",
+        "status": "blocked",
+        "blockerType": "human",
+        "pauseReason": "等待对应业务内容批准或真实周期；不冻结独立工程",
+        "resumeCondition": "批准真实完整经营周周期及采购真实闭环，由Human最终业务签收；周期未满保持待验收",
+        "updatedAt": "2026-11-12T16:42:38.196Z",
+        "evidence": [],
+        "subtasks": []
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-11-12T16:42:38.196Z",
+        "item": null,
+        "from": null,
+        "to": "planned",
+        "actor": "board-maintainer",
+        "evidence": [],
+        "note": "依据既有批准定义建立计划；未回填历史工程通过，不声称开发进程正在运行。"
+      },
+      {
+        "at": "2026-11-12T16:48:40.949Z",
+        "item": null,
+        "from": null,
+        "to": "validated",
+        "actor": "board-tests",
+        "evidence": [
+          "../v1-evidence/board-execution-20261113-validation.json"
+        ]
+      },
+      {
+        "at": "2026-11-12T16:58:59.637Z",
+        "item": "foundation",
+        "from": "unverified",
+        "to": "running",
+        "evidence": [],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:41.492Z",
+        "item": "foundation/resource-readback",
+        "from": "unverified",
+        "to": "passed",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:41.855Z",
+        "item": "foundation/identity-regression",
+        "from": "unverified",
+        "to": "failed",
+        "evidence": [
+          "../v1-evidence/continuous-trial-20261113.json",
+          "../v1-evidence/continuous-trial-final-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:42.272Z",
+        "item": "foundation/independent-review",
+        "from": "unverified",
+        "to": "blocked",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T17:08:57.596Z",
+        "item": "foundation",
+        "from": "running",
+        "to": "rework",
+        "evidence": [
+          "../v1-evidence/continuous-trial-final-20261113.json",
+          "../v1-evidence/continuous-trial-20261113.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-12T18:35:51.308Z",
+        "item": "I02",
+        "from": null,
+        "to": "evidence-reconciled",
+        "actor": "main-thread-readback",
+        "evidence": [
+          "../v1-evidence/board-reconcile-2026-11-12T18-35-51-308Z/reconciliation.json"
+        ],
+        "note": "历史read-side-file-green 170/170、review-gaps-final 172/172；主线程独立复算当前22hash一致，非重新跑、非业务/生产签收。foundation rework、旧112/114失败与清理护栏失败保留。双侧原文及独有证据均保全。"
+      },
+      {
+        "at": "2026-11-13T14:03:19.985Z",
+        "item": "independent/purchase-draft-contract",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/purchase-draft-contract-final-20261113.json",
+          "../v1-evidence/purchase-draft-contract-final-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-contract-red-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-green-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：采购草稿受控执行：纯契约判定层（零 IO，不接平台写）"
+      },
+      {
+        "at": "2026-11-13T14:19:46.147Z",
+        "item": "independent/purchase-draft-execution",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/purchase-draft-execution-core16-20261113.json",
+          "../v1-evidence/purchase-draft-execution-core16-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-wide27-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-red-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-green-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-main-entry-single-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：采购草稿契约接上真实消费者：注入式编排器 + 宿主 /healthz 能力状态"
+      },
+      {
+        "at": "2026-11-13T14:49:48.149Z",
+        "item": "independent/foundation-cleanup-noise",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/foundation-cleanup-final-20261113.json",
+          "../v1-evidence/foundation-cleanup-evidence.mjs",
+          "../v1-evidence/foundation-baseline-20261113.tap",
+          "../v1-evidence/foundation-cleanup-green-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-1-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-2-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-3-20261113.tap",
+          "../v1-evidence/foundation-cleanup-core16-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：foundation 广范围回归 flaky 噪声源消除：测试清理 hook 改为留存 + OS temp 发布副本"
+      },
+      {
+        "at": "2026-11-13T15:07:26.140Z",
+        "item": "independent/rollback-drill-consumer",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/rollback-drill-consumer-red-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-green-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-mutation-20261113.json",
+          "../v1-evidence/rollback-drill-mutation-20261113.mjs",
+          "../v1-evidence/rollback-drill-core17-20261113.json",
+          "../v1-evidence/rollback-drill-core17-20261113.tap",
+          "../v1-evidence/rollback-drill-wide28-20261113.json",
+          "../v1-evidence/rollback-drill-wide28-20261113.tap",
+          "../v1-evidence/rollback-drill-main-entry-single-20261113.tap"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：验收 §6 回滚可验证：给回滚演练接上真实 fail-closed CLI 消费入口"
+      },
+      {
+        "at": "2026-11-14T00:11:57.665Z",
+        "item": "foundation/identity-regression",
+        "from": "failed",
+        "to": "passed",
+        "evidence": [
+          "../v1-evidence/foundation-identity-regression-20261114.json"
+        ],
+        "actor": "developer-report"
+      },
+      {
+        "at": "2026-11-14T02:26:27.342Z",
+        "item": "independent/fact-writer",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/fact-writer-mutation-20261114.json"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：管理根事实写入者（信封 → data/metrics/facts 行）"
+      },
+      {
+        "at": "2026-11-14T04:32:19.160Z",
+        "item": "independent/platform-day-collector",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/real-collect-and-facts-writeout-20261114.json",
+          "../v1-evidence/platform-day-mutation-20261114.json",
+          "../v1-evidence/fact-writer-date-probe-20261114.json"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：采集器 statDate 改用平台日（与写入者共用 ceo-fact-promotion.platformDayOf）"
+      },
+      {
+        "at": "2026-11-14T05:37:24.309Z",
+        "item": "independent/three-step-d735d606",
+        "from": null,
+        "to": "recorded",
+        "actor": "developer-report",
+        "evidence": [
+          "../v1-evidence/three-step-d735d606-20261114.json"
+        ],
+        "note": "并行工程只登记证据，不升格依赖门：第七次重建重签后的三步复现与停机负控（字典补齐 + 4 文件改动）"
+      }
+    ],
+    "lastValidation": {
+      "at": "2026-11-12T16:48:40.949Z",
+      "result": "看板自动化通过（非业务验收/独立复核）",
+      "evidence": [
+        "../v1-evidence/board-execution-20261113-validation.json"
+      ]
+    },
+    "independentWork": [
+      {
+        "id": "purchase-draft-contract",
+        "title": "采购草稿受控执行：纯契约判定层（零 IO，不接平台写）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "RED 17/17 失败 → GREEN 17/17；两个已知假变异均被抓红；15 文件串行扩展回归 192/192、运行前后 26 文件字节一致。仅证明判定规则 fail-closed，不证明店小秘采购草稿已真实创建或验收。purchase-engineering 依赖 trial 未满足，按依赖门不升格任何计划项；真实接口形态与逐次 Human 业务批准仍待权威资源。",
+        "evidence": [
+          "../v1-evidence/purchase-draft-contract-final-20261113.json",
+          "../v1-evidence/purchase-draft-contract-final-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-contract-red-20261113.tap",
+          "../v1-evidence/purchase-draft-contract-green-20261113.tap"
+        ],
+        "at": "2026-11-13T14:03:19.985Z"
+      },
+      {
+        "id": "purchase-draft-execution",
+        "title": "采购草稿契约接上真实消费者：注入式编排器 + 宿主 /healthz 能力状态",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "纠正「模块已实现但没有真实消费者」：ceo-management-host.js 静态 import 编排器，发布闭包自动纳入契约模块；/healthz 如实显示 purchaseDraft.status=NOT_CONNECTED，宿主暴露只读能力对象，默认 adapter 未注入故 execute 零写返回 NOT_CONNECTED。RED 11/0/11 → GREEN 11/11；三个已知假实现（无 adapter 守卫 / MISMATCH 记成功 / 重放二次创建）均被抓红，源码前后 SHA 一致。核心回归 16 文件 203/203（上一轮 15 文件 192/192 同口径 + 本轮 11 项）；扩展 27 文件 294/293/1，1 项 ceo-main-entry.test.js:24 启动轮询超时失败保留未抵消，隔离复跑 1/1。仍不证明店小秘采购草稿闭环已实现：真实 adapter/接口形态与逐次 Human 业务批准未接线，依赖门不升格。",
+        "evidence": [
+          "../v1-evidence/purchase-draft-execution-core16-20261113.json",
+          "../v1-evidence/purchase-draft-execution-core16-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-wide27-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-red-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-green-20261113.tap",
+          "../v1-evidence/purchase-draft-execution-mutation-20261113.json",
+          "../v1-evidence/purchase-draft-main-entry-single-20261113.tap"
+        ],
+        "at": "2026-11-13T14:19:46.147Z"
+      },
+      {
+        "id": "foundation-cleanup-noise",
+        "title": "foundation 广范围回归 flaky 噪声源消除：测试清理 hook 改为留存 + OS temp 发布副本",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "诚实口径：十文件基线本来就是 115/115 全绿，本轮不是红变绿，而是消除 runtime safe-delete 累计阈值造成的 SAFE_DELETE_BULK_CONFIRM_REQUIRED flaky 噪声源与项目内 host-release-copy-* 目录累积。改动只在 dist/test/ceo-management-host.test.js 的两处清理 hook：隔离目录留存供回读、发布副本改到 OS temp 并 symlink node_modules；业务断言零改动（git diff 复核 diffContainsAssertChanges=false，HEAD/工作区 SHA 与报告一致）。验证：baseline 115/115、green 115/115、连续三轮压力各 115/115、核心 16 文件 203/203；项目内残留改前 109 改后 109，三轮压力运行增量为 0。历史 114/112/2 失败记录保留不抹除；109 个旧目录本轮不删（不绕过护栏、不批量删）。foundation 整项仍 rework，independent-review 仍 blocked 且未自签；本条只登记证据，dependencyGate=NOT_PROMOTED，不改 current / items / 依赖门，也不证明 1.0 闭环已可验收。",
+        "evidence": [
+          "../v1-evidence/foundation-cleanup-final-20261113.json",
+          "../v1-evidence/foundation-cleanup-evidence.mjs",
+          "../v1-evidence/foundation-baseline-20261113.tap",
+          "../v1-evidence/foundation-cleanup-green-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-1-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-2-20261113.tap",
+          "../v1-evidence/foundation-cleanup-stress-3-20261113.tap",
+          "../v1-evidence/foundation-cleanup-core16-20261113.tap"
+        ],
+        "at": "2026-11-13T14:49:48.149Z"
+      },
+      {
+        "id": "rollback-drill-consumer",
+        "title": "验收 §6 回滚可验证：给回滚演练接上真实 fail-closed CLI 消费入口",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "纠正第二类「模块已实现但没有真实消费者」：ceo-rollback-drill.js + ceo-instance-control.js 此前只被 dist/test 引用，runRollbackDrill 无任何 CLI/宿主真正调用。新增 scripts/ceo-rollback-drill.mjs 静态 import 真实 runRollbackDrill 与 PROTECTED_PORTS，用纯内存适配器注入 stop/restore/confirm，5 个内置隔离场景（happy-path / protected-port / stop-readback-unknown / rollback-target-unproven / restore-fails），只接受场景 id 不接受任意外部 binding，输出绑定两个生产模块磁盘 SHA256 的结构化演练记录。四条红线：零进程创建/零网络监听/零删除/零 :3000 与正式库；结论只取真实读回，UNKNOWN 与 DRILL_BLOCKED 绝不记为通过；已停止但回滚目标未证明时显式 instanceStopped=true 并要求人工介入。证据：RED 13/0/13 → GREEN 13/13；4 个已知假实现（硬编码 DRILL_PASSED / 回读不绑回滚 releaseId / 强制 instanceStopped=false / 允许外部 binding）分别 13/8/5、13/11/2、13/11/2、13/12/1 被抓红，真实源码与测试前后 SHA 一致、临时变异副本已删。核心 17 文件 216/216（上一轮 16 文件 203/203 同口径 +13）、sourceUnchanged=true；扩展 28 文件 307/307，上一轮 27 文件的 1 项 ceo-main-entry.test.js:24 启动轮询超时失败本轮未复现，历史失败记录保留，不据一次全绿宣布已修复。审计口径纠错：初版把 4 个自带 CLI main block 的 dist/src 模块漏当入口，误报 23 个孤儿；纳入后真实孤儿 9 个。旧记忆「ceo-runtime-identity.js 无生产 import」已过时——它由 ceo-production-admission.js 经 ceo-runtime-host.js 进入 scripts/ceo-management.mjs 真实 CLI 闭包。边界：只证明隔离夹具下回滚判定链可读回且失败 fail-closed，不证明生产实例已停/已回滚，不构成验收 §6 放行；真实回滚、生产放行、独立复核、真实经营周与业务验收仍需 Human。dependencyGate=NOT_PROMOTED，不改 current / items / 依赖门。",
+        "evidence": [
+          "../v1-evidence/rollback-drill-consumer-red-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-green-20261113.tap",
+          "../v1-evidence/rollback-drill-consumer-mutation-20261113.json",
+          "../v1-evidence/rollback-drill-mutation-20261113.mjs",
+          "../v1-evidence/rollback-drill-core17-20261113.json",
+          "../v1-evidence/rollback-drill-core17-20261113.tap",
+          "../v1-evidence/rollback-drill-wide28-20261113.json",
+          "../v1-evidence/rollback-drill-wide28-20261113.tap",
+          "../v1-evidence/rollback-drill-main-entry-single-20261113.tap"
+        ],
+        "at": "2026-11-13T15:07:26.140Z"
+      },
+      {
+        "id": "fact-writer",
+        "title": "管理根事实写入者（信封 → data/metrics/facts 行）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "把 data/facts 里的采集信封规范化为读取器唯一认的 data/metrics/facts/<source>/<statDate>.jsonl。幂等/修订/上限/原子性四道门 10 项测试 + 5 条变异负控全 KILLED。真实信封三个：两个 status=FAILED 被 BATCH_NOT_COLLECTED 拒，一个被 PLATFORM_DAY_MISMATCH 拒（采集器按北京日写 statDate，平台日应是 PDT 的 11-13，字典原话「不得自行换算成北京时间后聚合」）。端到端仍不可用，卡在字典而非代码：34 个口径 0 个声明 allowedWindows、仅 4 个有 freshness 规则 ⇒ 晋升判据 WINDOW_PERMISSION_UNKNOWN / FRESHNESS_UNDECLARED。未写任何字节进正式数据根。",
+        "evidence": [
+          "../v1-evidence/fact-writer-mutation-20261114.json"
+        ],
+        "at": "2026-11-14T02:26:27.342Z"
+      },
+      {
+        "id": "platform-day-collector",
+        "title": "采集器 statDate 改用平台日（与写入者共用 ceo-fact-promotion.platformDayOf）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "修的是「标签错一天」而非「门太严」：采集器原本用 localDate()（系统本地日），写入者用 collectedAt-480min 的平台日，北京 16:00 之前采集必然差一天 ⇒ 整封信封被 PLATFORM_DAY_MISMATCH 拒（实测 14/14）。修法不是再抄一遍偏移，而是把算法提到 ceo-fact-promotion.js 的 platformDayOf(at,zone)，采集器与写入者调同一个函数；原始 bug 的形态正是两边各写一套。验证三层：6 项测试（日切两侧 00:30/10:30/15:30/16:30/23:30、跨月跨年、未声明时区返回 null、源码契约钉赋值来源）、5 条变异负控全 KILLED（其中 M2 曾暴露假绿：只断言字样出现过时，把赋值右边换成 localDate() 仍全绿，改为钉 const platformDay = platformDayOf( 才杀死）、真实采集 aeb-20261114T042348-e71f33 得到 statDate=2026-11-13 与字典算出的平台日一致。写进管理根 17 行、同输入重放 appended=0/unchanged=17。全量回归 1723 项与基线零新增零消失。不改变任何业务口径，也不使任何 need 变 USABLE：实测仍 0/15 promotable，卡点是字典未声明 allowedWindows，不是本修复。",
+        "evidence": [
+          "../v1-evidence/real-collect-and-facts-writeout-20261114.json",
+          "../v1-evidence/platform-day-mutation-20261114.json",
+          "../v1-evidence/fact-writer-date-probe-20261114.json"
+        ],
+        "at": "2026-11-14T04:32:19.160Z"
+      },
+      {
+        "id": "three-step-d735d606",
+        "title": "第七次重建重签后的三步复现与停机负控（字典补齐 + 4 文件改动）",
+        "status": "recorded",
+        "dependencyGate": "NOT_PROMOTED",
+        "note": "重签指纹 d735d606（60 文件 / 增 0 / 减 0 / 改 4：字典、采集器窗口标签、观测器判定落盘、账本 CLI 去默认值），三方 git blob==磁盘==manifest 60/60。三步实测：/healthz ready=true 且 fingerprint 与清单一致（pid 3264）；观测 verified=true / checked=10 / failures=[]；账本三项全 true（recordState=NEEDS_HUMAN_RECORD_UPDATE、writeCapability=NOT_CONNECTED）。停机负控：观测只翻 PID_IS_THE_LIVE_PROCESS（10 项里 1 项），账本只翻 identityVerified（RUNTIME_IDENTITY_NOT_VERIFIED），另两项仍 true，recordState 退到 EVIDENCE_INCOMPLETE；库 94208B / 5a4b32b2 与 init 记录同一份字节、无 WAL/SHM。顺带验证本轮修的两个缺口在真实链路成立：观测件里现在有 verification 且 against.recordSha256 等于实盘记录哈希；账本 CLI 缺 --policy/--designation 会 MISSING_ARGUMENT 退出（本次全部显式给）。仍未解决的不在代码：factChain 仍 LEGACY_DEGRADED / SOURCE_APPROVAL_UNVERIFIED，来源批准记录集不存在，数字上不了台面；三项全 true 只说明证据齐了，不等于业务验收。",
+        "evidence": [
+          "../v1-evidence/three-step-d735d606-20261114.json"
+        ],
+        "at": "2026-11-14T05:37:24.309Z"
+      }
+    ]
+  }
+}

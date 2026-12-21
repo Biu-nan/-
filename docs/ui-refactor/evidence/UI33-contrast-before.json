@@ -1,0 +1,1269 @@
+{
+  "focusBefore": {
+    "background": "rgb(23, 63, 72)",
+    "outline": "rgb(186, 100, 29)",
+    "text": "目标与计划"
+  },
+  "focusContrast": 2.68,
+  "textSamples": [
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "25px",
+      "fontWeight": "700",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "H1",
+      "text": "一跨 OS",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "foreground": "rgb(193, 215, 218)",
+      "tag": "P",
+      "text": "跨境电商 · OPC 公司",
+      "contrast": 7.6
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(49, 92, 100)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "今日指挥台",
+      "contrast": 7.05
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "目标与计划",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "业务场景",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "流程管理",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "Agent 中心",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "复盘与知识",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(245, 251, 251)",
+      "tag": "BUTTON",
+      "text": "设置与数据",
+      "contrast": 10.9
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgb(23, 63, 72)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(226, 241, 242)",
+      "tag": "A",
+      "text": "返回原工作台",
+      "contrast": 9.83
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "22px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H2",
+      "text": "今日指挥台 / 公司指挥台",
+      "contrast": 11.44
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(81, 102, 116)",
+      "tag": "P",
+      "text": "按来源展示；未接通动作保持只读",
+      "contrast": 5.57
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(225, 239, 240)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "公司指挥台",
+      "contrast": 10.45
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "具体工作区",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "例行与异常",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "今日总览",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "每日选款",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "今日必做",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "异常阻断",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "待复盘",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "日报沉淀",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "16.38px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H3",
+      "text": "今天，公司需要你处理什么",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "围绕真实工作查看重点、待决、阻塞和执行进度。",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "目标与差距：正式目标来源未接通，当前无法核实。",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "部分来源不可用；已有可读事项继续展示。",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "16.38px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H3",
+      "text": "来源与核对",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "ledger · available ·  · 2026-11-13T",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "routine · available ·  · 2026-11-13",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "ceo · unavailable · HTTP_503 · 更新时间",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "16.38px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H3",
+      "text": "经营重点 · 最多三项建议",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源未提供已确认优先级；不自动推定经营重点。",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "16.38px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H3",
+      "text": "硬风险与截止事项 · 全部显示",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "当前已读来源未报告硬风险/到期事项；缺失来源仍需核对。",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "16.38px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H3",
+      "text": "在途、待决与待核验",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "Smoke Metal Charm · Listing",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 ledger:charm_jobs/charm_job_435d",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 RUNNING · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：打开原事项核对事实与可用操作",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "16.38px",
+      "fontWeight": "700",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "H3",
+      "text": "可查的实际工作",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "单品 Listing 流水线（full_listing）",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 ledger:run_state/run:current · 店",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 READY · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：打开原事项核对事实与可用操作",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "采集箱批量上架",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 ledger:collect_batch/collect-179",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 FAILED · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：打开原事项核对事实与可用操作",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "粉色小猪包挂 · Listing",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 ledger:charm_jobs/charm_job_d4ed",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 BLOCKED_NEEDS_HUMAN · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：核对原阻塞证据与责任人",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "初音钥匙扣 · Listing",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 ledger:charm_jobs/charm_job_f1a3",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 BLOCKED_NEEDS_HUMAN · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：核对原阻塞证据与责任人",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "Smoke Metal Charm · Listing",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 ledger:charm_jobs/charm_job_435d",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 RUNNING · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：打开原事项核对事实与可用操作",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "内胆选品 · 每日市场选款",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "来源 routine:rt-insert-selection · 店铺",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "状态 FAILED · 负责人 待确认",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "P",
+      "text": "下一步：打开原事项核对事实与可用操作",
+      "contrast": 12.32
+    },
+    {
+      "backgrounds": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(244, 247, 247)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ],
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "foreground": "rgb(35, 55, 69)",
+      "tag": "BUTTON",
+      "text": "处理事项",
+      "contrast": 12.32
+    }
+  ]
+}

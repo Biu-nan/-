@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-13T07:58:23.492Z",
+  "source": "F:/yikuaborder-deploy",
+  "rows": [
+    {
+      "path": "当前产品/output/03_SEO_KEYWORDS.md",
+      "sha256": "9bed3f9f0de5006426dabe6567d65c9ef3632ef07ffa102a772cf4362498405b",
+      "bytes": 13,
+      "birthTime": "2026-11-10T10:43:20.424Z",
+      "modifiedAt": "2026-11-13T01:27:33.951Z",
+      "earlierCopy": {
+        "path": "F:\\yikuaborder-shadow-merge\\当前产品\\output\\03_SEO_KEYWORDS.md",
+        "sha256": "9bed3f9f0de5006426dabe6567d65c9ef3632ef07ffa102a772cf4362498405b",
+        "modifiedAt": "2026-11-10T07:55:39.351Z",
+        "sameBytes": true
+      }
+    },
+    {
+      "path": "当前产品/output/04_LISTING_CONTENT.md",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "bytes": 1,
+      "birthTime": "2026-11-10T10:43:20.424Z",
+      "modifiedAt": "2026-11-13T01:27:33.951Z",
+      "earlierCopy": {
+        "path": "F:\\yikuaborder-shadow-merge\\当前产品\\output\\04_LISTING_CONTENT.md",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "modifiedAt": "2026-11-10T07:55:39.355Z",
+        "sameBytes": true
+      }
+    },
+    {
+      "path": "当前产品/progress-manifest.json",
+      "sha256": "d653a8c067d5756ad3c813918035d73f22eefc42ef3a45a53cd571b4a3ae3d4f",
+      "bytes": 542,
+      "birthTime": "2026-10-23T14:59:03.336Z",
+      "modifiedAt": "2026-11-13T01:27:33.958Z",
+      "earlierCopy": {
+        "path": "F:\\yikuaborder-shadow-merge\\当前产品\\progress-manifest.json",
+        "sha256": "ef3ecab9ceb3d1f8c2c5968e1cf93aa7aaf0c0ff6ec881c7f63537172a5d5c6f",
+        "modifiedAt": "2026-11-10T07:55:39.374Z",
+        "sameBytes": false
+      }
+    }
+  ],
+  "currentManifestProductKey": "99b25f728c97e951",
+  "conclusion": "Two text artifacts exactly match pre-existing Nov10 test outputs; original root manifest bytes immediately before the test were not captured. Current bytes preserved; no speculative restore or deletion performed.",
+  "scope": "Previous source-baseline test invocation, not a deployment or external platform action"
+}

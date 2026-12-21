@@ -1,0 +1,17 @@
+✔ requesting takeover is not the same as owning the execution (2.338ms)
+✔ in-flight and unknown results cannot be force-taken over (0.4665ms)
+✔ only a verified same-task safe point receipt enables takeover (0.4344ms)
+✔ cross-task or cross-store status cannot change control ownership (0.2738ms)
+✔ handing back re-reads latest work version and capability before resume (0.4453ms)
+✔ revoked resume permission does not resume on hand-back (0.25ms)
+✔ unsupported control remains explicit and never invents a paused state (0.2106ms)
+✔ duplicate takeover requests are coalesced (0.2423ms)
+✔ handoff panel renders real owner and blocks unsupported control without doing work (0.7187ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.6438

@@ -1,0 +1,27 @@
+✔ priority focus limit never hides hard risks or deadlines (1.0536ms)
+✔ same title from different authorities is not merged into a new business todo (1.0752ms)
+✔ partial unavailable sources and missing goals are explicit; unknown facts never become zero (1.0869ms)
+✔ action opens exactly the qualified item and does not execute anything (0.4882ms)
+✔ ordinary and in-flight lists paginate while every hard risk remains visible (4.9256ms)
+✔ refresh clamps a saved page to the latest actual item count without an empty phantom page (1.0662ms)
+✔ every baseline panel remains and every new company view has a distinct existing mount slot (2.1598ms)
+✔ production company import graph excludes synthetic pilot and never imports a new backend executor (7.1994ms)
+✔ baseline audit accepts the opt-in shell and never overwrites the frozen original baseline (83.3779ms)
+✔ CEO defaults to the current host so localhost and 127.0.0.1 sessions never cross (1.8751ms)
+✔ one fixed CEO resolver preserves preview same-origin and HTTPS host boundaries (0.301ms)
+✔ unresponsive source times out while healthy work remains visible and underlying signal aborts (22.289ms)
+✔ caller cancellation settles even if an adapter ignores abort and starts no retry (0.8562ms)
+✔ already cancelled page never starts a request (0.2519ms)
+✔ success clears its deadline and cancellation listener without aborting the finished request (28.4255ms)
+✔ deadline covers response JSON parsing (15.7013ms)
+✔ late success cannot replace an already returned unavailable source or trigger another load (31.7103ms)
+✔ invalid deadline never disables bounded source loading (1.7389ms)
+✔ real HTTP hanging source is aborted without hiding two healthy sources or retrying (171.0637ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 489.1006

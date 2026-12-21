@@ -1,0 +1,13 @@
+{
+  "schema": "ui-pilot-verification/v1",
+  "at": "2026-11-13T01:00:51.587Z",
+  "synthetic": true,
+  "realBusinessWrites": 0,
+  "command": "node --test dist/test/ui-pilot-flow.test.js dist/test/ui-workspace.test.js",
+  "exitCode": 0,
+  "browserEvidence": [
+    "UI13-manual-saved.jpg",
+    "UI13-approved-verified.jpg"
+  ],
+  "browserMethod": "Separate observed CUA session, not executed by this script"
+}

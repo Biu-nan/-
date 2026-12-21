@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-11-13T01:37:12.787Z",
+  "page": "company-ui.html#view=ui-business",
+  "measurements": [
+    {
+      "requestedWidth": 320,
+      "clientWidth": 305,
+      "navigationButtons": 7,
+      "scrollWidth": 305
+    },
+    {
+      "requestedWidth": 736,
+      "clientWidth": 721,
+      "navigationButtons": 7,
+      "scrollWidth": 721
+    },
+    {
+      "requestedWidth": 1024,
+      "clientWidth": 1009,
+      "navigationButtons": 7,
+      "scrollWidth": 1009
+    }
+  ],
+  "zoom200": "not-yet-verified"
+}

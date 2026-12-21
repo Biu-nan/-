@@ -1,0 +1,18 @@
+✔ context deep link round trip preserves exact task, source and versions (2.8096ms)
+✔ same SKU across stores never shares a context identity (0.266ms)
+✔ two runs of one task remain distinct; absent run stays null (0.2398ms)
+✔ cross-store context is rejected against active store (0.5866ms)
+✔ missing IDs and unexpected fields are rejected rather than derived from titles (0.2044ms)
+✔ versions must be explicit and valid; expected task version detects conflicts (0.3441ms)
+✔ unknown optional versions remain null and are not filled from defaults (0.6792ms)
+✔ invalid time and unsafe or oversized input fail closed (0.6832ms)
+✔ parsed contexts are immutable and do not retain mutable caller objects (0.417ms)
+✔ unicode object identifiers survive a link without executing HTML (0.4064ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.3128

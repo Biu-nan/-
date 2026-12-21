@@ -1,0 +1,32 @@
+✔ DONE execution alone cannot declare independently verified or business improvement (2.0113ms)
+✔ explicit evidence-backed verification is separate from execution and outcome (0.2ms)
+✔ a claimed verification with no evidence remains unverified (0.1463ms)
+✔ routine awaiting confirmation, busy skip and missed are distinct from completed (0.2538ms)
+✔ unknown source state and stale source are explicit without success (0.9066ms)
+✔ missing freshness policy or future timestamp cannot assert current (0.3183ms)
+✔ blocked reasons retain human, data, dependency and resource categories (0.3223ms)
+✔ allowed actions intersect server declarations and current capabilities (0.2312ms)
+✔ stale, result unknown, pending verification or unavailable sources never permit replay (1.3857ms)
+✔ revoked capability immediately removes mutating actions (0.5036ms)
+✔ HTTP failures have explicit service reasons and cannot be projected as zero records (0.3731ms)
+✔ the projection does not mutate records or reinterpret all RUNNING as healthy (0.2671ms)
+✔ malformed optional arrays never crash or grant actions (0.2145ms)
+✔ unlisted HTTP server errors are unavailable rather than ready (0.1479ms)
+✔ context deep link round trip preserves exact task, source and versions (5.2126ms)
+✔ same SKU across stores never shares a context identity (0.4213ms)
+✔ two runs of one task remain distinct; absent run stays null (0.386ms)
+✔ cross-store context is rejected against active store (0.7971ms)
+✔ missing IDs and unexpected fields are rejected rather than derived from titles (0.3913ms)
+✔ versions must be explicit and valid; expected task version detects conflicts (1.3098ms)
+✔ unknown optional versions remain null and are not filled from defaults (0.5689ms)
+✔ invalid time and unsafe or oversized input fail closed (0.6841ms)
+✔ parsed contexts are immutable and do not retain mutable caller objects (0.4036ms)
+✔ unicode object identifiers survive a link without executing HTML (0.5182ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.2141

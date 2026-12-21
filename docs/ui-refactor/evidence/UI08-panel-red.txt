@@ -1,0 +1,86 @@
+✔ human can edit full draft and save through supplied existing authority without Agent inference (2.3219ms)
+✔ invalid values retain user input and never call persistence (0.3789ms)
+✔ duplicate SKU is permitted only for distinct split order indexes (0.2507ms)
+✔ unit, evidence and approved quantity limits are validated from existing policy (0.8655ms)
+✔ missing persistence authority never simulates a successful save (0.2445ms)
+✔ network uncertainty preserves original operation and blocks blind second save (0.3064ms)
+✔ version conflict retains edits and requires source reconciliation (0.2609ms)
+✔ editing invalidates inherited approval and never creates platform orders (0.1912ms)
+✔ uncertain save can only resolve by reading the original operation result (0.376ms)
+✔ cross-store, missing policy and caller mutation do not bypass isolation (1.0849ms)
+✖ repeated save of the unchanged saved draft never issues a duplicate write (1.1878ms)
+✖ manual panel edits and saves a full draft through the supplied authority (0.453ms)
+✖ panel has no false save or platform submit when authority is unavailable (0.2124ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.7514
+
+✖ failing tests:
+
+test at dist\test\ui-purchase-manual.test.js:18:1
+✖ repeated save of the unchanged saved draft never issues a duplicate write (1.1878ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:18:263)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:19:1
+✖ manual panel edits and saves a full draft through the supplied authority (0.453ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:19:98)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-purchase-manual.test.js:20:1
+✖ panel has no false save or platform submit when authority is unavailable (0.2124ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-purchase-manual.test.js:20:98)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

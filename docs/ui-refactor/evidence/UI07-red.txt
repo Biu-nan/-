@@ -1,0 +1,208 @@
+✖ select one concrete item then keep identity across three perspectives (2.5688ms)
+✖ no data, unavailable source and no actual run have distinct empty states (0.3852ms)
+✖ source summaries lacking identity versions remain read-only without fabricated task (0.2946ms)
+✖ a cross-store deep link cannot show private work from another store (0.2696ms)
+✖ no matching work for deep link is explicit, not silently first-item selection (0.3358ms)
+✖ selecting actual run displays events, while no run never draws planned success (0.3024ms)
+✖ untrusted data renders as literal text and tabs never perform writes (0.2967ms)
+✖ late refresh results are ignored after disposal and remount (0.2729ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.4071
+
+✖ failing tests:
+
+test at dist\test\ui-workspace.test.js:8:1
+✖ select one concrete item then keep identity across three perspectives (2.5688ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:8:111)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:9:1
+✖ no data, unavailable source and no actual run have distinct empty states (0.3852ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:9:114)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:10:1
+✖ source summaries lacking identity versions remain read-only without fabricated task (0.2946ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:10:125)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:11:1
+✖ a cross-store deep link cannot show private work from another store (0.2696ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:11:109)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:12:1
+✖ no matching work for deep link is explicit, not silently first-item selection (0.3358ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:12:119)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:13:1
+✖ selecting actual run displays events, while no run never draws planned success (0.3024ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:13:120)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:14:1
+✖ untrusted data renders as literal text and tabs never perform writes (0.2967ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:14:129)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\test\ui-workspace.test.js:15:1
+✖ late refresh results are ignored after disposal and remount (0.2729ms)
+  AssertionError [ERR_ASSERTION]: missing workspace implementation
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at mount (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:7:31)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-workspace.test.js:15:119)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

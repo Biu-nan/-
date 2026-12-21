@@ -1,0 +1,48 @@
+✔ natural budget day uses Asia Shanghai; unknown fees never permit paid automatic invocation (24.3331ms)
+✔ previous day costs, absent hard enforcement and limits reached remain blocked (1.803ms)
+✔ unsupported pause does not display an immediate stop promise or perform any control (1.1434ms)
+✔ runtime control needs run identity and source capability; unknown response never claims paused (2.2918ms)
+✔ mismatched or absent cost currency, day boundary and provenance stay unknown and block automatic calling (0.871ms)
+✔ digest binds full content and is independent of object key order (11.5541ms)
+✔ approval and execution remain distinct explicit actions (2.8412ms)
+✔ content tampering or expired approval request never reaches adapter (2.1099ms)
+✔ cross-store and task version mismatch fail before approval (1.5466ms)
+✔ double submit uses a single operation and external timeout does not resubmit (1.7407ms)
+✔ changed request invalidates inherited approval (1.326ms)
+✔ missing authority and backend denials remain explicit (1.399ms)
+✔ only matching original operation readback can confirm submitted result (1.448ms)
+✔ approval panel shows full bound content and does not auto-approve on render (1.5561ms)
+✔ reject and revoke require real authority rather than changing UI-only status (1.6514ms)
+✔ concurrent approval and submit calls are each coalesced despite async digest validation (2.4631ms)
+✔ confirmed submission pending verification cannot be submitted again (1.1955ms)
+✔ submitted request cannot be reset by rejection or changing request identity (1.8175ms)
+✔ uncertain approval keeps original operation and locks all writes until original authority readback (1.1854ms)
+✔ uncertain rejection and revocation lock their own operation identity and never repeat (1.0767ms)
+✔ human completes draft processing without any agent call, with isolated task and run identity (18.2125ms)
+✔ lost submit response reconciles same operation, and never creates twice (2.6147ms)
+✔ safe takeover cannot skip in-flight checking and handback uses latest context (1.4648ms)
+✔ fixture timeline preserves failed attempt and independent evidence does not imply business improvement (0.9062ms)
+✔ assembled workspace renders manual, collaboration and actual fixture trace without cross-task identity changes (21.2775ms)
+✔ accepted operation survives perspective rebuild without a second creation (4.6255ms)
+✔ a different draft in the same store cannot be edited under this work context (2.2832ms)
+✔ human can edit full draft and save through supplied existing authority without Agent inference (1.2913ms)
+✔ invalid values retain user input and never call persistence (0.4062ms)
+✔ duplicate SKU is permitted only for distinct split order indexes (0.4491ms)
+✔ unit, evidence and approved quantity limits are validated from existing policy (0.4739ms)
+✔ missing persistence authority never simulates a successful save (0.2717ms)
+✔ network uncertainty preserves original operation and blocks blind second save (0.5979ms)
+✔ version conflict retains edits and requires source reconciliation (0.3579ms)
+✔ editing invalidates inherited approval and never creates platform orders (0.393ms)
+✔ uncertain save can only resolve by reading the original operation result (1.0254ms)
+✔ cross-store, missing policy and caller mutation do not bypass isolation (0.4451ms)
+✔ repeated save of the unchanged saved draft never issues a duplicate write (0.2366ms)
+✔ manual panel edits and saves a full draft through the supplied authority (3.6948ms)
+✔ panel has no false save or platform submit when authority is unavailable (0.2549ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.1865

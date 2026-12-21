@@ -1,0 +1,59 @@
+✔ DONE execution alone cannot declare independently verified or business improvement (1.8377ms)
+✔ explicit evidence-backed verification is separate from execution and outcome (0.2109ms)
+✔ a claimed verification with no evidence remains unverified (0.1399ms)
+✔ routine awaiting confirmation, busy skip and missed are distinct from completed (0.2418ms)
+✔ unknown source state and stale source are explicit without success (0.8053ms)
+✔ missing freshness policy or future timestamp cannot assert current (0.1919ms)
+✔ blocked reasons retain human, data, dependency and resource categories (0.2045ms)
+✔ allowed actions intersect server declarations and current capabilities (0.1456ms)
+✔ stale, result unknown, pending verification or unavailable sources never permit replay (0.2245ms)
+✔ revoked capability immediately removes mutating actions (0.1999ms)
+✔ HTTP failures have explicit service reasons and cannot be projected as zero records (0.2012ms)
+✔ the projection does not mutate records or reinterpret all RUNNING as healthy (0.1614ms)
+✖ malformed optional arrays never crash or grant actions (0.1824ms)
+✖ unlisted HTTP server errors are unavailable rather than ready (0.8162ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 12
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.8922
+
+✖ failing tests:
+
+test at dist\test\ui-state-projection.test.js:18:1
+✖ malformed optional arrays never crash or grant actions (0.1824ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at readonlyActions (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/public/ui/state-projection.js:5:50)
+      at Module.projectWorkState (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/public/ui/state-projection.js:16:21)
+      at project (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:5:165)
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:18:76)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at dist\test\ui-state-projection.test.js:19:1
+✖ unlisted HTTP server errors are unavailable rather than ready (0.8162ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'ready' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///F:/yikuaborder-deploy/.worktrees/yikua-ui-v1/dist/test/ui-state-projection.test.js:19:82)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ready',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
