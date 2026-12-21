@@ -47,6 +47,7 @@ fix_keychain_facts.mjs
 # 注意：必须写成 scripts/* 而不是 scripts/ —— 目录被整体忽略时 Git 不遍历，
 # 后续 ! 例外规则无法生效（已实测确认）。
 scripts/*
+!/scripts/build-ui-refactor-board.mjs
 !/scripts/verify-phase1-identity-state.mjs
 !/scripts/audit-product-identity.mjs
 !/scripts/build-provisional-identity.mjs
@@ -154,6 +155,10 @@ _shortlist_result.json
 # 日更计划任务：入口壳 + 安装器（绕开非 ASCII .bat 坑，交付资产）
 !/scripts/run-daily-ops.mjs
 !/scripts/install-daily-task.mjs
+!/scripts/serve-workflow-receipts.mjs
+!/scripts/ceo-operating-rhythm.mjs
+!/scripts/workbuddy-probe.mjs
+!/scripts/workbuddy-probe.test.mjs
 # C2b-B 平台导出导入器（按日 CSV → fact_store_daily，交付资产）
 !/scripts/import-platform-export.mjs
 # A2d 方案 C 生产门验证器（含进程内 self-test，交付资产）
@@ -165,3 +170,31 @@ _shortlist_result.json
 /.eval-mutants-*/
 # CEO 路线图（G–L）并入看板生成器（幂等、可复跑，交付资产）
 !/scripts/apply-ceo-roadmap-board.mjs
+
+# ── 2026-12-21 版本整理：本地凭据（绝不入库）──
+nawu-fetch/Anylogin.token
+
+# ── 2026-12-21：CEO 线证据/报告产物（CEO 线在独立工作树，部署树仅保留磁盘副本，不入库）──
+/CEO agent/CEO_G2B3_*
+/CEO agent/CEO_G2B4_*
+/CEO agent/CEO_Diagnosis_*
+/CEO agent/CEO_12月执行方案_*
+/CEO agent/CEO_Listing物料包_*
+/CEO agent/CEO_Ops_Plan_*
+/CEO agent/CEO_图片视频物料包_*
+/CEO agent/R3_*
+/CEO agent/r3-*
+
+# ── 2026-12-21：运行态/临时产物 ──
+/routine-tasks.json
+/runs/
+/v1-evidence/
+/_tmp_*.jsonl
+/_cdp_tabs_backup_*.json
+/_patch_backup_*/
+/tmp_raw_out_u8.txt
+
+# ── 2026-12-21：本地原型/资料目录（保留磁盘，未纳入版本库）──
+/yikua-os/
+/一跨OS文档中心/
+/YiKuaOS-CEO-WorkBuddy-Demo-v0.1/
