@@ -10,7 +10,19 @@ const UPLOAD_WAIT_MS = 90_000;
 const RESPONSE_WAIT_MS = 22 * 60_000;
 // ChatGPT 有时会直接结束「思考」而不生成 assistant 消息。此时 Stop 按钮已消失，
 // 不能再依赖「生成中」停滞检测；给页面一个短暂渲染宽限后必须交给工作流恢复。
-const STOPPED_WITHOUT_OUTPUT_GRACE_MS = 15_000;
+/* 「停止按钮消失且零正文」的宽限。
+   原值 15s 只适用于「一提问就吐正文」的短任务。联网调研 / 长规划在检索与思考期
+   本来就没有正文，15s 会被判成「ChatGPT 已停止思考但未返回回复」，随后追加续写、
+   再次判死，整段直接失败（2026-11-17 实测调研阶段 20s 内即被误杀）。
+   放宽到 60s；research / planning 在调用点再单独放宽到 120s。 */
+const STOPPED_WITHOUT_OUTPUT_GRACE_MS = 60_000;
+/* 🔴 2026-11-21 实测（挂件 Listing 第 2 轮，连挂 4 次）：
+   新版 UI 生成过程中**根本不渲染可用的「停止」按钮**（button[aria-label="停止"] 存在但
+   offsetWidth=0 → isVisible()=false）。于是 stopVisible 恒为 false，而读取路径在正文
+   吐出来之前拿不到 assistant 文本 → 60s 后必然抛「已停止思考但未返回回复」。
+   实测该轮真实耗时 **4 分 41 秒**（18 个分析步骤），4 次全在 62s 被误杀。
+   唯一可靠的生成信号是本轮容器的 data-talvt-turn-state（in_progress → complete）。
+   因此：generating = stopVisible || turnState === "in_progress"，宽限与完成判定都改看它。 */
 // ① 生成停滞检测：stop 仍可见且回复文本连续此分钟数零增长 → 判定停滞并自动重发
 const STALL_DETECT_MS = 3 * 60_000;
 const MAX_STALL_RETRIES = 2;
@@ -24,7 +36,10 @@ const HEALTH_CHECK_MS = 90 * 1000;
 //   ≈ 120s（约 300ms 每个换行）。因此：
 //   1) 超时必须从 45s 提高，否则长模板必然触发「ChatGPT 编辑器写入超时（>45s）」；
 //   2) 必须分块插入并让出主线程，避免单次调用长时间完全阻塞 renderer。
-const COMPOSER_INSERT_TIMEOUT_MS = 300_000;
+/* 实测（2026-11-17）：16243 字符的视觉规划 Prompt 在重负载 Chrome 上写入超过 5 分钟，
+   触发 CHATGPT_COMPOSER_WRITE_TIMEOUT → 断连重连 → 重连后又因 CDP 读超时失败，
+   形成「长 prompt 永远发不出去」的死循环。放宽到 10 分钟，给长 Prompt 足够时间一次写完。 */
+const COMPOSER_INSERT_TIMEOUT_MS = 600_000;
 // 分块大小：按字符切分。分块不会降低总耗时（成本在换行），但能让出主线程、
 // 保证 CDP evaluate 有机会回传进度，且避免单次调用被 Chrome 判定为无响应。
 const COMPOSER_INSERT_CHUNK = 600;
@@ -57,10 +72,12 @@ export const COMPOSER_SELECTOR = [
 // evaluate / isVisible 可能**永不返回**（2026-10-23 实测：MVP5 完成后 product-facts 桥接
 // 在此静默挂 20 分钟，日志冻结、下游产物缺失）。逐调用设上限后，坏连接会在 ~15s 内
 // 以 code=CDP_CALL_TIMEOUT 失败，交给 sendPromptOnce 的重连重试分支处理。
-const CDP_DOM_READ_TIMEOUT_MS = 15_000;
+/* 15s 对「重负载 Chrome / 长会话 DOM」偏紧：实测重连后读助手消息数会 >15s 超时并被判死。
+   放宽到 30s，仍能在 CDP 真断时于半分钟内失败，不会无限挂。 */
+const CDP_DOM_READ_TIMEOUT_MS = 30_000;
 // 单次 attemptOnce 的外层安全网：即使某个内部调用漏了包装，也不可能无限挂。
-// 取 600s 是为了不误伤合法长任务（insertComposerText 自身上限 300s + waitForSendReady 180s）。
-const ATTEMPT_HARD_DEADLINE_MS = 600_000;
+// 取 900s 是为了不误伤合法长任务（insertComposerText 自身上限 600s + waitForSendReady 180s）。
+const ATTEMPT_HARD_DEADLINE_MS = 900_000;
 // 2026-10 新版 ChatGPT 去掉了 data-message-author-role，改用：
 //   用户气泡 data-user-message-bubble="true" / 助手回复 data-conversation-role="assistant"
 // 两套并存，旧选择器在前，保证 A/B 回滚或分语言版本下都能命中。
@@ -209,6 +226,38 @@ export class ChatGptAdapter {
             .waitFor({ state: "visible", timeout: LOGIN_WAIT_MS })
             .then(() => true)
             .catch(() => false);
+        /* 2026-11-17 实测：长会话反复失败后，ChatGPT 会把 #prompt-textarea 变成
+           「写作 / Canvas 文档编辑器」视图（实测高度 41366px，正常应为 36px）。
+           此时 composer 依然“可见”，但 resume 阶段的 waitFor 会一直等不到真正的主输入框，
+           表现为 locator.waitFor: Timeout 300000ms。判据：高度 > 视口 70% 即视为文档编辑器，
+           主动 reload 让页面回到正常对话视图（对话内容本身持久化，重载不丢）。 */
+        if (ready) {
+            const box = await this.composer(page)
+                .evaluate((el) => ({ h: el.getBoundingClientRect().height }))
+                .catch(() => null);
+            const viewportH = await page.evaluate(() => window.innerHeight).catch(() => 800);
+            if (box && box.h > (viewportH || 800) * 0.7) {
+                console.warn(`[chatgpt] composer 高度异常（${Math.round(box.h)}px > 视口 70%），判定为文档编辑器视图，重载恢复主输入框`);
+                await page.reload({ waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => { });
+                await page.waitForTimeout(2_000);
+                ready = await this.composer(page)
+                    .waitFor({ state: "visible", timeout: LOGIN_WAIT_MS })
+                    .then(() => true)
+                    .catch(() => false);
+            }
+        }
+        /* 无人值守（定时任务）场景：Chrome 的 chatgpt 标签可能被浏览器休眠/丢弃，
+           或刚从系统睡眠恢复，15 秒内渲染不出 composer。先唤醒并重载一次再判，
+           否则会把「页面没醒」误判成「未登录」——定时任务因此每天白跑一次。 */
+        if (!ready) {
+            const woken = await this.wakePageForReadiness(page);
+            if (woken) {
+                ready = await this.composer(page)
+                    .waitFor({ state: "visible", timeout: LOGIN_WAIT_MS })
+                    .then(() => true)
+                    .catch(() => false);
+            }
+        }
         if (!ready) {
             // 适配器可能持有了一个旧的/未登录的页面引用；尝试在所有上下文/标签中找可用的 ChatGPT 页
             const readyPage = await this.findReadyPage();
@@ -252,6 +301,35 @@ export class ChatGptAdapter {
      * 会话标题里就可能出现这些字（实测本项目任务名含「登录」），会误判。
      * 改用登录页特有的 DOM 特征（/auth/ 链接）判断，精度高得多。
      */
+    /* 唤醒一个「存在但渲染不出来」的 chatgpt 页面。
+       只在前置就绪检查失败后调用，不进正常路径。
+       - 正在生成中的页面绝不 reload（会毁掉已在跑的回复）
+       - 其余情况 reload 一次，让被浏览器休眠/丢弃的后台标签重新渲染 */
+    async wakePageForReadiness(page) {
+        try {
+            if (!page || page.isClosed())
+                return false;
+            await page.bringToFront().catch(() => { });
+            const generating = await this.stopButton(page).isVisible().catch(() => false);
+            if (generating) {
+                console.warn("[chatgpt] 就绪检查失败但页面仍在生成，跳过 reload 以免打断回复");
+                return true;
+            }
+            const url = page.url();
+            if (!/^https?:/i.test(url))
+                return false;
+            console.warn(`[chatgpt] composer 不可见，尝试重载页面唤醒：${url}`);
+            await page.reload({ waitUntil: "domcontentloaded", timeout: 25_000 }).catch((error) => {
+                console.warn("[chatgpt] 重载失败:", error?.message || error);
+            });
+            await page.waitForTimeout(1_500);
+            return true;
+        }
+        catch (error) {
+            console.warn("[chatgpt] 唤醒页面失败:", error?.message || error);
+            return false;
+        }
+    }
     async classifyNotReady(page, pageText) {
         const verificationRequired = /verify you are human|真人验证|验证您是真人|checking your browser|执行安全验证/i.test(pageText);
         if (verificationRequired) {
@@ -347,27 +425,65 @@ export class ChatGptAdapter {
         }
         return undefined;
     }
-    async checkImageUploadReady(page) {
+    /* 上传入口就绪判定。
+       历史 bug（2026-11-17 实测）：`.catch(() => true)` 把「读控件状态失败」直接当成
+       「入口被禁用」。createBlankChat() 导航到新对话后，React 尚未把旧页面替换完时
+       立刻调用本方法，isDisabled() 会命中过渡态节点而抛错/短暂返回 true，
+       于是每轮都在 CREATING_CHAT 后 3.6 秒内误报「入口被禁用」并 FAILED，
+       而人工/外部稍后去看控件其实完全可用（实测 4 个 input 全部 disabled=false）。
+       修复原则：
+         1) 只有「明确读到 disabled === true」才判禁用（真额度限制/页面限制）；
+         2) 控件不存在、读取抛错、读取超时 → 都属于「页面可能还没就绪」，短重试；
+         3) 重试耗尽仍不就绪 → 依旧 fail-closed 返回 ready:false，但 reason 要能区分
+            「真禁用」与「读取失败」，避免把用户引向错误的排查方向。
+       重试只在异常路径发生：正常页面第一次即返回 ready，不引入额外耗时。 */
+    async checkImageUploadReady(page, options = {}) {
         const targetPage = page ?? await this.requirePage();
-        const input = targetPage
-            // #upload-files is ChatGPT's generic file input.  It can accept an image
-            // selection without adding it to the composer, so it is not evidence that
-            // a product image can be attached to the current message.
-            .locator('input[data-testid="upload-photos-input"], input[aria-label="添加照片"], input[aria-label="Add photos"], input[type="file"][accept^="image/" i]:not(#upload-files):not([capture])')
-            .first();
-        if ((await input.count()) === 0) {
-            return {
-                ready: false,
-                reason: "找不到 ChatGPT 图片上传控件"
-            };
+        const retries = Number.isInteger(options.retries) && options.retries >= 0
+            ? options.retries
+            : 5;
+        const intervalMs = Number.isFinite(options.intervalMs) && options.intervalMs >= 0
+            ? options.intervalMs
+            : 400;
+        const selector = 'input[data-testid="upload-photos-input"], input[aria-label="添加照片"], input[aria-label="Add photos"], input[type="file"][accept^="image/" i]:not(#upload-files):not([capture])';
+        let lastReason = "找不到 ChatGPT 图片上传控件";
+        for (let attempt = 0; attempt <= retries; attempt += 1) {
+            const input = targetPage.locator(selector).first();
+            let count = -1;
+            try {
+                count = await this._withDeadline(input.count(), CDP_DOM_READ_TIMEOUT_MS, "读取图片上传控件数量");
+            }
+            catch {
+                count = -1;
+            }
+            if (count === 0) {
+                // 控件尚未渲染：导航后最常见，交给重试窗口覆盖
+                lastReason = "找不到 ChatGPT 图片上传控件（页面可能仍在加载）";
+            }
+            else if (count > 0) {
+                let disabled = null;
+                try {
+                    disabled = await this._withDeadline(input.isDisabled(), CDP_DOM_READ_TIMEOUT_MS, "读取图片上传控件禁用状态");
+                }
+                catch {
+                    // 读取失败 ≠ 禁用：多为导航/React 替换期间的瞬时异常
+                    disabled = null;
+                }
+                if (disabled === false) {
+                    return { ready: true };
+                }
+                lastReason = disabled === true
+                    ? "ChatGPT 的“添加照片和文件”入口当前被禁用，可能为附件额度限制或页面未恢复"
+                    : "读取 ChatGPT 图片上传控件状态失败（页面可能仍在加载）";
+            }
+            else {
+                lastReason = "读取 ChatGPT 图片上传控件失败（CDP 调用异常）";
+            }
+            if (attempt < retries && intervalMs > 0) {
+                await new Promise((resolve) => setTimeout(resolve, intervalMs));
+            }
         }
-        if (await input.isDisabled().catch(() => true)) {
-            return {
-                ready: false,
-                reason: "ChatGPT 的“添加照片和文件”入口当前被禁用，可能为附件额度限制或页面未恢复"
-            };
-        }
-        return { ready: true };
+        return { ready: false, reason: lastReason };
     }
     async clearComposerDraft(page = this.page) {
         if (!page || page.isClosed()) {
@@ -473,6 +589,18 @@ export class ChatGptAdapter {
             catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
                 console.warn(`[chatgpt] navigateWithRetry 第 ${attempt}/${maxAttempts} 次失败：${message}`);
+                /* composer 等待超时几乎总是「页面进入了写作/文档编辑器等异常视图」
+                   或「流式中断后 DOM 未恢复」。此类情况重试同一个页面没用，
+                   必须先 reload 让 React 重建对话视图，再进入下一轮等待。 */
+                if (/Timeout .* exceeded/i.test(message) && attempt < maxAttempts) {
+                    const badPage = await this.requirePage().catch(() => null);
+                    if (badPage) {
+                        console.warn("[chatgpt] composer 等待超时，重载页面后重试");
+                        await badPage.reload({ waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => { });
+                        await badPage.waitForTimeout(2_000);
+                        continue;
+                    }
+                }
                 if (attempt >= maxAttempts || !this.isTransientNavigationError(error)) {
                     throw error;
                 }
@@ -875,7 +1003,7 @@ export class ChatGptAdapter {
     // 同一对话内支持按任务切换：仅当对话 / 模型 / 推理档位任一不同才重新对齐，避免每次发送都反复开菜单。
     // desired: { model?, reasoning? } —— 不传则用全局 CHATGPT_MODEL / CHATGPT_REASONING。
     async _ensureLegacyComposerPill(page, desired) {
-        const modelTarget = (desired?.model || CHATGPT_MODEL || "GPT-5.6 Sol").toString().trim();
+        const modelTarget = (desired?.model || CHATGPT_MODEL).toString().trim();
         const reasonTarget = (desired?.reasoning || CHATGPT_REASONING || "高").toString().trim(); // 低 / 中 / 高
         try {
             const url = page.url();
@@ -1045,8 +1173,26 @@ export class ChatGptAdapter {
                 console.log(`[chatgpt] 模型/推理已符合「${before}」（候选 ${probeModel}），跳过切换（对话 ${convId}）`);
                 return;
             }
-            const modelRes = await this._alignChatGptModel(page, chain);
-            const reasonDone = await this._alignChatGptReasoning(page, reasonTarget);
+            let modelRes = await this._alignChatGptModel(page, chain);
+            let reasonDone = await this._alignChatGptReasoning(page, reasonTarget);
+            /* 2026-11-21 实测：**同一对话的第 2 次发送，模型弹层通常根本打不开**
+               （SEO 轮成功 → Listing 轮必挂 MODEL_MENU_UNOPENED；单独发一次则正常）。
+               不能直接判死：如果 composer 按钮自己已经写着目标模型+强度，目标状态本就满足，
+               弹菜单只是复核动作。给它 3 次读稳的机会，读到了就按已对齐处理。
+               注意只在「弹层打不开」这一种错误上放宽，别把真·模型不可用也放过。 */
+            if (!modelRes.ok && modelRes.error === "MODEL_MENU_UNOPENED") {
+                for (let attempt = 0; attempt < 3; attempt += 1) {
+                    const pillText = ((await trigger.textContent().catch(() => "")) || "").trim();
+                    const pillState = this._parseComposerPill(pillText, chain[0]);
+                    if (pillState.modelOk && pillState.reason === reasonTarget) {
+                        console.warn(`[chatgpt] 模型弹层未打开，但按钮已显示「${pillText}」→ 视为已对齐（第 ${attempt + 1} 次读稳）`);
+                        modelRes = { ok: true, model: chain[0], matchedText: pillText };
+                        reasonDone = true;
+                        break;
+                    }
+                    await page.waitForTimeout(400);
+                }
+            }
             await page.keyboard.press("Escape").catch(() => {});
             await page.waitForTimeout(300);
             // 结果以菜单内核实为准（模型项 aria-checked / 强度「第 N 项」）；
@@ -1136,38 +1282,60 @@ export class ChatGptAdapter {
         const s = (text || "").replace(/\s+/g, "");
         const tag = this._modelTag(modelTarget);
         const modelOk = this._numberTokenMatches(s, tag);
-        const reason = /即时/.test(s) ? "即时" : /中/.test(s) ? "中" : /高/.test(s) ? "高" : "";
+        /* 2026-11-21 实测：同一个按钮，中文界面显示「5.6 高」、英文界面显示「5.6 High」。
+           旧实现只认中文三档，英文界面一律解析成空 → 快判永远不成立 → 每次都去弹菜单，
+           而弹菜单在「同一对话第 2 次发送」时必然失败（MODEL_MENU_UNOPENED）。
+           这就是 SEO 轮成功、Listing 轮必挂的真因。这里补上英文档位并统一走 _normalizeReasoning。 */
+        const raw = /即时|instant|minimal|none|low/i.test(s) ? "即时"
+            : /中|standard|medium|mid/i.test(s) ? "中"
+                : /高|high/i.test(s) ? "高" : "";
+        const reason = raw ? this._normalizeReasoning(raw) : "";
         return { modelOk, reason, raw: s };
     }
 
     // 菜单是否已打开
+    /* 历史 bug（2026-11-17 实测）：页面常驻 20+ 个 [role="menu"] 占位节点（多为 display
+       但 0×0 的隐藏容器），真正弹开的模型菜单往往排在最后。原实现 querySelector 只取
+       第一个 → 永远命中隐藏节点 → 菜单明明打开了也判「未打开」（MODEL_MENU_UNOPENED）。
+       修复：遍历全部 role=menu，只要存在一个「有尺寸且未被 display/visibility 隐藏」的
+       才算打开。 */
     async _isModelMenuOpen(page) {
         return await page.evaluate(() => {
-            const m = document.querySelector('[role="menu"]');
-            if (!m) return false;
-            const r = m.getBoundingClientRect();
-            return r.width > 20 && r.height > 20;
+            const visible = Array.from(document.querySelectorAll('[role="menu"]')).some((m) => {
+                const r = m.getBoundingClientRect();
+                const cs = getComputedStyle(m);
+                return r.width > 20 && r.height > 20 && cs.display !== "none" && cs.visibility !== "hidden";
+            });
+            return visible;
         }).catch(() => false);
     }
 
-    // 首个匹配元素的中心点是否真能点到（未被叠加的强度视图遮挡）
+    // 首个可点击元素（未被叠加视图遮挡）——遍历全部候选，任一可点即 true。
+    // 旧实现只看第一个匹配，命中隐藏占位节点时会误报「不可点」。
     async _isHittable(page, selector) {
         return await page.evaluate((sel) => {
-            const el = document.querySelector(sel);
-            if (!el) return false;
-            const r = el.getBoundingClientRect();
-            if (r.width < 4 || r.height < 4) return false;
-            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-            if (!top) return false;
-            return top === el || el.contains(top);
+            const els = Array.from(document.querySelectorAll(sel));
+            return els.some((el) => {
+                const r = el.getBoundingClientRect();
+                if (r.width < 4 || r.height < 4) return false;
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                if (!top) return false;
+                return top === el || el.contains(top);
+            });
         }, selector).catch(() => false);
     }
 
     // 读菜单里当前的强度档位（菜单文案含「第 N 项，共 3 项」；N=1 即时 / 2 中 / 3 高）
     async _readReasoningFromMenu(page) {
         const t = await page.evaluate(() => {
-            const m = document.querySelector('[role="menu"]');
-            return m ? (m.textContent || "").trim() : "";
+            const visible = Array.from(document.querySelectorAll('[role="menu"]')).filter((m) => {
+                const r = m.getBoundingClientRect();
+                const cs = getComputedStyle(m);
+                return r.width > 20 && r.height > 20 && cs.display !== "none" && cs.visibility !== "hidden";
+            });
+            // 优先读含菜单项的那个可见容器，避免读到别的浮层
+            const target = visible.find((m) => m.querySelector('[role="menuitemradio"], [role="menuitem"]')) || visible[0];
+            return target ? (target.textContent || "").trim() : "";
         }).catch(() => "");
         const n = t.match(/第\s*(\d+)\s*项/);
         if (n) return ["即时", "中", "高"][Number(n[1]) - 1] || "";
@@ -1178,11 +1346,19 @@ export class ChatGptAdapter {
     }
 
     // 打开模型弹层；已在打开状态则复用
+    /* 2026-11-17：固定等 700ms 在「刚 reload / 重负载页面」上不够，菜单还没渲染完就判未打开
+       → MODEL_MENU_UNOPENED 硬失败。改为点击后轮询探测（最多 3 次点击 × 2.5s 等待）。 */
     async _openChatGptModelMenu(page) {
         if (await this._isModelMenuOpen(page)) return true;
-        await page.locator('button[aria-label="选择 ChatGPT 模型"]').first().click({ timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(700);
-        return await this._isModelMenuOpen(page);
+        const btn = page.locator('button[aria-label="选择 ChatGPT 模型"]').first();
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+            await btn.click({ timeout: 5_000 }).catch(() => { });
+            for (let i = 0; i < 5; i += 1) {
+                await page.waitForTimeout(500);
+                if (await this._isModelMenuOpen(page)) return true;
+            }
+        }
+        return false;
     }
 
     // 对齐模型（不涉及强度）：切到模型视图 → 按候选链选目标项 → 回读 aria-checked。
@@ -1618,6 +1794,26 @@ export class ChatGptAdapter {
             : () => false;
         const stoppedWithoutOutputGraceMs = options.stoppedWithoutOutputGraceMs ??
             STOPPED_WITHOUT_OUTPUT_GRACE_MS;
+        /* 停滞阈值按任务可配。默认 3 分钟针对「一提问就吐正文」的常规任务；
+           高强度推理 + 联网搜索的任务（如市场选款雷达）在思考/检索阶段本来就长时间
+           零正文输出，用 3 分钟会把正常长思考判成假死，反复打断导致必然失败。 */
+        const stallDetectMs = Number(options.stallDetectMs) > 0
+            ? Number(options.stallDetectMs)
+            : STALL_DETECT_MS;
+        const maxStallRetries = Number.isInteger(options.maxStallRetries) && options.maxStallRetries >= 0
+            ? options.maxStallRetries
+            : MAX_STALL_RETRIES;
+        /* 2026-11-17 实测的「总开关」bug：
+           ChatGPT 流式回复中断/卡住时，正文其实已经完整渲染，但前端没有把
+           「停止」按钮切回「发送」——页面上残留一个 36×36、visible 的
+           button[aria-label="停止"]。原完成条件要求 `!stopVisible`，
+           于是服务端永远不判定完成，一路空等到 22 分钟总超时才报失败。
+           这就是「任务反复中断」的最终机制：不是生成失败，是结束信号丢了。
+           对策：stop 仍在但回复文本已稳定足够久（默认 120s，短于 3 分钟停滞阈值）
+           → 认为生成本质已结束，采用现有内容，交给上层做完整性校验。 */
+        const stopStuckSettleMs = Number(options.stopStuckSettleMs) > 0
+            ? Number(options.stopStuckSettleMs)
+            : 120_000;
         // 只允许在指纹被 ChatGPT 折叠时，使用「本轮开始后新增」的 assistant 回复兜底。
         // 绝不能把上一阶段最后一条回复误认作本阶段结果。
         const initialSequence = await this.readMessageSequence(page)
@@ -1633,6 +1829,10 @@ export class ChatGptAdapter {
         // ① 停滞探测状态
         let lastAssistantLen = 0;
         let lastGrowthAt = startedAt;
+        let lastActivityLen = 0;
+        /* 最近一次读到的本轮状态（in_progress / complete / null），用于在两次文本轮询
+           之间保持「是否仍在生成」的判断不抖动。 */
+        let lastTurnState = null;
         let generationObserved = false;
         let stallRetries = 0;
         // ② 健康检查状态
@@ -1640,6 +1840,9 @@ export class ChatGptAdapter {
         let lastResponseText = "";
         let lastTextCheck = 0;
         let stoppedWithoutOutputSince;
+        /* 「停止」按钮残留时的收敛状态：文本 + 起始时间 */
+        let stopStuckText = "";
+        let stopStuckSince;
         const TEXT_POLL_MS = 25_000;
         try {
             while (Date.now() - startedAt < RESPONSE_WAIT_MS) {
@@ -1656,8 +1859,18 @@ export class ChatGptAdapter {
             // 避免长对话每 2s 全量序列化文本导致主线程持续繁忙、ChatGPT 左侧栏抖动/页面卡死。
             // 仅当生成疑似结束（stop 不可见）或到点时才读取一次消息文本。
             let responseText = "";
+            let turnState = lastTurnState;
             if (!stopVisible || Date.now() - lastTextCheck > TEXT_POLL_MS) {
                 lastTextCheck = Date.now();
+                turnState = await this.latestTurnState(page);
+                lastTurnState = turnState;
+                /* 思考阶段 assistant 块可能还不存在，只靠它判增长会误判停滞。
+                   用「整个最新一轮」的文本长度做活跃信号：思考过程在涨也算活着。 */
+                const activityLen = await this.latestTurnActivityLen(page);
+                if (activityLen > lastActivityLen) {
+                    lastActivityLen = activityLen;
+                    lastGrowthAt = Date.now();
+                }
                 const sequence = await this.readMessageSequence(page);
                 let matchedIndex = -1;
                 for (let index = sequence.length - 1; index >= 0; index -= 1) {
@@ -1686,9 +1899,12 @@ export class ChatGptAdapter {
             }
             if (responseText.length > 0)
                 generationObserved = true;
+            /* 是否仍在生成：按钮不可靠（实测生成期 offsetWidth=0），本轮状态才是权威信号。
+               只要 turn 仍是 in_progress，就说明页面还在干活，不能用「按钮不见了」判死。 */
+            const generating = stopVisible || turnState === "in_progress";
             // ChatGPT 已显示「已停止思考」时，Stop 按钮会消失。如果当前阶段仍无任何
             // assistant 回复，继续等待到 22 分钟没有意义，也会阻塞暂停和断点恢复。
-            if (!stopVisible && !responseText) {
+            if (!generating && !responseText) {
                 stoppedWithoutOutputSince ??= Date.now();
                 if (Date.now() - stoppedWithoutOutputSince >= stoppedWithoutOutputGraceMs) {
                     const error = new Error(`ChatGPT 已停止思考但未返回回复：${fingerprint}`);
@@ -1711,11 +1927,42 @@ export class ChatGptAdapter {
             // ① 生成停滞检测：stop 仍可见，但回复文本长时间零增长（包括“已开始生成、
             // 却一个字符都没有返回”的页面假死）→ 自动点停止并重发。旧条件要求先读到
             // 一段回复，零输出卡死会一直等到总超时，后台自然无法回传任何结果。
-            if (stopVisible && Date.now() - lastGrowthAt > STALL_DETECT_MS) {
+            /* 先处理「正文已完整、但停止按钮没切回」的假生成态：
+               文本稳定够久就直接收下，不能让它把整个阶段拖到总超时。
+               ⚠️ 但本轮状态若明确还是 in_progress，说明页面自己都说"我在干活"，
+               此时正文不动只可能是模型在长思考/长表格的批间停顿——不是结束。
+               2026-11-21 实测：Listing 写到 1,702 字后静默 2 分钟（仍在生成），
+               被这条 120s 兜底提前收下，整份交付截断在 Step 0 的属性表中间。
+               所以加 `turnState !== "in_progress"` 前置条件：这条兜底只负责
+               「状态已结束、按钮卡住」，不负责「正文不动了就当结束」。
+               状态读不到（null，旧版页面没有该属性）时仍保留原兜底行为。 */
+            if (responseText && generating && turnState !== "in_progress") {
+                if (responseText !== stopStuckText) {
+                    stopStuckText = responseText;
+                    stopStuckSince = Date.now();
+                }
+                else if (stopStuckSince && Date.now() - stopStuckSince >= stopStuckSettleMs) {
+                    console.warn(`[chatgpt] 按钮未切回但本轮状态已结束，正文稳定 ${Math.round(stopStuckSettleMs / 1000)}s，采用现有内容：${fingerprint}`);
+                    return responseText;
+                }
+            }
+            else {
+                stopStuckSince = undefined;
+                stopStuckText = "";
+            }
+            /* 静默阈值：本轮状态仍是 in_progress 时，模型可能长时间不输出任何可见步骤。
+               2026-11-21 实测：一次 4m41s 的生成里出现过 >3 分钟纯静默（innerText 长度不变），
+               默认 3 分钟停滞阈值在这种任务上必然误杀；误杀后走"停止 + 重发"分支，
+               而重发本身会撞 MODEL_MENU_UNOPENED，整段直接失败。
+               所以 in_progress 期间放宽到 8 分钟，只在彻底没动静时才动手。 */
+            const silenceStallMs = turnState === "in_progress"
+                ? Math.max(stallDetectMs, 8 * 60_000)
+                : stallDetectMs;
+            if (generating && Date.now() - lastGrowthAt > silenceStallMs) {
                 stallRetries += 1;
-                if (stallRetries > MAX_STALL_RETRIES || !this._lastPrompt) {
+                if (stallRetries > maxStallRetries || !this._lastPrompt) {
                     await this.clickStopSafely(page);
-                    throw new Error(`ChatGPT 回复生成停滞（连续 ${(STALL_DETECT_MS / 60000) | 0} 分钟无新内容），已重试 ${MAX_STALL_RETRIES} 次仍无进展，本阶段失败：${fingerprint}`);
+                    throw new Error(`ChatGPT 回复生成停滞（连续 ${Math.round(silenceStallMs / 60000)} 分钟无新内容），已重试 ${maxStallRetries} 次仍无进展，本阶段失败：${fingerprint}`);
                 }
                 console.warn(`[chatgpt] 检测到生成停滞，自动点停止并重发（第 ${stallRetries} 次）：${fingerprint}`);
                 await this.clickStopSafely(page);
@@ -1729,13 +1976,14 @@ export class ChatGptAdapter {
                 // 重置停滞跟踪，进入新一轮等待
                 lastAssistantLen = 0;
                 lastGrowthAt = Date.now();
+                lastActivityLen = 0;
                 generationObserved = false;
                 stableText = "";
                 stableSince = undefined;
                 await page.waitForTimeout(1_000);
                 continue;
             }
-            if (responseText && !stopVisible) {
+            if (responseText && !generating) {
                 if (responseText !== stableText) {
                     stableText = responseText;
                     stableSince = Date.now();
@@ -1747,8 +1995,8 @@ export class ChatGptAdapter {
             else {
                 stableSince = undefined;
             }
-            // 记录回复文本增长，用于停滞探测（仅 stop 可见（生成中）时累计）
-            if (stopVisible && responseText.length > lastAssistantLen) {
+            // 记录回复文本增长，用于停滞探测（仅生成中累计）
+            if (generating && responseText.length > lastAssistantLen) {
                 lastAssistantLen = responseText.length;
                 lastGrowthAt = Date.now();
             }
@@ -1768,7 +2016,19 @@ export class ChatGptAdapter {
         try {
             const result = await Promise.race([
                 page.evaluate(async ({ value, chunk, maxAttempts, sel }) => {
-                    const editor = document.querySelector(sel);
+                    /* 选择器是多条备选拼起来的，document.querySelector 返回的是**文档顺序第一个**命中。
+                       实测（2026-11-21）：同一对话发出第 1 条消息后，页面会多出一个 0×0 的隐藏
+                       contenteditable，它排在真 composer 前面 → 写进隐藏元素 → 真 composer 永远是空的
+                       → 「发送按钮未在 30 秒内就绪」。所以必须优先取**有渲染尺寸**的那个。 */
+                    const pickEditor = (selector) => {
+                        const all = [...document.querySelectorAll(selector)];
+                        const visible = all.find((el) => {
+                            const r = el.getBoundingClientRect();
+                            return r.width > 0 && r.height > 0;
+                        });
+                        return visible || all[0] || null;
+                    };
+                    const editor = pickEditor(sel);
                     if (!editor) {
                         return { written: false, submitted: false, reason: "找不到 ChatGPT 编辑器" };
                     }
@@ -2012,9 +2272,11 @@ export class ChatGptAdapter {
             "--no-first-run",
             "--no-default-browser-check",
             "--start-maximized",
-            // 性能优化：降低 GPU/后台网络/扩展对主线程的争抢，缓解长对话卡顿
+            // 性能优化：降低 GPU/后台网络对主线程的争抢，缓解长对话卡顿
             "--disable-gpu",
-            "--disable-extensions",
+            // 2026-12-05：移除 --disable-extensions。该参数会整体关掉扩展子系统，
+            // Chrome 应用商店随之提示「未启用安装功能」，1688 官方采购助手（以图搜货）
+            // 等业务扩展既装不上也用不了。业务需要扩展，性能让位于功能。
             "--disable-background-networking",
             "--disable-features=Translate,BackForwardCache,OptimizationHints",
             "--disable-background-timer-throttling",
@@ -2066,11 +2328,24 @@ export class ChatGptAdapter {
         const stop = this.stopButton(page);
         const send = this._sendButtonStrict(page);
         const deadline = Date.now() + timeoutMs;
+        const halfPoint = deadline - timeoutMs / 2;
+        let stopCleared = false;
         let lastDiag = "";
         while (Date.now() < deadline) {
             const stopVisible = await this._withDeadline(stop.isVisible().catch(() => false), CDP_DOM_READ_TIMEOUT_MS, "读取 stop 按钮");
             const sendVisible = await this._withDeadline(send.isVisible().catch(() => false), CDP_DOM_READ_TIMEOUT_MS, "读取发送按钮");
             if (sendVisible && !stopVisible) return; // 可发
+            /* 2026-11-17 实测：上一阶段回复其实已经提取完成，但 ChatGPT 前端把
+               「停止」按钮多留了一阵（残留生成态），于是下一阶段的发送永远等不到
+               「可发送状态」，180s 后整轮 FAILED。
+               策略：等待过半仍见 stop，主动点一次停止清掉残留，再继续等。 */
+            if (stopVisible && !stopCleared && Date.now() > halfPoint) {
+                console.warn(`[chatgpt] waitForSendReady：已等待 ${Math.round((timeoutMs - (deadline - Date.now())) / 1000)}s 仍见 stop，主动点停止清残留`);
+                await this.clickStopSafely(page).catch(() => { });
+                stopCleared = true;
+                await page.waitForTimeout(1_500);
+                continue;
+            }
             // stop 还在 → 抓诊断
             if (stopVisible) {
                 lastDiag = `stop-button 仍可见（ChatGPT 仍在生成中），已等待 ${Math.round((timeoutMs - (deadline - Date.now())) / 1000)}s`;
@@ -2250,8 +2525,9 @@ export class ChatGptAdapter {
     // 助手侧只有 sr-only 的 H4[data-conversation-role=assistant]，正文在其祖父容器。
     // 因此不能再用单一选择器读写，改为逐轮解析：用户取气泡文本，助手取祖父块并剥掉「ChatGPT 说：」。
     async messageSequenceFromTurns(page) {
-        return page.evaluate(() => {
-            const turns = [...document.querySelectorAll("[data-talvt-turn-state], [data-chatgpt-agent-turn-start]")];
+        try {
+            return await page.evaluate(() => {
+                const turns = [...document.querySelectorAll("[data-talvt-turn-state], [data-chatgpt-agent-turn-start]")];
             const seen = new Set();
             const out = [];
             const clean = (text) =>
@@ -2259,6 +2535,12 @@ export class ChatGptAdapter {
                     .replace(/^\s*(你说|You said)\s*[:：]\s*/i, "")
                     .replace(/^\s*(ChatGPT)\s*(说|said)\s*[:：]\s*/i, "")
                     .trim();
+            /* 生成期的助手块里只有分析步骤标签（「已分析」「规划文案组件」「思考了 4m 41s」），
+               没有正文。这类文本会被上层当成「已有回复」从而判定零增长/给出假结果，
+               必须在这里剥掉：去掉噪声后不足 20 字符就当没有正文。 */
+            const ACTIVITY_NOISE = /已分析|分析输出\s*\d*|规划文案组件[^\n]*|正在思考|已停止思考|思考了\s*[\d.]+\s*[smh]|显示更多/g;
+            const isNoiseOnly = (text) =>
+                String(text || "").replace(ACTIVITY_NOISE, "").replace(/\s+/g, "").length < 20;
             for (const turn of turns) {
                 if (seen.has(turn))
                     continue;
@@ -2273,22 +2555,138 @@ export class ChatGptAdapter {
                 if (label) {
                     const block = label.parentElement?.parentElement ?? label.parentElement;
                     const text = clean(block?.innerText);
-                    if (text)
+                    if (text && !isNoiseOnly(text))
                         out.push({ role: "assistant", text });
                 }
             }
-            return out;
-        });
+                return out;
+            });
+        }
+        catch {
+            /* 页面不可读时返回空序列，由上层按「没读到」处理，不能把异常抛进等待循环。 */
+            return [];
+        }
+    }
+    /* 2026-11 新版 UI 回归：助手侧角色属性仍挂在 sr-only 的 <h4>「ChatGPT 说：」上，
+       属性还在、正文不在（正文在它的父容器）。旧判定只看「元素是否存在」，
+       于是 legacy 路径永远命中，读到恒定的 10 字符标签 → 回复判定「零增长」
+       → 每 8 分钟被判一次生成停滞，把正常生成反复打断。
+       实测代价：市场选款雷达 3 次手动 + 1 次定时全部因此失败。
+       判定必须看「有没有实质内容」，不是「属性存不存在」。 */
+    /* 「整个最新一轮」的文本长度（含思考过程 / 步骤列表）。
+       高强度推理模型在吐正文之前，assistant 消息块可能还不存在，只有思考态在增长。
+       只用 assistant 块判增长会把「正在认真思考」判成「页面假死」。 */
+    /* 本轮生成状态：in_progress / complete / null（无 turn 容器时）。
+       2026-11-21 新增。旧代码靠「停止按钮是否可见」判断是否还在生成，但新版 UI
+       生成期该按钮 offsetWidth=0，isVisible 恒 false，导致长思考任务被 60s 误杀。 */
+    async latestTurnState(page) {
+        /* try/catch 而不是 .catch()：page.evaluate 缺失时是同步 TypeError，
+           在 .catch 挂上之前就抛了，会把「等待回复」的整条链路炸掉（chatgpt-wait 用例已覆盖）。 */
+        try {
+            return await page.evaluate(() => {
+                const turns = [...document.querySelectorAll("[data-talvt-turn-state]")];
+                const last = turns[turns.length - 1];
+                return last ? last.getAttribute("data-talvt-turn-state") : null;
+            });
+        }
+        catch {
+            return null;
+        }
+    }
+    async latestTurnActivityLen(page) {
+        /* 同 latestTurnState：page.evaluate 缺失/被替换时是同步 TypeError，
+           .catch() 挂不上，会把整个等待循环炸掉（chatgpt-wait 第 5 条用例因此一直是红的）。 */
+        try {
+            return await page.evaluate(() => {
+                const turns = [...document.querySelectorAll("[data-talvt-turn-state], [data-chatgpt-agent-turn-start]")];
+                const last = turns[turns.length - 1];
+                if (!last)
+                    return 0;
+                return (last.innerText || "").length;
+            });
+        }
+        catch {
+            return 0;
+        }
+    }
+    async legacySequenceUsable(page) {
+        try {
+            return await page.evaluate(() => {
+                const nodes = Array.from(document.querySelectorAll('[data-message-author-role="user"], [data-message-author-role="assistant"]'));
+                return nodes.some((el) => {
+                    /* 先按类名快速排除 sr-only 角色标签，避免对每条消息调 innerText（长对话很慢） */
+                    if (String(el.className || "").includes("sr-only"))
+                        return false;
+                    return (el.innerText || "").trim().length > 0;
+                });
+            });
+        }
+        catch {
+            return false;
+        }
+    }
+    /* 页面级兜底读取（2026-11-17 实测新增）。
+       现象：ChatGPT 把含 <<<IMAGE_XX_PROMPT_START>>> 的长内容渲染进代码块
+       （div.CodeBlock / code.whitespace-pre），而 [data-message-author-role="assistant"]
+       这类节点现在是 sr-only（只含「ChatGPT 说：」10 个字符）。
+       于是 innerText 只能读到 10 字符，正文完全读不到；流式中断（页面显示
+       「连接已中断，正在等待完整答复」）后尤其明显：内容其实已经生成、也在
+       main 里，但服务端反复读到空 → 一直等到 22 分钟总超时才失败。
+       兜底策略：取 main.innerText 中「最后一个『你说：』之后」的片段，并裁掉尾部 UI 噪声。
+       调用方必须再用长度阈值（本实现取 200）判断是否真的读到了正文，
+       否则会把上一轮回复误当成本轮结果。 */
+    async readMainFallbackText(page) {
+        try {
+            const target = page ?? (await this.requirePage());
+            return await target.evaluate(() => {
+            const main = document.querySelector("main");
+            if (!main) return "";
+            const t = main.innerText || "";
+            const ASSIST = "ChatGPT 说：";
+            const USER = "你说：";
+            const idxAssistant = t.lastIndexOf(ASSIST);
+            const idxUser = t.lastIndexOf(USER);
+            /* 硬要求：必须存在「ChatGPT 说：」标记，且它排在最后一个「你说：」之后，
+               才算本轮有 assistant 回复。否则 main 区里只有用户 Prompt 本身，
+               直接返回会把自己的 Prompt 误当成本轮结果（实测：新对话首次识别时
+               兜底读到 2291 字符＝识别 Prompt 自身，差点被当成 MVP1 产物）。 */
+            if (idxAssistant < 0) return "";
+            if (idxUser >= 0 && idxAssistant < idxUser) return "";
+            const seg = t.slice(idxAssistant + ASSIST.length);
+            const cut = seg.search(/最新一条回复|ChatGPT 可能会出错|思考强度/);
+            return (cut > 0 ? seg.slice(0, cut) : seg).trim();
+            });
+        }
+        catch {
+            return "";
+        }
     }
     async readMessageSequence(page) {
-        const legacyPresent = await page
-            .locator('[data-message-author-role="user"], [data-message-author-role="assistant"]')
-            .count()
-            .catch(() => 0);
-        if (legacyPresent > 0) {
-            return this.messageSequence(page.locator(MSG_ALL_SELECTOR));
+        /* 旧路径/turns 路径都可能"有节点但 assistant 文本为空"（sr-only 节点），
+           所以不能只判 length，要看是否真的读到了 assistant 正文。 */
+        const usable = (seq) => Boolean(seq && seq.length &&
+            seq.some((m) => m.role === "assistant" && (m.text || "").trim().length > 100));
+        if (await this.legacySequenceUsable(page)) {
+            const legacy = await this.messageSequence(page.locator(MSG_ALL_SELECTOR));
+            if (usable(legacy))
+                return legacy;
         }
-        return this.messageSequenceFromTurns(page);
+        const turns = await this.messageSequenceFromTurns(page);
+        if (usable(turns))
+            return turns;
+        const legacy = await this.messageSequence(page.locator(MSG_ALL_SELECTOR));
+        if (usable(legacy))
+            return legacy;
+        /* 兜底：assistant 节点是 sr-only，正文在 main 的代码块里 → 页面级读取。
+           只有读到足够长的正文（>200）才采用，避免把上一轮回复当本轮结果。 */
+        const fallback = await this.readMainFallbackText(page);
+        if (fallback.length > 200) {
+            const users = (turns || legacy || []).filter((m) => m.role === "user");
+            console.warn(`[chatgpt] readMessageSequence 兜底：assistant 节点无正文，改用 main 区文本（${fallback.length} 字符）`);
+            return [...users, { role: "assistant", text: fallback }];
+        }
+        /* 两条路径都空时退回 legacy，保留旧行为，不制造新的静默失败 */
+        return turns || legacy || [];
     }
     assistantResponseAfter(sequence, userIndex) {
         const texts = sequence

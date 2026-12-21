@@ -30,6 +30,9 @@ export const OPERATION_ACTIONS_FILE = path.join(PROJECT_ROOT, "operation-actions
 export const OPERATION_RULES_FILE = path.join(PROJECT_ROOT, "operation-rules.json");
 export const DATA_COLLECTION_TASKS_FILE = path.join(PROJECT_ROOT, "data-collection-tasks.json");
 export const DAILY_WAITING_ITEMS_FILE = path.join(PROJECT_ROOT, "daily-waiting-items.json");
+/* 例行任务板：任务定义 + 执行记录。运行态数据，落 PROJECT_ROOT 根（与 daily-waiting-items.json 同级）。
+   只存「什么时候该跑、跑了没、结果是什么」，不存业务产物本身。 */
+export const ROUTINE_TASKS_FILE = path.join(PROJECT_ROOT, "routine-tasks.json");
 export const OPERATORS_FILE = path.join(PROJECT_ROOT, "operators.json");
 export const HIDDEN_DATA_DIR = path.join(USER_DATA_DIR, "data");
 export const PRODUCT_VISUAL_ASSETS_DIR = path.join(HIDDEN_DATA_DIR, "product-visual-assets");
@@ -114,18 +117,19 @@ export const PORT = Number(process.env.PORT ?? 3000);
 export const HOST = process.env.HOST ?? "0.0.0.0";
 export const CHATGPT_URL = "https://chatgpt.com/";
 // ChatGPT 对话模型与推理档位：适配器每次发送前自动对齐到该值（环境变量可覆盖）。
-// - CHATGPT_MODEL：模型名子串，如 "GPT-5.6 Sol"（大小写/空格不敏感，按包含匹配）
+// 2026-12-06 Lance 硬要求：以后一律 GPT-6.2 + 高推理，不再回退旧型号。
+// - CHATGPT_MODEL：完整模型名（菜单文本精确匹配优先），当前锁定 "GPT-6.2"
 // - CHATGPT_REASONING：推理档位，取值 低 / 中 / 高（默认「高」，确保 10 张图 Prompt Pack 一次性完整输出；中/低档 ChatGPT 倾向只给大纲）
-export const CHATGPT_MODEL = process.env.CHATGPT_MODEL || "GPT-5.6 Sol";
+export const CHATGPT_MODEL = process.env.CHATGPT_MODEL || "GPT-6.2";
 export const CHATGPT_REASONING = process.env.CHATGPT_REASONING || "高";
 
 // ── 模型候选链（2026-10-26 增补，OS_UPGRADE_PLAN D1=C）──────────────────────
-// 按序尝试，取第一个能在菜单里精确命中的候选。默认「优先 5.6 Sol，缺失自动落 6 Sol」，
-// 这样官方下架 5.6 当天不会静默跑在旧模型上，而是自动切到 6 Sol 并留日志。
-// 每个候选必须是**完整模型名**（带变体）。只写 "GPT-6" 会被解析为 "GPT-6 Sol"；
-// 若该补全仍不存在则判为不可用，不做模糊包含匹配。
+// 按序尝试，取第一个能在菜单里精确命中的候选。
+// 2026-12-06：Lance 要求全程锁 GPT-6.2，候选链只保留一项；缺失即 MODEL_UNAVAILABLE 硬失败，
+// 不再静默降级到 5.6 Sol / 6 Sol 等旧模型。
+// 每个候选必须是**完整模型名**（带变体），不做模糊包含匹配。
 export const CHATGPT_MODEL_CHAIN = (process.env.CHATGPT_MODEL_CHAIN
-  || `${CHATGPT_MODEL},GPT-6 Sol`)
+  || `${CHATGPT_MODEL}`)
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
@@ -139,7 +143,7 @@ export const CHATGPT_MODEL_STRICT = process.env.CHATGPT_MODEL_STRICT !== "0";
 export const CHATGPT_MODEL_FAST = process.env.CHATGPT_MODEL_FAST || "智能极速";
 export const CHATGPT_REASONING_FAST = process.env.CHATGPT_REASONING_FAST || "低";
 // 每个 Listing 任务的模型档位（由 automation-service 按调用点透传）。
-// 2026-10-24 Lance 明确要求：上品流程全程锁「GPT-5.6 Sol + 高推理」，不再按阶段降档。
+// 2026-12-06 Lance 明确要求：上品流程全程锁「GPT-6.2 + 高推理」，不再按阶段降档。
 // 早期为省时间做过分档（identify/research/seo=中、image=低、factsBridge=快模型），
 // 实测代价更大：中/低档 ChatGPT 倾向只给大纲、漏项（视觉元素统计/作图 Prompt Pack 尤其明显），
 // 返工成本远高于推理耗时；factsBridge 走快模型时结构化字段缺项率也偏高。
@@ -602,19 +606,19 @@ export const PLANNING_COMPLETION_PROMPT = `# 视觉规划自动补全指令
 
 无法确认的信息标记为“不确定 / 待人工确认”，不得编造，也不得因此停止。
 
-请现在直接输出完整的：
-A. 产品视觉情报报告
-B. 10 张高转化主图视觉动线规划表
-C. Single Image Prompt Pack
+上一轮已输出的内容一律不要重复。请只补全**尚未输出**的 Image 区块：
 
-必须完整输出从：
-<<<IMAGE_01_PROMPT_START>>>
-到：
-<<<IMAGE_10_PROMPT_END>>>
-的全部 20 个固定边界标记。
+- 从下一个未完成的 Image 编号开始，逐个输出完整 Prompt，直到 Image 10 为止。
+- 每批最多输出 5 个 Image Prompt；若剩余超过 5 个，写满 5 个后立即停止，等待「继续」。
+- 已经输出过的 Image（例如 01–05）不要再写一遍，也不要重新输出 A/B 报告。
 
-每个区块必须包含完整、可直接执行的单图 Prompt。
-不要输出解释，不要再次询问，不要等待人工确认，不要输出"我将在下一条消息继续"等预告，当前不要直接生成图片。`;
+输出格式必须保持固定边界：
+
+<<<IMAGE_XX_PROMPT_START>>>
+（完整英文单图 Prompt，≥ 50 字符）
+<<<IMAGE_XX_PROMPT_END>>>
+
+不允许只写空标记或占位。不要输出解释，不要再次询问，不要等待人工确认，当前不要直接生成图片。`;
 export const STORYBOARD_GATE_PROMPT = `# STORYBOARD_GATE_PROMPT
 
 你现在只做 Listing 生图前的 Storyboard Gate。
