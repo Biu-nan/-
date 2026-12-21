@@ -239,28 +239,38 @@ async function openRealtimeTab(page, cfg, log, channelId) {
   await sleep(inv.pageReadyMs || 18000);
 
   const title = await page.title();
-  if (!/库存/.test(title)) {
+  if (!/库存|Inventory/i.test(title)) {
     return { ok: false, reason: `页面标题异常「${title}」，可能无权限或路由变更` };
   }
 
+  // 2026-11-06：400370 库存页被速卖通升级为英文 UI（"Real-time Inventory details"），
+  // 416488 仍为中文 → 标签点击改为中英文候选依次尝试
+  // 2026-11-27：新灰度把页签改为小写 "Real-time inventory details"（大写 I 版精确匹配不到；
+  // text= 子串回退会命中顶部升级公告横幅里的同名词导致假切换、rowCount=0）。
+  // 小写版本放最前，getByText exact 只会命中真页签。
+  const tabCandidates = ['Real-time inventory details', inv.tabName, 'Real-time Inventory details'].filter(Boolean);
   let switched = false;
-  for (const tryClick of [
-    () => page.getByText(inv.tabName, { exact: true }).first().click({ timeout: 8000 }),
-    () => page.locator(`text=${inv.tabName}`).first().click({ timeout: 8000 }),
-  ]) {
-    try {
-      await tryClick();
-      switched = true;
-      break;
-    } catch (e) {
-      /* 换下一种 */
+  let switchedTab = '';
+  outer: for (const tabText of tabCandidates) {
+    for (const tryClick of [
+      () => page.getByText(tabText, { exact: true }).first().click({ timeout: 8000 }),
+      () => page.locator(`text=${tabText}`).first().click({ timeout: 8000 }),
+    ]) {
+      try {
+        await tryClick();
+        switched = true;
+        switchedTab = tabText;
+        break outer;
+      } catch (e) {
+        /* 换下一种 */
+      }
     }
   }
   if (switched) {
-    log.info('已切换到「' + inv.tabName + '」');
+    log.info('已切换到「' + switchedTab + '」');
     await sleep(15000);
   } else {
-    log.warn('未点到「' + inv.tabName + '」标签，按默认标签继续');
+    log.warn('未点到「' + tabCandidates.join('/') + '」标签，按默认标签继续');
   }
 
   const meta = await page.evaluate(() => {
@@ -296,39 +306,63 @@ async function clickByText(page, text, scopeSel) {
   return false;
 }
 
-// 把 Fusion 下拉菜单里的选项 dump 出来（诊断 + 兜底定位用）
+// 把导出下拉菜单里的选项 dump 出来（诊断 + 兜底定位用）
+// 2026-11-06：英文新版页面下拉可能不再是 Fusion .next-menu -> 逐级放宽选择器
 async function dumpExportMenu(page) {
   return page.evaluate(() => {
-    const menus = Array.from(document.querySelectorAll('.next-overlay-wrapper.opened .next-menu, [role=listbox].next-menu'));
-    const menu = menus[menus.length - 1];
-    if (!menu) return null;
-    return Array.from(menu.querySelectorAll('li')).map((li, i) => ({
-      i,
-      cls: (li.className || '').toString().slice(0, 60),
-      title: li.getAttribute('title'),
-      text: (li.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 46),
-    }));
+    const sels = [
+      '.next-overlay-wrapper.opened .next-menu',
+      '[role=listbox].next-menu',
+      '.next-overlay-wrapper .next-menu',
+      '.next-menu',
+      '[role="menu"]',
+      '[role="listbox"]',
+      '[class*="menu"] [class*="item"]',
+    ];
+    for (const s of sels) {
+      const els = Array.from(document.querySelectorAll(s));
+      const menu = els[els.length - 1];
+      if (!menu) continue;
+      const items = Array.from(menu.querySelectorAll('li'));
+      if (!items.length) continue;
+      return items.map((li, i) => ({
+        i,
+        sel: s,
+        cls: (li.className || '').toString().slice(0, 60),
+        title: li.getAttribute('title'),
+        text: (li.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 46),
+      }));
+    }
+    return null;
   });
 }
 
 // 选中「品仓维度 -> 所有数据」：xpath 精确定位，失败则按序索引兜底
+// 2026-11-06：英文 UI 分组名未知（候选 try），全部未命中时靠索引兜底（语言无关）
 async function pickReplenishScope(page, cfg, log) {
-  const dim = cfg.inventory.exportDimension;
+  const dimCandidates = [
+    cfg.inventory.exportDimension,
+    // 2026-11-27：新灰度英文分组名 title 精确为 "Product-Warehouse Dimension"（大小写敏感）
+    'Product-Warehouse Dimension',
+    'Product-warehouse dimension',
+    'SKU-warehouse dimension',
+  ].filter(Boolean);
 
-  const xp =
-    `//li[contains(@class,"next-menu-group-label") and normalize-space(@title)="${dim}"]` +
-    `/following-sibling::*[1]//li[contains(@class,"next-menu-item")][1]`;
-  try {
-    const target = page.locator('xpath=' + xp).first();
-    if ((await target.count()) > 0) {
+  for (const dim of dimCandidates) {
+    const xp =
+      `//li[contains(@class,"next-menu-group-label") and normalize-space(@title)="${dim}"]` +
+      `/following-sibling::*[1]//li[contains(@class,"next-menu-item")][1]`;
+    try {
+      const target = page.locator('xpath=' + xp).first();
+      if ((await target.count()) === 0) continue;
       await target.click({ timeout: 8000 });
       log.info(`已选择「${dim} -> 所有数据」（xpath 精确定位）`);
       return { ok: true, strategy: 'xpath' };
+    } catch (e) {
+      log.warn(`xpath 定位失败(${dim}): ` + e.message.slice(0, 90));
     }
-    log.warn('xpath 未命中菜单项');
-  } catch (e) {
-    log.warn('xpath 定位失败: ' + e.message.slice(0, 90));
   }
+  log.warn('xpath 未命中菜单项（候选: ' + dimCandidates.join('/') + '）');
 
   // 兜底：菜单项按序为 [品维度-所有, 品维度-非零, 品仓维度-所有, 品仓维度-非零] -> 取 index 2
   try {
@@ -351,6 +385,8 @@ async function pickReplenishScope(page, cfg, log) {
 async function fetchFromMessageCenter(page, cfg, log, dlRef) {
   const inv = cfg.inventory;
   const kw = inv.exportMessageKeyword || '实时库存数据';
+  // 2026-11-06：英文 UI 的导出记录标题可能是英文 -> 关键词扩展 + 取最新一条兜底
+  const kwRe = new RegExp(kw + '|Real[-\\s]?Time\\s+Inventory', 'i');
   const deadline = Date.now() + (inv.downloadTimeoutMs || 300000);
   let attempt = 0;
   let lastReason = '消息中心未出现导出记录';
@@ -358,7 +394,11 @@ async function fetchFromMessageCenter(page, cfg, log, dlRef) {
     if (dlRef.value) return { ok: true };
     attempt++;
     try {
-      const item = page.locator('.s-file-item', { hasText: kw }).first();
+      let item = page.locator('.s-file-item', { hasText: kwRe }).first();
+      if ((await item.count()) === 0) {
+        // 兜底：中英文关键词都没命中时，取消息中心最新一条导出记录
+        item = page.locator('.s-file-item').first();
+      }
       if ((await item.count()) === 0) {
         lastReason = '消息中心暂无「' + kw + '」记录';
       } else {
@@ -384,27 +424,103 @@ async function fetchFromMessageCenter(page, cfg, log, dlRef) {
 async function exportInventory(page, cfg, log, rawDir) {
   const inv = cfg.inventory;
 
-  if (!(await clickByText(page, inv.exportButton))) {
-    return { ok: false, reason: '未找到「' + inv.exportButton + '」按钮' };
+  // 2026-11-06：英文 UI 按钮为 "Export data"，中英文候选依次尝试
+  const exportBtnCandidates = [inv.exportButton, 'Export data'].filter(Boolean);
+  let btnClicked = null;
+  for (const t of exportBtnCandidates) {
+    if (await clickByText(page, t)) {
+      btnClicked = t;
+      break;
+    }
   }
-  log.info('已点击「' + inv.exportButton + '」，等待下拉菜单');
-  await sleep(inv.dialogWaitMs || 4000);
+  if (!btnClicked) {
+    return { ok: false, reason: '未找到「' + exportBtnCandidates.join('/') + '」按钮' };
+  }
+  log.info('已点击「' + btnClicked + '」，等待下拉菜单');
 
-  const menu = await dumpExportMenu(page);
+  // 轮询等菜单出现（最多 ~15s），而不是一次性 sleep
+  let menu = null;
+  const menuDeadline = Date.now() + 15000;
+  while (Date.now() < menuDeadline) {
+    menu = await dumpExportMenu(page);
+    if (menu && menu.length) break;
+    await sleep(1500);
+  }
+  if (!menu || !menu.length) {
+    // 诊断截图：看新版页面点击 Export 后到底弹出什么
+    try {
+      const shot = path.join(cfg.logDir || rawDir, `debug-export-menu-${Date.now()}.png`);
+      await page.screenshot({ path: shot, fullPage: false });
+      log.warn('导出菜单未出现，已保存诊断截图 ' + shot);
+    } catch (e) {
+      log.warn('诊断截图失败: ' + e.message.slice(0, 80));
+    }
+    return { ok: false, reason: '导出菜单未出现' };
+  }
   log.info('导出菜单项: ' + JSON.stringify(menu));
-  if (!menu || !menu.length) return { ok: false, reason: '导出菜单未出现' };
 
   // 先挂下载监听，再点选项（选项一点即触发导出）
   const dlRef = { value: null };
   const onDownload = async (d) => {
-    try {
-      const target = path.join(rawDir, d.suggestedFilename());
-      await d.saveAs(target);
+    // 2026-11-10：稳卖重启后 download.saveAs 报 ENOENT（copyfile 源 artifact 已被引擎清掉）。
+    // 兜底链：saveAs -> download.path() 直拷 -> 扫描常见下载目录（同名/近 5 分钟新 xlsx）
+    const fn = d.suggestedFilename() || 'export-' + Date.now() + '.xlsx';
+    const target = path.join(rawDir, fn);
+    const msgs = [];
+    const finish = () => {
       dlRef.value = { file: target, size: fs.statSync(target).size };
-      log.info(`下载完成 -> ${target} (${dlRef.value.size} bytes)`);
+      log.info(`下载完成 -> ${target} (${dlRef.value.size} bytes)${msgs.length ? '；' + msgs.join(' | ') : ''}`);
+    };
+    try {
+      await d.saveAs(target);
+      return finish();
     } catch (e) {
-      dlRef.value = { error: e.message.slice(0, 140) };
+      msgs.push('saveAs: ' + e.message.slice(0, 120));
     }
+    try {
+      const p = await d.path();
+      if (p && fs.existsSync(p)) {
+        fs.copyFileSync(p, target);
+        msgs.push('via download.path()');
+        return finish();
+      }
+      msgs.push('path() 不存在: ' + String(p));
+    } catch (e) {
+      msgs.push('path() err: ' + e.message.slice(0, 80));
+    }
+    const dirs = [];
+    try { if (process.env.USERPROFILE) dirs.push(path.join(process.env.USERPROFILE, 'Downloads')); } catch (e) {}
+    try { dirs.push(path.join(process.env.APPDATA || '', 'WenMaiAIBrowser', 'Downloads')); } catch (e) {}
+    dirs.push(rawDir);
+    for (const dir of Array.from(new Set(dirs.filter(Boolean)))) {
+      try {
+        if (!fs.existsSync(dir)) continue;
+        const exact = path.join(dir, fn);
+        if (fs.existsSync(exact)) {
+          fs.copyFileSync(exact, target);
+          msgs.push('扫描命中同名文件 ' + exact);
+          return finish();
+        }
+        const recent = fs
+          .readdirSync(dir)
+          .filter((n) => /\.(xlsx|xls)$/i.test(n))
+          .map((n) => path.join(dir, n))
+          .filter((fp) => {
+            try { return Date.now() - fs.statSync(fp).mtimeMs < 300000; } catch (e) { return false; }
+          })
+          .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+        if (recent) {
+          fs.copyFileSync(recent, target);
+          msgs.push('扫描近5分钟新表 ' + recent);
+          return finish();
+        }
+      } catch (e) {
+        msgs.push('扫描 ' + dir + ' 失败: ' + e.message.slice(0, 60));
+      }
+    }
+    try { const f = await d.failure(); if (f) msgs.push('failure: ' + String(f).slice(0, 120)); } catch (e) {}
+    dlRef.value = { error: msgs.join(' | ') };
+    log.warn('保存下载失败（兜底也未果）: ' + dlRef.value.error);
   };
   page.on('download', onDownload);
   page.on('popup', (p) => log.info('导出触发新窗口: ' + p.url().slice(0, 90)));

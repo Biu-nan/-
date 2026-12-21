@@ -2,18 +2,19 @@
   "cdpUrl": "http://127.0.0.1:9223",
   "outputDir": "F:/yikuaborder-deploy/纳物采购最新数据",
   "projectUrl": "https://chatgpt.com/g/g-p-6aa8b185e8208191866c4d85dc8d41cf/project",
-  "conversationUrl": "https://chatgpt.com/g/g-p-6aa8b185e8208191866c4d85dc8d41cf-na-wu-su-mai-tong/c/6adaed24-f918-83ee-8119-0125ca40cdec",
+  "conversationUrl": "https://chatgpt.com/g/g-p-6aa8b185e8208191866c4d85dc8d41cf-na-wu-su-mai-tong/c/6b220698-65b8-83ec-b0b9-f59c9d65bd77",
   "conversationName": "纳物采购助手",
   "projectName": "纳物-速卖通",
   "newChatMode": "auto",
   "rotateOnNextRun": false,
-  "promptTemplate": "今天是 {date}。附件是最新数据：纳物 1店 / 2店 实时库存明细（品仓维度），店小秘「仓库清单 / 商品管理 / 自营仓库出入记录」。请按本项目既定的采购逻辑，生成今天的采购表格。",
+  "promptTemplate": "今天是 {date}。附件是最新数据：纳物 1店 / 2店 实时库存明细（品仓维度），店小秘「仓库清单 / 商品管理 / 自营仓库出入记录」，以及第 6 个附件「已下单未到货清单」（采购单 SKU 明细：采购单号 / SKU编码 / 订购数量 / 已收数量 / 未到货数量）。\n\n硬性要求：\n1. 生成采购表前，必须先按 SKU编码 汇总第 6 个附件的「未到货数量」，并从补货需求中扣除；已在途未到货的 SKU 不得重复下单。\n2. 如果第 6 个附件缺失或为空，必须在回复开头明确说明「本次没有已下单未到货数据」，不得默认为没有在途、也不得把缺失当作 0 处理。\n3. 采购表中每个 SKU 须能直接核对：需求数量、已下单未到货数量、建议新增数量。\n\n请按本项目既定的采购逻辑，生成今天的采购表格。",
   "uploadPrefixes": [
     "nawu-1店-inventory-latest",
     "nawu-2店-inventory-latest",
     "dxm-warehouseProduct-latest",
     "dxm-product-latest",
-    "dxm-entryexit-latest"
+    "dxm-entryexit-latest",
+    "dxm-purchaseOrders-pending-latest"
   ],
   "attachmentTimeoutMs": 150000,
   "pageReadyWaitMs": 4000,

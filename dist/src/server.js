@@ -42,6 +42,8 @@ import { ProductProfileService } from "./product-profile-service.js";
 import { QueueService } from "./queue-service.js";
 import { OperationService } from "./operation-service.js";
 import { DailyOperationService } from "./daily-operation-service.js";
+import { RoutineTaskService } from "./routine-task-service.js";
+import { RoutineScheduler } from "./routine-scheduler.js";
 import { OperatorService } from "./operator-service.js";
 import { HiddenDataLoopService } from "./hidden-data-loop-service.js";
 import { compileSecretaryIntent, resolveEffectiveRisk, computeRiskFloor } from "./secretary-model.js";
@@ -60,6 +62,7 @@ const LISTING_ENGINE_COMMIT = String(process.env.LISTING_ENGINE_COMMIT || "1") !
 import { ListingAgentClient } from "../../listing-agent/src/agent-client.js";
 // 系统状态总账（F1）：把 6 套并行状态机归一化成一份只读视图。详见 docs/SYSTEM_FRAMEWORK_v1.0.md
 import { buildSystemState } from "./system-state.js";
+import { getKeywordStatus } from "./keyword-status.js";
 import { installCeoMainBoundary, createMainRuntimeInfo, requireG1FixtureRoot } from "./ceo-main-boundary.js";
 import { acquireOrRecoverLease } from "./ceo-lease-boot.js";
 import { randomUUID } from "node:crypto";
@@ -146,6 +149,15 @@ const hiddenDataLoopService = new HiddenDataLoopService();
 const p0ProtocolService = new P0ProtocolService();
 const queueService = new QueueService(store, standardService, productProfiles, {
     keepAwake: (task) => sleepInhibitor.run(task)
+});
+/* 例行任务板：任务定义 + 调度。全局执行锁复用 store.running 与 queueService 的锁位，
+   不新增第二套互斥语义 —— 一跨的 run-state 本来就是全局单例。 */
+const routineTaskService = new RoutineTaskService();
+const routineScheduler = new RoutineScheduler({
+    service: routineTaskService,
+    store,
+    insertService,
+    isQueueLocked: () => queueService.isLocked()
 });
 const AGENT_DIR = path.join(PROJECT_ROOT, ".agent");
 const agentFiles = {
@@ -2144,6 +2156,90 @@ app.patch("/api/daily/waiting-items/:waitingId", async (request, response) => {
         });
     }
 });
+/* ── 例行任务板（Routine TaskBoard）──
+   只服务一跨内部工作流。所有写操作都要过 routineTaskService 的校验与落盘，
+   接口层不做业务判断，避免出现第二套排期语义。 */
+app.get("/api/routine/tasks", async (_request, response) => {
+    try {
+        response.json(await routineTaskService.list());
+    }
+    catch (error) {
+        response.status(500).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+});
+app.post("/api/routine/tasks", async (request, response) => {
+    try {
+        response.json({ task: await routineTaskService.create(request.body) });
+    }
+    catch (error) {
+        response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+});
+app.patch("/api/routine/tasks/:taskId", async (request, response) => {
+    try {
+        response.json({ task: await routineTaskService.update(request.params.taskId, request.body) });
+    }
+    catch (error) {
+        response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+});
+app.delete("/api/routine/tasks/:taskId", async (request, response) => {
+    try {
+        response.json(await routineTaskService.remove(request.params.taskId));
+    }
+    catch (error) {
+        response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+});
+/* 手动立即执行：和定时走同一套 execute（抢占→切模式→跑→结算），
+   只是 trigger=MANUAL，不改变明天的排期。未启用的任务也允许手动跑一次，
+   方便先验证产出再决定是否启用。 */
+app.post("/api/routine/tasks/:taskId/run", async (request, response) => {
+    if (rejectIfQueueLocked(response))
+        return;
+    if (store.get().running) {
+        response.status(409).json({ error: "当前已有流程正在运行" });
+        return;
+    }
+    const taskId = String(request.params.taskId ?? "");
+    try {
+        const listed = await routineTaskService.list();
+        const task = listed.tasks.find((item) => item.task_id === taskId);
+        if (!task) {
+            response.status(404).json({ error: "未找到例行任务" });
+            return;
+        }
+        if (task.today_run && ["RUNNING", "AWAITING_CONFIRM", "CONFIRMED"].includes(task.today_run.status)) {
+            response.status(409).json({ error: `今天已经跑过了（${task.today_run.status}），不重复执行` });
+            return;
+        }
+        response.status(202).json({ accepted: true });
+        void routineScheduler.executeManually(task).catch((error) => {
+            console.error("[routine] 手动执行失败:", error);
+        });
+    }
+    catch (error) {
+        response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+});
+/* 确认候选：AWAITING_CONFIRM → CONFIRMED。确认后前端跳 selection-radar 由人接手。 */
+app.post("/api/routine/tasks/:taskId/ack", async (request, response) => {
+    try {
+        const run = await routineTaskService.acknowledge(request.params.taskId);
+        response.json({ run, nextView: "selection-radar" });
+    }
+    catch (error) {
+        response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+});
+app.get("/api/routine/runs", async (request, response) => {
+    const date = String(request.query.date ?? "");
+    const listed = await routineTaskService.list();
+    const runs = date
+        ? listed.runs.filter((run) => run.date === date)
+        : listed.runs;
+    response.json({ date: date || listed.today, runs });
+});
 app.put("/api/operations/profiles/:productId", async (request, response) => {
     try {
         response.json({
@@ -4068,11 +4164,19 @@ app.post("/api/run/all", async (_request, response) => {
     runBackground(() => standardService.runAll());
     response.status(202).json({ accepted: true });
 });
-app.post("/api/run/planning", async (_request, response) => {
+app.post("/api/run/planning", async (request, response) => {
     if (rejectIfQueueLocked(response))
         return;
     if (store.get().running || store.get().autoRun) {
         response.status(409).json({ error: "当前已有任务正在运行" });
+        return;
+    }
+    /* 2026-11-21：force=true 表示「丢弃缓存的规划文本，新开对话重跑」。
+       没有这条路径时，规划缓存在库 ⇒ 点多少次「一键继续」都是复审同一份文本、同一秒失败。 */
+    const force = request.body?.force === true || request.body?.force === "true";
+    if (force) {
+        runBackground(() => standardService.forceReplan());
+        response.status(202).json({ accepted: true, force: true });
         return;
     }
     runBackground(() => store.get().standardWorkflowGoal === "seo_content_only"
@@ -4200,6 +4304,16 @@ app.post("/api/ecom/import", async (request, response) => {
     response.json({ ok: true, results });
 });
 
+// 词库状态（只读）：注入是 fail-open 的，没生效时产出和界面都看不出异常，
+// 所以单独给一个可查的口子。只读本地文件，不重建、不联网、不花积分。
+app.get("/api/keywords/status", (_request, response) => {
+    try {
+        response.json({ ok: true, status: getKeywordStatus() });
+    }
+    catch (error) {
+        response.status(500).json({ ok: false, error: error?.message || String(error) });
+    }
+});
 app.post("/api/run/seo-listing", async (_request, response) => {
     if (rejectIfQueueLocked(response))
         return;
@@ -6682,6 +6796,12 @@ const server = app.listen(PORT, HOST, () => {
     console.log(`Server listening on http://${displayHost}:${PORT}`);
     console.log(`Product images: ${PRODUCT_IMAGES_DIR}`);
     console.log(`[version] code=${CODE_VERSION.codeRoot} (${CODE_VERSION.branch}@${CODE_VERSION.commit}) projectRoot=${PROJECT_ROOT} startedAt=${SERVER_STARTED_AT}`);
+    /* 启动对账 + 补偿放在 listen 之后：即使补偿失败也不能影响服务可用性。 */
+    void routineScheduler.boot()
+        .then(() => routineScheduler.start())
+        .catch((error) => {
+        console.error("[routine] 调度器启动失败，例行任务不会自动执行:", error);
+    });
 });
 server.on("error", (error) => {
     console.error("Local server failed:", error);
@@ -6701,6 +6821,7 @@ for (const signal of ["SIGTERM", "SIGINT"]) {
             return;
         }
         sleepInhibitor.stop();
+        routineScheduler.stop();
         if (ceoMainLease) {
             server.close(async () => { await ceoMainLease.release(); process.exit(0); });
             server.closeAllConnections();

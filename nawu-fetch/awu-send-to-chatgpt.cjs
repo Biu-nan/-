@@ -60,6 +60,29 @@ function runStep(label, args, log) {
   }
 }
 
+// 软失败步骤：任何失败只记警告，绝不中断采集、上传与发送。
+// 用于「已下单未到货清单」——它缺失时采购助手会被告知数据缺失，而不是整条流水线停摆。
+function runSoftStep(label, args, log, timeoutMs) {
+  const script = path.join(__dirname, args[0]);
+  if (!fs.existsSync(script)) {
+    log.warn('[软步骤] 跳过 ' + label + '：脚本不存在 ' + script);
+    return false;
+  }
+  log.step('--- ' + label + '（软失败）---');
+  try {
+    execFileSync(process.execPath, args, {
+      cwd: __dirname,
+      stdio: 'inherit',
+      timeout: timeoutMs || 240000,
+      env: { ...process.env, NO_PROXY: '*', http_proxy: '', HTTP_PROXY: '', https_proxy: '', HTTPS_PROXY: '' },
+    });
+    return true;
+  } catch (e) {
+    log.warn('[软步骤] ' + label + ' 失败（不影响后续上传与发送）：' + (e.message || String(e)).split('\n')[0]);
+    return false;
+  }
+}
+
 // 每个前缀取最新文件：优先 .xlsx，其次 .locked.xlsx（Excel 占用时的兜底名），按 mtime 取新
 function resolveUploadFiles(log) {
   const dir = cfg.outputDir;
@@ -113,6 +136,20 @@ function checkFreshness(files, log) {
     log.info('--no-fetch：跳过采集，直接用现有最新文件');
   }
 
+  // 1b. 采购单 SKU 明细（软失败）：补上「已下单未到货」清单，让采购助手能按 SKU 扣掉在途、避免重复下单。
+  //     放在采集之后、解析上传文件之前；失败只警告，且脚本自身会移除旧清单，
+  //     因此不会出现「过期清单被当成今天数据」或「过期 mtime 触发新鲜度门禁拖停整条流水线」。
+  if (!argv.probe) {
+    runSoftStep('采购单SKU明细（已下单未到货）', ['awu-po-sku-pending.cjs'], log, 240000);
+  }
+
+  // 1c. 销量统计导出（软失败）：动销判断的唯一来源，此前靠人工导出。
+  //     产出固定名 sales-latest.xlsx 到输出目录，供下游/storeops 按名取最新；失败只警告并删除旧文件。
+  //     注意：本步骤不加入 uploadPrefixes，不改变发给采购助手的附件结构。
+  if (!argv.probe) {
+    runSoftStep('销量统计导出（生意参谋·销售管理）', ['awu-sales-export.cjs'], log, 360000);
+  }
+
   // 2. 解析待上传文件
   const files = resolveUploadFiles(log);
   log.info('待上传 ' + files.length + ' 个文件：' + files.map((f) => path.basename(f)).join(' | '));
@@ -135,7 +172,10 @@ function checkFreshness(files, log) {
 
   // 3. 驱动 ChatGPT
   const browser = await sender.connect(cfg.cdpUrl, log);
-  let page = await sender.openConversation(browser, cfg.conversationUrl, log);
+  // 2026-11-11 修：--new-chat 时不依赖旧对话可用性。旧对话若渲染崩溃（正文/输入框都不出现，
+  // 只剩侧栏），openConversation 会直接 FATAL，导致永远走不到下面的 rotate 分支 —— 而
+  // --new-chat 的语义恰恰是「放弃旧对话」。故此处仅在非 --new-chat 时打开旧对话。
+  let page = argv.newChat ? null : await sender.openConversation(browser, cfg.conversationUrl, log);
 
   if (argv.probe) { log.info('[probe] 仅确认对话可用，不上传'); log.flush(); process.exit(0); }
 

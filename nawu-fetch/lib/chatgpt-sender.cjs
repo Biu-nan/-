@@ -128,14 +128,30 @@ async function uploadFiles(page, filePaths, log, timeoutMs = 150000) {
   // 关键：before 必须在 setInputFiles 之前统计——放后面会立刻抓到刚渲染的新 chip，
   // 把 target 撑成 before+新旧全部，永远等不到（2026-10-13 实测 150s 超时 FATAL）。
   const before = await page.locator(ATTACH).count().catch(() => 0);
-  await input.setInputFiles(filePaths, { timeout: 60000 });
   const target = before + filePaths.length;
-  const deadline = Date.now() + timeoutMs;
-  let n = 0;
-  while (Date.now() < deadline) {
-    n = await page.locator(ATTACH).count();
-    if (n >= target) break;
-    await sleep(2000);
+  // 2026-11-18 增：fresh 导航后立即 setInputFiles 可能全部无效（React 水合/长对话加载中，
+  // chip 0/5 且 150s 无进展；复用已加载页面则 91ms 全部成功）→ 分轮重试：
+  // 每轮 setInputFiles 后等 45s；仅当「零进展」(n===before) 才重传，有部分进展则只继续等，
+  // 避免重传造成 chip 重复。
+  let n = before;
+  for (let attempt = 1; attempt <= 3 && n < target; attempt++) {
+    await input.setInputFiles(filePaths, { timeout: 60000 });
+    const dl = Date.now() + 45000;
+    while (Date.now() < dl) {
+      n = await page.locator(ATTACH).count();
+      if (n >= target) break;
+      await sleep(2000);
+    }
+    if (attempt > 1 || n < target) log.info(`上传第 ${attempt} 轮后 chip=${Math.max(0, n - before)}/${filePaths.length}`);
+    if (n > before && n < target) {
+      // 部分进展：不重传，只延长等待，防止 chip 重复
+      const dl2 = Date.now() + 60000;
+      while (Date.now() < dl2) {
+        n = await page.locator(ATTACH).count();
+        if (n >= target) break;
+        await sleep(2000);
+      }
+    }
   }
   log.info(`附件 chip 就绪：${Math.max(0, n - before)}/${filePaths.length}（页面 chip 总数 ${n}，上传前已有 ${before}）`);
   if (n < target) throw new Error(`附件未全部就绪（${n - before}/${filePaths.length}），中止发送`);

@@ -368,7 +368,11 @@ export class BagCharmService {
     async generateListingContent() {
         this.assertCharmMode();
         const charm = this.requireCharm();
-        if ((charm.generatedImageNumbers?.length ?? 0) < TOTAL_CHARM_IMAGES) {
+        /* 2026-11-18：允许「仅 SEO 与商品文案」跳过 6 张图。
+           文案 Prompt 只依赖 frozenFacts / claimText / productName，不依赖图片内容，
+           所以这里原先「必须先出满 6 张」是业务约束而非技术必需。 */
+        const seoOnly = this.store.get().standardWorkflowGoal === "seo_content_only";
+        if (!seoOnly && (charm.generatedImageNumbers?.length ?? 0) < TOTAL_CHARM_IMAGES) {
             throw new Error("请先完成 Image 01–06 逐张生成");
         }
         if (!charm.promptPackText || !this.store.get().chatUrl) {

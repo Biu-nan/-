@@ -1,6 +1,23 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { AutomationService } from "../src/automation-service.js";
+import { describe, it, beforeEach, after } from "node:test";
+import os from 'node:os';
+import path from 'node:path';
+import {test} from 'node:test';
+import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';
+const originalCwd=process.cwd(),originalUserDir=process.env.USER_DATA_DIR;
+const sandbox=await mkdtemp(path.join(os.tmpdir(),'ykb-listing-test-'));
+process.chdir(sandbox);process.env.USER_DATA_DIR=sandbox;
+const {AutomationService}=await import('../src/automation-service.js');
+const {OUTPUT_DIR,PRODUCT_ROOT}=await import('../src/config.js');
+const withinSandbox=directory=>path.resolve(directory).startsWith(path.resolve(sandbox)+path.sep);
+beforeEach(async()=>{assert(withinSandbox(PRODUCT_ROOT));await rm(PRODUCT_ROOT,{recursive:true,force:true});await mkdir(PRODUCT_ROOT,{recursive:true});});
+after(async()=>{process.chdir(originalCwd);if(originalUserDir===undefined)delete process.env.USER_DATA_DIR;else process.env.USER_DATA_DIR=originalUserDir;assert(path.resolve(sandbox).startsWith(path.resolve(os.tmpdir())+path.sep)&&path.basename(sandbox).startsWith('ykb-listing-test-'));await rm(sandbox,{recursive:true,force:true});});
+// Synthetic text checks the handoff and file-readback contract, not commercial quality.
+const seoReport='Synthetic keyword report: verified fixture terms and their intended slots.\n'.repeat(6);
+const listingReport='Synthetic Listing handoff: a source-bound product description for this fixture, with title, attributes and review notes.\n'.repeat(8);
+test('isolates artifact writes from the source and business data directories',()=>{
+    assert(OUTPUT_DIR.startsWith(path.resolve(os.tmpdir())+path.sep),'listing test output must be in a task-owned temporary directory');
+});
 function promptPack() {
     return Array.from({ length: 10 }, (_, index) => {
         const number = String(index + 1).padStart(2, "0");
@@ -75,10 +92,16 @@ class FakeAiAdapter {
     async uploadImages(paths) {
         this.uploadedPaths.push(paths);
         this.events.push("upload-images");
+        return {attached:true};
     }
     async enableWebSearch() { }
     async enableImageCreation() { }
-    async waitForGeneratedImageAndDownload(_previousGeneratedImageCount, _outputPath) { }
+    async generatedImageLastSrc() { return 'fixture:previous-image'; }
+    async waitForGeneratedImageAndDownload(_previousGeneratedImageSrc, outputPath) {
+        assert(withinSandbox(outputPath));
+        await mkdir(path.dirname(outputPath),{recursive:true});
+        await writeFile(outputPath,'synthetic-image-download');
+    }
     async recoverCompletedGeneratedImages() {
         return [];
     }
@@ -118,7 +141,7 @@ describe("standard listing image generation", () => {
             planningText: promptPack(),
             chatUrl: "chat://existing",
             generatedImageNumbers: [2, 3, 4, 5, 6, 7, 8, 9, 10],
-            outputFiles: Array.from({ length: 9 }, (_, index) => `Image_${String(index + 2).padStart(2, "0")}.png`)
+            outputFiles: Array.from({ length: 9 }, (_, index) => `Image_${String(index + 2).padStart(2, "0")}.jpg`)
         }));
         const ai = new FakeAiAdapter();
         const visualAssets = {
@@ -149,7 +172,8 @@ describe("standard listing image generation", () => {
         assert.deepEqual(ai.events, ["upload-images", "send-prompt"]);
         assert.deepEqual(store.current.generatedImageNumbers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         assert.equal(store.current.completedPhase, "MVP4");
-        assert.ok(store.current.outputFiles?.includes("Image_01.png"));
+        assert.ok(store.current.outputFiles?.includes("Image_01.jpg"));
+        assert.equal(await readFile(path.join(OUTPUT_DIR,'Image_01.jpg'),'utf8'),'synthetic-image-download');
     });
 });
 describe("standard listing SEO and content handoff", () => {
@@ -157,11 +181,12 @@ describe("standard listing SEO and content handoff", () => {
         const store = new FakeStore(state({
             completedPhase: "MVP4",
             chatUrl: "chat://existing",
-            seoKeywordText: "seo keywords",
+            seoKeywordText: seoReport,
+            skipProductFacts: true,
             generatedImageNumbers: Array.from({ length: 10 }, (_, index) => index + 1)
         }));
         const ai = new FakeAiAdapter();
-        ai.waitResponses.set("AliExpress Listing Commercial Delivery Prompt", "listing content");
+        ai.waitResponses.set("AliExpress Listing Commercial Delivery Prompt", listingReport);
         const service = new AutomationService(store, {
             chatgpt: ai,
             gemini: ai
@@ -169,17 +194,21 @@ describe("standard listing SEO and content handoff", () => {
         await service.generateSeoListingContent();
         assert.ok(ai.prompts.some((prompt) => prompt.includes("AliExpress Listing Commercial Delivery Prompt")));
         assert.equal(store.current.completedPhase, "MVP5");
-        assert.equal(store.current.listingContentText, "listing content");
+        assert.equal(store.current.listingContentText, listingReport);
+        assert.equal((await readFile(path.join(OUTPUT_DIR,'04_LISTING_CONTENT.md'),'utf8')).trim(),listingReport.trim());
     });
-    it("recovers listing content from previously sent Chinese listing prompts", async () => {
+    it("recovers listing content only when the previously sent Chinese prompt is confirmed", async () => {
         const store = new FakeStore(state({
             completedPhase: "MVP4",
             chatUrl: "chat://existing",
-            seoKeywordText: "seo keywords",
+            seoKeywordText: seoReport,
+            skipProductFacts: true,
             generatedImageNumbers: Array.from({ length: 10 }, (_, index) => index + 1)
         }));
         const ai = new FakeAiAdapter();
-        ai.completedResponses.set("AliExpress 通用 Listing 标题 属性词 轻详情页生成 Prompt", "recovered listing content");
+        ai.userPrompts.add("AliExpress 通用 Listing 标题 属性词 轻详情页生成 Prompt");
+        ai.waitResponses.set("AliExpress 通用 Listing 标题 属性词 轻详情页生成 Prompt", listingReport);
+        ai.completedResponses.set("AliExpress 通用 Listing 标题 属性词 轻详情页生成 Prompt", listingReport);
         const service = new AutomationService(store, {
             chatgpt: ai,
             gemini: ai
@@ -187,7 +216,19 @@ describe("standard listing SEO and content handoff", () => {
         await service.generateSeoListingContent();
         assert.equal(ai.prompts.length, 0);
         assert.equal(store.current.completedPhase, "MVP5");
-        assert.equal(store.current.listingContentText, "recovered listing content");
+        assert.equal(store.current.listingContentText, listingReport);
+    });
+    it('does not reuse an unbound assistant fallback as a completed Listing',async()=>{
+        const store=new FakeStore(state({completedPhase:'MVP4',chatUrl:'chat://existing',seoKeywordText:seoReport,skipProductFacts:true,generatedImageNumbers:[1,2,3,4,5,6,7,8,9,10]}));
+        const ai=new FakeAiAdapter();ai.completedResponses.set('AliExpress 通用 Listing 标题 属性词 轻详情页生成 Prompt','unbound assistant fallback');ai.waitResponses.set('AliExpress Listing Commercial Delivery Prompt',listingReport);
+        await new AutomationService(store,{chatgpt:ai,gemini:ai}).generateSeoListingContent();
+        assert.equal(ai.prompts.length,1);assert.equal(store.current.listingContentText,listingReport);assert.equal(store.current.completedPhase,'MVP5');
+    });
+    for(const short of ['seo','listing'])it('does not mark completion when '+short+' artifact is below the existing readback threshold',async()=>{
+        const store=new FakeStore(state({completedPhase:'MVP4',chatUrl:'chat://existing',seoKeywordText:short==='seo'?'short':seoReport,skipProductFacts:true,generatedImageNumbers:[1,2,3,4,5,6,7,8,9,10]}));
+        const ai=new FakeAiAdapter();ai.waitResponses.set('AliExpress Listing Commercial Delivery Prompt',short==='listing'?'short':listingReport);
+        await new AutomationService(store,{chatgpt:ai,gemini:ai}).generateSeoListingContent();
+        assert.equal(store.current.stage,'FAILED');assert.equal(store.current.completedPhase,'MVP4');assert.match(store.current.error,/产物校验未通过/);
     });
 });
 describe("standard listing interruption recovery", () => {

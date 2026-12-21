@@ -54,7 +54,8 @@ else
 fi
 
 # --- 3. 跑管线 ---
-NODE="C:/Users/User/.workbuddy/binaries/node/versions/22.22.2-6/node.exe"
+# 动态解析 node（版本会随 WorkBuddy 升级变化，勿再硬编码具体版本号）
+NODE="${NODE_BIN:-$(command -v node)}"
 log "[3/3] running: node awu-send-to-chatgpt.cjs $*"
 "$NODE" awu-send-to-chatgpt.cjs "$@" >> "$LOG" 2>&1
 RC=$?

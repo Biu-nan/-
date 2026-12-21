@@ -20,6 +20,11 @@ const IDENTIFICATION_DATA_START = "<<<BAG_IDENTIFICATION_DATA_START>>>";
 const IDENTIFICATION_DATA_END = "<<<BAG_IDENTIFICATION_DATA_END>>>";
 const MARKET_RADAR_DATA_START = "<<<MARKET_RADAR_DATA_START>>>";
 const MARKET_RADAR_DATA_END = "<<<MARKET_RADAR_DATA_END>>>";
+/* 市场选款雷达是「高强度推理 + 联网搜索」任务：思考/检索阶段长时间零正文输出是正常的。
+   通用 3 分钟停滞阈值对它必然误判（会把正常长思考当假死，反复打断 → 稳定失败）。
+   这里放宽到 8 分钟、只纠正 1 次：8×2=16 分钟 < 22 分钟总超时，不会把预算烧在重试上。 */
+const MARKET_RADAR_STALL_DETECT_MS = 8 * 60_000;
+const MARKET_RADAR_MAX_STALL_RETRIES = 1;
 const INSERT_LISTING_CONTENT_START = "<<<INSERT_LISTING_CONTENT_START>>>";
 const INSERT_LISTING_CONTENT_END = "<<<INSERT_LISTING_CONTENT_END>>>";
 const INSERT_STOCK_SHEET_URL = "https://docs.google.com/spreadsheets/d/1iz1-TtBiqv075ZO3HlLjeW36OptwJfGlHApp1ljOP6A/edit";
@@ -472,7 +477,7 @@ export class LuxuryInsertService {
         try {
             const readiness = await this.ai.checkReady();
             if (!readiness.ready)
-                throw new Error(`${this.providerName(state.provider)} 尚未登录`);
+                throw new Error(this.describeReadinessFailure(readiness, state.provider));
             await this.ai.createBlankChat();
             try {
                 await this.ai.enableWebSearch();
@@ -652,7 +657,7 @@ export class LuxuryInsertService {
             throw new Error("当前内胆流程正在运行，不能导入");
         const readiness = await this.ai.checkReady();
         if (!readiness.ready)
-            throw new Error(`${this.providerName(state.provider)} 尚未登录`);
+            throw new Error(this.describeReadinessFailure(readiness, state.provider));
         const text = await this.ai.recoverCompletedResponse(MARKET_RADAR_FINGERPRINT);
         if (!text)
             throw new Error("当前 ChatGPT 会话中未找到市场雷达结果（请确认页面已包含 # 全网热销包型机会雷达 Agent v0.3 的提示及回复）");
@@ -678,11 +683,13 @@ export class LuxuryInsertService {
         if (state.running)
             throw new Error("当前内胆流程正在运行，不能导入");
         const insert = this.requireInsert();
-        if ((insert.generatedImageNumbers?.length ?? 0) < 7)
+        /* 2026-11-18：与挂件一致——「仅 SEO 与商品文案」跳过 7 张图。 */
+        const seoOnlyInInsert = state.standardWorkflowGoal === "seo_content_only";
+        if (!seoOnlyInInsert && (insert.generatedImageNumbers?.length ?? 0) < 7)
             throw new Error("请先完成 Image 01–07");
         const readiness = await this.ai.checkReady();
         if (!readiness.ready)
-            throw new Error(`${this.providerName(state.provider)} 尚未登录`);
+            throw new Error(this.describeReadinessFailure(readiness, state.provider));
         let text = await this.ai.recoverCompletedResponse(INSERT_LISTING_CONTENT_FINGERPRINT);
         if (!text)
             throw new Error("当前 ChatGPT 会话中未找到内胆 Listing 文案（请确认页面已包含 # Luxury Bag Organizer Listing Content 的提示及回复）");
@@ -776,7 +783,10 @@ export class LuxuryInsertService {
         return { repaired, total: updated.length };
     }
     async waitForMarketRadarResponse() {
-        let text = await this.ai.waitForResponseAfterPrompt(MARKET_RADAR_FINGERPRINT);
+        let text = await this.ai.waitForResponseAfterPrompt(MARKET_RADAR_FINGERPRINT, {
+            stallDetectMs: MARKET_RADAR_STALL_DETECT_MS,
+            maxStallRetries: MARKET_RADAR_MAX_STALL_RETRIES
+        });
         if (text.includes(MARKET_RADAR_DATA_START) && text.includes(MARKET_RADAR_DATA_END)) {
             return text;
         }
@@ -820,7 +830,7 @@ export class LuxuryInsertService {
         try {
             const readiness = await this.ai.checkReady();
             if (!readiness.ready)
-                throw new Error(`${this.providerName(state.provider)} 尚未登录`);
+                throw new Error(this.describeReadinessFailure(readiness, state.provider));
             await this.ai.createBlankChat();
             await this.ai.uploadImages(images.map((image) => image.path));
             await this.ai.enableWebSearch();
@@ -1794,7 +1804,7 @@ ${IDENTIFICATION_DATA_END}
             await this.ai.launch();
             const readiness = await this.ai.checkReady();
             if (!readiness.ready) {
-                throw new Error(`请先登录 ${this.providerName(this.store.get().provider)}`);
+                throw new Error(this.describeReadinessFailure(readiness, this.store.get().provider));
             }
             const currentUrl = this.ai.currentUrl();
             if (!currentUrl || !this.isConversationUrl(this.store.get().provider, currentUrl)) {
@@ -2386,6 +2396,21 @@ ${NOTEBOOK_DATA_END}`;
     }
     providerName(provider) {
         return provider === "gemini" ? "Gemini" : "ChatGPT";
+    }
+    /* 就绪检查失败必须如实说明原因。
+       以前一律报「尚未登录」，把「页面被浏览器休眠 / 没渲染完 / 需要真人验证」
+       全部伪装成登录问题，排查方向从一开始就是错的（定时任务每天白跑一次）。 */
+    describeReadinessFailure(readiness, provider) {
+        const name = this.providerName(provider);
+        const status = readiness?.status ?? "unknown";
+        const url = readiness?.url ? `　页面：${readiness.url}` : "";
+        if (status === "login_required")
+            return `${name} 未登录：请在弹出的 Chrome 里完成登录，然后点「继续」重跑本阶段。${url}`;
+        if (status === "verification_required")
+            return `${name} 触发真人验证：请在弹出的 Chrome 里完成人机校验，然后点「继续」重跑本阶段。${url}`;
+        if (status === "composer_unavailable")
+            return `${name} 页面已打开但没有可用输入框（可能未加载完、标签被浏览器休眠，或页面结构变更）。已自动尝试唤醒与重载仍失败，请手动打开该标签确认。${url}`;
+        return `${name} 就绪检查未通过（status=${status}）。${url}`;
     }
     isConversationUrl(provider, url) {
         return provider === "gemini"

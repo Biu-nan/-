@@ -14,22 +14,70 @@ const PACKAGE_RE = /包装|礼赠|清单|配件|收到什么|what'?s in|package|
 const INFO_RE = /信息图|infographic|at a glance|对比|compare/i;
 const TRUST_RE = /信任|多角度|trust|summary|角度|final/i;
 
-/** 从规划文本中提取 10 个槽位标题（同一编号取首次出现）。 */
+/** Prompt Pack 块标记：<<<IMAGE_01_PROMPT_START>>>（容忍 IMAGE_1 / IMAGE-01 写法）。
+ * 2026-11-21：实测 ChatGPT 一批输出里 06–10 只给了 Prompt 块、没给「Image 0N｜名称」标题行，
+ * 旧实现按标题行计数得 6 个 ⇒ 误判「槽位标题 6 个（期望 10）」，把整条流程锁死在规划阶段。 */
+const PROMPT_MARKER_RE = /<<<\s*IMAGE[_\s-]*0?(\d{1,2})[_\s-]*PROMPT[_\s-]*START\s*>>>/gi;
+/** 名称像「一句英文话」而不是槽位标题时丢弃（句号/叹号/问号收尾）。 */
+const SENTENCE_TAIL_RE = /[.。!?！？]$/;
+
+/** 从规划文本中提取槽位（同一编号取首次出现）。
+ * 2026-11-17：原实现只认 `Image 01｜Hero` 一种写法。分批输出 + 续写时，
+ * 第 2 批常改用 Markdown 表格（`| 3 | 尺寸/比例图 |`）或编号列表（`03. 尺寸图`），
+ * 导致「槽位标题 5 个（期望 10）」误判——内容其实齐全（实测 48974 字符含全部 10 段 Prompt）。
+ * 这里改成三种格式都能解析，仍然「同编号取首次」，不会重复计数。
+ * 2026-11-21：再加两处兜底——
+ *   ① `<<<IMAGE_0N_PROMPT_START>>>` 块标记也计入槽位（块存在即槽位存在，不依赖标题写法）；
+ *   ② 标题正则的 `\s*` 改为 `[ \t]*`：原写法会吃掉换行，「…different from Image 06:」把下一行
+ *      英文句子抓成槽名，凭空多一个假槽位。
+ * 返回值新增 `named`：false 表示该槽位只有 Prompt 块、没有可解析的标题（分类按 other 处理）。 */
 export function parseImageSlots(text) {
-    const slots = [];
-    const seen = new Set();
-    const re = /Image\s*0?(\d{1,2})\s*[｜|]\s*([^｜|\n]{1,60})/g;
+    const src = String(text || "");
+    const names = new Map();
+    const markers = new Set();
     let m;
-    while ((m = re.exec(text || "")) !== null) {
-        const num = Number(m[1]);
-        const name = String(m[2] || "").trim();
-        if (num < 1 || num > 10 || !name || seen.has(num)) {
-            continue;
-        }
-        seen.add(num);
-        slots.push({ num, name });
+    // ① Prompt Pack 块标记（最可靠）
+    while ((m = PROMPT_MARKER_RE.exec(src)) !== null) {
+        const num = Number(String(m[1]).replace(/^0+(?=\d)/, ""));
+        if (num >= 1 && num <= 10)
+            markers.add(num);
     }
-    return slots.sort((a, b) => a.num - b.num);
+    const push = (numRaw, nameRaw) => {
+        const num = Number(String(numRaw).replace(/^0+(?=\d)/, ""));
+        const name = String(nameRaw || "")
+            .replace(/^\*+|\*+$/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+        if (num < 1 || num > 10 || !name || names.has(num))
+            return;
+        // 纯数字/纯符号不是槽位名
+        if (!/[A-Za-z\u4e00-\u9fa5]/.test(name))
+            return;
+        // 一句英文话不是槽位名
+        if (SENTENCE_TAIL_RE.test(name))
+            return;
+        names.set(num, name);
+    };
+    // ② Image 01｜Hero 主图 / Image 01 | Hero / Image 01: Hero / Image 01 — Hero
+    const rePipe = /Image[ \t]*0?(\d{1,2})[ \t]*[｜|:：\-–—][ \t]*([^｜|\n:：]{1,60})/gi;
+    while ((m = rePipe.exec(src)) !== null)
+        push(m[1], m[2]);
+    // ③ Markdown 表格行： | 3 | 尺寸/比例图（强制） | 只做尺寸 |
+    const reRow = /^\s*\|\s*0?(\d{1,2})\s*\|\s*([^|\n]{1,60})\s*\|/gm;
+    while ((m = reRow.exec(src)) !== null)
+        push(m[1], m[2]);
+    // ④ 编号列表： 03. 尺寸图 / 3、尺寸/比例图
+    const reList = /^\s*0?(\d{1,2})\s*[.、)]\s*([^|\n]{2,60})$/gm;
+    while ((m = reList.exec(src)) !== null)
+        push(m[1], m[2]);
+    const nums = [...new Set([...names.keys(), ...markers])]
+        .filter((num) => num >= 1 && num <= 10)
+        .sort((a, b) => a - b);
+    return nums.map((num) => ({
+        num,
+        name: names.get(num) || `Image ${String(num).padStart(2, "0")}`,
+        named: names.has(num)
+    }));
 }
 
 export function classifySlot(name) {
@@ -58,6 +106,14 @@ export function validateImageFramework(text) {
 
     if (slots.length !== 10) {
         violations.push(`槽位标题 ${slots.length} 个（期望 10）`);
+    }
+    /* 有 Prompt 块但没有标题的槽位：按块计数放行，但必须留痕。
+       不能静默通过——「10 段互异」这件事本来就靠标题证明，缺标题时证据是弱的。 */
+    const unnamed = slots.filter((s) => s.named === false).map((s) => s.num);
+    if (unnamed.length) {
+        warnings.push(`槽位标题缺失：Image ${unnamed
+            .map((num) => String(num).padStart(2, "0"))
+            .join("、")}（按 Prompt 块计数放行，建议人工确认分工）`);
     }
 
     const slot3 = slots.find((s) => s.num === 3);

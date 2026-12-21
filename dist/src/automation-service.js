@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { OUTPUT_DIR, PLANNING_COMPLETION_PROMPT, PRODUCT_FACT_FILE, PRODUCT_FACT_PROMPT_FINGERPRINT, PRODUCT_IMAGES_DIR, PRODUCT_ROOT, TEST_PROMPT, MODEL_PROFILES, singleImageCommand, IMAGE_REFERENCE_REFRESH_INTERVAL } from "./config.js";
 // 参考风格图：只参考风格，不参考产品信息。风格图永不计入产品图 / 身份锁 / 店小秘图源。
 import { buildStyleGenerationClause, buildStylePlanningBlock, extractStyleLockFromPlanning, scanStyleReferenceImages, writeStyleLock } from "./style-reference-service.js";
@@ -20,6 +21,21 @@ const LISTING_CONTENT_FINGERPRINTS = [
     LISTING_CONTENT_FINGERPRINT,
     LEGACY_LISTING_CONTENT_FINGERPRINT
 ];
+/* 停滞判定预算（按阶段特征配置，不能全局一个 3 分钟）。
+   实测 2026-11-17：市场调研 prompt 要求联网检索 Google/Amazon/SHEIN/Etsy/Walmart/Shopify，
+   并筛选 Top3 + 做视觉审计；这类任务在检索/思考期长时间零正文是常态。
+   适配器默认 STALL_DETECT_MS=3 分钟，于是每轮都在 3 分钟处被判「生成停滞」→
+   点停止 → 重发整段 3749 字符 → 再 3 分钟 → MAX_STALL_RETRIES=2 用尽 → FAILED。
+   用户侧看到的就是「同一个任务被反复中断」。
+   规划阶段单次输出约 16k 字符，也需要比 3 分钟更宽的预算。 */
+const STALL_DETECT_BY_STAGE = {
+    research: 10 * 60_000,
+    planning: 6 * 60_000
+};
+/** 规划文本指纹：用于「同一份文本不重复自动重跑」的判定（2026-11-21）。 */
+function planningFingerprint(text) {
+    return createHash("sha256").update(String(text || "")).digest("hex").slice(0, 16);
+}
 // 上品流程 → 店小秘 桥接（Plan B）：MVP5 后把 Listing 资料整理成 product-facts.json 用的 fingerprint。
 const PRODUCT_FACTS_STRUCTURE_FINGERPRINT = "Dianxiaomi Product Facts Structure Prompt";
 // 桥接整理 prompt（不改动原 MVP1/MVP5 prompt，单独追加）。
@@ -274,7 +290,12 @@ export class AutomationService {
     }
     async waitForStageResponse(fingerprint, options = {}) {
         const label = options.label ?? "当前阶段";
+        /* 关键修复（2026-11-17）：此处原实现只构造了 { shouldPause }，
+           把调用点传进来的 stallDetectMs / maxStallRetries / modelProfile 全部丢弃，
+           导致「按阶段配置停滞阈值」这件事永远不会生效，所有阶段都被锁死在
+           适配器默认的 3 分钟上。改为整体透传，只覆盖 shouldPause。 */
         const waitOptions = {
+            ...options,
             shouldPause: () => Boolean(this.store.get().pauseRequested)
         };
         try {
@@ -307,9 +328,12 @@ export class AutomationService {
     }
     async selectStandardWorkflowGoal(goal) {
         const state = this.store.get();
-        if (state.workflowMode !== "standard_listing") {
-            throw new Error("仅标准 Listing 模式可以选择此任务目标");
-        }
+        /* 2026-11-18：放开模式限制。
+           `standardWorkflowGoal` 现在的语义是「是否跳到作图、直接出文案」，
+           挂件（bag_charm）与内胆（luxury_insert）模式的文案阶段同样适用
+           （它们的文案 Prompt 不依赖图片内容）。原先这里硬拦
+           「workflowMode !== standard_listing」，导致挂件/内胆模式下
+           用户点不动「仅 SEO」，只能看到 409「仅标准 Listing 模式可以选择此任务目标」。 */
         if (state.running || state.autoRun) {
             throw new Error("流程运行中，不能切换任务目标");
         }
@@ -322,6 +346,25 @@ export class AutomationService {
         }
         return this.store.update({
             standardWorkflowGoal: goal,
+            /* 2026-11-24：切到「仅 SEO」时清掉规划残留（规划文本 / 10 图框架报告 / 重试账）。
+               此前只改 goal 一个字段 ⇒ UI 显示「已跳过图片生成」，后端 stage 仍挂在
+               WAITING_FOR_PLANNING，下一次操作就从规划断点继续 —— 这正是「点了仅 SEO
+               还在做主图规划」的现场。 */
+            ...(goal === "seo_content_only"
+                ? {
+                    planningText: undefined,
+                    promptPackValid: undefined,
+                    imageFrameworkReport: undefined,
+                    imageFrameworkValid: undefined,
+                    frameworkRetryAttempted: undefined,
+                    frameworkRetryFor: undefined,
+                    frameworkRetryCount: undefined,
+                    frameworkNeedsReplan: undefined,
+                    ...(/PLANNING|PROMPT_PACK|IMAGE/i.test(String(state.stage ?? ""))
+                        ? { stage: "PAUSED", interruptedStage: state.stage }
+                        : {})
+                }
+                : {}),
             message: goal === "seo_content_only"
                 ? "已选择仅 SEO 与商品文案：将跳过视觉规划和图片生成"
                 : "已选择完整 Listing 流程",
@@ -557,6 +600,9 @@ export class AutomationService {
             imageFrameworkReport: undefined,
             imageFrameworkValid: undefined,
             frameworkRetryAttempted: undefined,
+            frameworkRetryFor: undefined,
+            frameworkRetryCount: undefined,
+            frameworkNeedsReplan: undefined,
             completedPhase: undefined,
             currentImageNumber: undefined,
             generatedImageNumbers: [],
@@ -584,6 +630,8 @@ export class AutomationService {
             const chatUrl = await this.ai.createBlankChat();
             // 新对话：上一轮可能残留的风格图附件签名必须清空，否则会误判「已附过」而完全不传。
             this.styleAttachedSignature = undefined;
+            // 2026-11-24：上一个产品若残留「跳过 openChat」标记，会污染新产品的规划流程。
+            this.pendingFreshPlanningChat = false;
             if (images.length > 0) {
                 const imageUpload = await this.ai.checkImageUploadReady();
                 if (!imageUpload.ready) {
@@ -644,14 +692,25 @@ export class AutomationService {
             }
             await this.ai.uploadImages(images.map((image) => image.path));
         }
-        await this.store.update({
-            chatUrl,
+        const navPatch = {
             imageCount: images.length,
             imageNames: images.map((image) => image.name),
             message: `已新建对话并上传 ${images.length} 张产品图，准备重跑视觉规划…`
-        });
+        };
+        /* createBlankChat 返回的是首页 (https://chatgpt.com/)，此时对话还没建立。
+           只在拿到真正的 /c/<id> 时才更新 chatUrl，否则保留原值——
+           把首页写进去会让后续 openChat 抛「没有可继续的商品对话 URL」，彻底无法 resume。
+           真正的 /c/<id> 由发送规划 Prompt 后回写（continueThroughPlanning 里的 sentUrl）。 */
+        if (/^https:\/\/chatgpt\.com\/c\//.test(chatUrl))
+            navPatch.chatUrl = chatUrl;
+        await this.store.update(navPatch);
         // 新对话里产品图已在 composer，参考风格图需追加为同一消息的额外附件。
         await this.uploadStyleReferencesIfAny();
+        /* 2026-11-24：createBlankChat 返回首页时上面刻意不写 chatUrl，于是真实的
+           continueThroughPlanning 随后 openChat(旧 chatUrl) 会把刚建的空白对话丢掉、
+           回到旧对话重贴规划 Prompt ——「新开对话重跑」名不副实，模型看得见自己上一版
+           半截答案，永远只补 5 个槽位。用一次性标记让调用方跳过 openChat。 */
+        this.pendingFreshPlanningChat = true;
     }
     /**
      * 把「参考风格图」附到当前视觉规划对话上，返回实际成功上传的张数。
@@ -710,11 +769,117 @@ export class AutomationService {
             stale: false
         });
     }
+    /**
+     * 人工强制重跑视觉规划（2026-11-21）。
+     * 为什么必须清 planningText：continueThroughPlanning 见到已缓存的 planningText 会跳过发送、
+     * 直接复审同一份文本 ⇒ 用户再点多少次「一键继续」都是同一个错误。
+     * 这里新开对话 + 清掉规划缓存与框架重试标记，让规划真正重新生成。
+     */
+    async forceReplan() {
+        if (this.store.get().running || this.store.get().autoRun) {
+            throw new Error("当前已有任务正在运行");
+        }
+        /* 2026-11-24：seo 目标下「重跑规划」没有意义 —— 直接刷新 SEO 与商品文案。
+           这是此前唯一完全不校验目标、又能把 seo 用户带进 10 图规划循环的入口
+           （失败条上的「重新生成规划（强制）」在 seo 模式下同样会渲染）。 */
+        if (this.store.get().standardWorkflowGoal === "seo_content_only"
+            && process.env.PLANNING_SEO_GUARD !== "0") {
+            await this.store.update({
+                running: true,
+                pauseRequested: false,
+                stage: "SENDING_SEO_KEYWORDS",
+                error: undefined,
+                interruptedStage: undefined,
+                planningText: undefined,
+                promptPackValid: undefined,
+                imageFrameworkReport: undefined,
+                imageFrameworkValid: undefined,
+                frameworkRetryAttempted: undefined,
+                frameworkRetryFor: undefined,
+                frameworkRetryCount: undefined,
+                frameworkNeedsReplan: undefined,
+                message: "当前目标是「仅 SEO 与商品文案」，改为重新生成 SEO 关键词与文案…"
+            });
+            try {
+                await this.store.update({ running: false });
+                await this.generateSeoListingContent();
+            }
+            catch (error) {
+                await this.fail(error);
+            }
+            return;
+        }
+        await this.store.update({
+            running: true,
+            pauseRequested: false,
+            stage: "SENDING_PLANNING",
+            error: undefined,
+            message: "正在新建对话，强制重跑视觉规划…"
+        });
+        try {
+            await this.prepareNewChatForPlanning();
+            await this.store.update({
+                planningText: undefined,
+                promptPackValid: undefined,
+                imageFrameworkReport: undefined,
+                imageFrameworkValid: undefined,
+                frameworkRetryAttempted: undefined,
+                frameworkRetryFor: undefined,
+                frameworkRetryCount: undefined,
+                frameworkNeedsReplan: undefined,
+                running: false
+            });
+            await this.continueThroughPlanning();
+        }
+        catch (error) {
+            await this.fail(error);
+        }
+    }
     async continueThroughPlanning() {
         if (this.store.get().running) {
             throw new Error("当前已有任务正在运行");
         }
         const existing = this.store.get();
+        /* 2026-11-24 硬门：目标为「仅 SEO 与商品文案」时，任何入口都不得进入视觉规划。
+           此前该判断只存在于 standardAutoStep() / /api/run/planning 路由 / resume()，
+           服务本体零校验 ⇒「重新生成规划（强制）」或历史规划断点能把 seo 用户重新拖回
+           10 图规划（实测：goal=seo_content_only 下 stage=WAITING_FOR_PLANNING，
+           框架校验只识别 5/10 槽 → 自动重跑 → 再失败，死循环）。
+           回滚开关：PLANNING_SEO_GUARD=0 */
+        if (existing.standardWorkflowGoal === "seo_content_only" && process.env.PLANNING_SEO_GUARD !== "0") {
+            console.warn("[planning] 目标为 seo_content_only，拒绝进入视觉规划，改走 SEO 与商品文案");
+            await this.store.update({
+                stage: "PAUSED",
+                running: false,
+                error: undefined,
+                interruptedStage: undefined,
+                planningText: undefined,
+                promptPackValid: undefined,
+                imageFrameworkReport: undefined,
+                imageFrameworkValid: undefined,
+                frameworkRetryAttempted: undefined,
+                frameworkRetryFor: undefined,
+                frameworkRetryCount: undefined,
+                frameworkNeedsReplan: undefined,
+                message: "当前目标是「仅 SEO 与商品文案」，已跳过视觉规划，正在转入 SEO 文案生成…"
+            });
+            try {
+                if (existing.completedPhase === "MVP1" && (existing.skipResearch || existing.researchCompleted)) {
+                    await this.generateSeoListingContent();
+                }
+                else if (existing.completedPhase === "MVP1") {
+                    await this.continueThroughResearch();
+                }
+                else {
+                    throw new Error(`产品识别尚未完成（completedPhase=${existing.completedPhase ?? "空"}），` +
+                        "请先点「开始产品识别」。当前目标是「仅 SEO 与商品文案」，不会进入视觉规划。");
+                }
+            }
+            catch (error) {
+                await this.fail(error);
+            }
+            return;
+        }
         if (!existing.chatUrl) {
             throw new Error("尚未完成产品识别，请先在「产品素材」页点击「开始产品识别」建立商品对话");
         }
@@ -732,7 +897,10 @@ export class AutomationService {
             const planningPromptTemplate = existing.skipResearch
                 ? await readPrompt("planningNoResearch")
                 : await readPrompt("planning");
-            const restoredChatUrl = await this.ai.openChat(existing.chatUrl);
+            const restoredChatUrl = this.pendingFreshPlanningChat
+                ? null
+                : await this.ai.openChat(existing.chatUrl);
+            this.pendingFreshPlanningChat = false;
             if (restoredChatUrl && restoredChatUrl !== existing.chatUrl) {
                 await this.store.update({ chatUrl: restoredChatUrl });
             }
@@ -747,9 +915,20 @@ export class AutomationService {
             });
             // skipResearch 时使用无联网模板（无 {{CHROME_AI_REPORT}} 变量，无需替换）；
             // 否则将市场调研报告注入规划 Prompt。
-            const planningPrompt = existing.skipResearch
+            const basePlanningPrompt = existing.skipResearch
                 ? planningPromptTemplate
                 : planningPromptTemplate.replace("{{CHROME_AI_REPORT}}", researchText);
+            /* 2026-11-17：框架校验失败后的重跑必须带上「上一版错在哪」。
+               原实现只 prepareNewChatForPlanning() 后原样重发，模型没有任何纠错信息，
+               必然再次写成「第 3 槽 = 使用场景参考」（实测：重跑 1 次仍失败）。
+               把 violations 直接注进 prompt，重跑才有意义。 */
+            const prevViolations = Array.isArray(existing.imageFrameworkReport?.violations)
+                ? existing.imageFrameworkReport.violations.filter(Boolean)
+                : [];
+            const frameworkFixBlock = prevViolations.length
+                ? `\n\n---\n\n# 【本次为框架修正重跑，必须改掉下列问题】\n\n上一版规划未通过 10 图框架校验，违规点：\n${prevViolations.map((v) => `- ${v}`).join("\n")}\n\n本次硬性要求：\n1. **第 3 槽必须是「尺寸/比例图」**。回答「到底多大、多重、怎么比」。禁止写成使用场景 / 氛围图 / 功能演示。已确认实测尺寸则做尺寸数据图（长×宽×高 cm/inch + 重量 + 与手或常见物比例参照）；未确认则做比例参照图并标注 \`Size approx. — confirm before publish\`，严禁编造数字。\n2. **使用场景类槽位全篇最多 2 个**，且只能落在第 6、7 槽；其余槽位不得写成场景图。\n3. 10 个槽位名称必须与下方「强制 10 槽信息架构」表**逐字对应**，不得改名、不得合并、不得调序。\n\n除上述修正外，其余内容保持上一版的判断与风格。`
+                : "";
+            const planningPrompt = `${basePlanningPrompt}${frameworkFixBlock}`;
             let planningText = existing.planningText;
             if (!planningText) {
                 if (await this.ai.hasUserPromptStrict("Single Image Prompt Pack")) {
@@ -759,7 +938,9 @@ export class AutomationService {
                     });
                     planningText = await this.waitForStageResponse("Single Image Prompt Pack", {
                         label: "视觉规划",
-                        modelProfile: MODEL_PROFILES.planning
+                        modelProfile: MODEL_PROFILES.planning,
+                        stallDetectMs: STALL_DETECT_BY_STAGE.planning,
+                stoppedWithoutOutputGraceMs: 120_000
                     });
                 }
                 else {
@@ -769,6 +950,15 @@ export class AutomationService {
                     const styleBlock = buildStylePlanningBlock(styleReferenceCount);
                     const promptWithStyle = styleBlock ? `${planningPrompt}\n\n${styleBlock}` : planningPrompt;
                     await this.ai.sendPromptOnce(promptWithStyle, "Single Image Prompt Pack", MODEL_PROFILES.planning);
+                    /* 立刻记录真实对话 URL：createBlankChat 返回的是首页
+                       (https://chatgpt.com/)，只有发出第一条消息后才会跳到 /c/<id>。
+                       若不在这里回写，一旦后续失败，state.chatUrl 仍是首页，
+                       resume 时 openChat 会直接抛「没有可继续的商品对话 URL，请先完成 MVP 1」
+                       （2026-11-17 实测：框架校验失败→重建对话→chatUrl 丢失→彻底无法续跑）。 */
+                    const sentUrl = this.ai.currentUrl();
+                    if (sentUrl && /^https:\/\/chatgpt\.com\/c\//.test(sentUrl)) {
+                        await this.store.update({ chatUrl: sentUrl }).catch(() => { });
+                    }
                     // 附件已随消息发出、composer 清空 → 下次需要重新附。
                     this.styleAttachedSignature = undefined;
                     await this.store.update({
@@ -777,7 +967,9 @@ export class AutomationService {
                     });
                     planningText = await this.waitForStageResponse("Single Image Prompt Pack", {
                         label: "视觉规划",
-                        modelProfile: MODEL_PROFILES.planning
+                        modelProfile: MODEL_PROFILES.planning,
+                        stallDetectMs: STALL_DETECT_BY_STAGE.planning,
+                        stoppedWithoutOutputGraceMs: 120_000
                     });
                 }
             }
@@ -824,20 +1016,35 @@ export class AutomationService {
                     imageFrameworkValid: false
                 }).catch(() => { });
                 const alreadyRetried = Boolean(existing.frameworkRetryAttempted);
-                if (!alreadyRetried) {
+                /* 2026-11-21：重试门从「布尔开关」改为「按文本指纹」。
+                   原实现一旦置 frameworkRetryAttempted=true 就永不清除（只有 start() 清），
+                   而 planningText 已落库 ⇒ 之后每次点「一键继续」都会走缓存复审、1 秒内复现
+                   同一个错误，用户看到的就是「点了没反应 / 卡在 28%」。
+                   现在：同一份文本只自动重跑一次；规划文本变了可再获得一次机会；硬上限 2 次。 */
+                const fingerprint = planningFingerprint(planningText);
+                const retriedSameText =
+                    alreadyRetried && existing.frameworkRetryFor === fingerprint;
+                const retryCount = Number(existing.frameworkRetryCount ?? (alreadyRetried ? 1 : 0));
+                if (!retriedSameText && retryCount < 2) {
                     // 硬拦截不再变死路：自动开新对话重跑一次规划（同对话会被 hasUserPromptStrict 复用旧文本）。
                     console.warn(`[planning] 10 图框架校验未通过，自动开新对话重跑一次：${framework.violations.join("；")}`);
                     await this.store.update({
                         frameworkRetryAttempted: true,
+                        frameworkRetryFor: fingerprint,
+                        frameworkRetryCount: retryCount + 1,
+                        frameworkNeedsReplan: undefined,
                         stage: "SENDING_PLANNING",
-                        message: "10 图框架未通过，正在新建对话重跑规划（第 2 次）…"
+                        message: `10 图框架未通过，正在新建对话重跑规划（第 ${retryCount + 2} 次）…`
                     });
                     await this.prepareNewChatForPlanning();
                     // 清空 planningText 并释放 running，让递归调用在新对话里重新发送规划
                     await this.store.update({ planningText: undefined, promptPackValid: undefined, running: false });
                     return await this.continueThroughPlanning();
                 }
-                const frameworkError = new Error(`10 图框架校验未通过（已自动重跑 1 次仍失败）：${framework.violations.join("；")}。请人工检查规划后重跑。`);
+                await this.store.update({ frameworkNeedsReplan: true }).catch(() => { });
+                const frameworkError = new Error(`10 图框架校验未通过：${framework.violations.join("；")}。` +
+                    `规划文本已缓存（${planningText.length} 字符），直接再点「一键继续」只会复审同一份文本；` +
+                    `请点「重新生成规划（强制）」新开对话重跑，或人工检查 ChatGPT 会话。`);
                 frameworkError.code = "IMAGE_FRAMEWORK_INVALID";
                 throw frameworkError;
             }
@@ -854,6 +1061,12 @@ export class AutomationService {
                 promptPackValid: Boolean(validation.valid),
                 imageFrameworkReport: framework,
                 imageFrameworkValid: true,
+                frameworkNeedsReplan: undefined,
+                /* 规划过关即清重试账：否则 frameworkRetryAttempted 会跨产品残留，
+                   下一个产品的规划只剩 1 次自动重跑额度。 */
+                frameworkRetryAttempted: undefined,
+                frameworkRetryFor: undefined,
+                frameworkRetryCount: undefined,
                 completedPhase: "MVP3",
                 error: undefined,
                 interruptedStage: undefined,
@@ -1334,7 +1547,50 @@ ${kw.block}`;
                     if (!existing.skipResearch) {
                         await this.enableWebSearchIfAvailable("SEO 关键词");
                     }
-                    await this.ai.sendPromptOnce(seoPrompt, SEO_KEYWORDS_FINGERPRINT, MODEL_PROFILES.seo);
+                    /* 2026-11-24：Canvas / 文档编辑器 / 超重对话下，原对话的编辑器可能根本
+                       接不了 Prompt（实测：composer 高 910px ≈ 视口高度，判定为文档编辑器
+                       并拒绝写入 ⇒ CHATGPT_COMPOSER_WRITE_FAILED）。原有的「大对话降级」
+                       只在 openChat 阶段判断状态，覆盖不到写入失败这一档。这里降级一次：
+                       新开对话 + 重传源图 + 注入产品事实，保证 03/04 仍能产出。 */
+                    try {
+                        await this.ai.sendPromptOnce(seoPrompt, SEO_KEYWORDS_FINGERPRINT, MODEL_PROFILES.seo);
+                    }
+                    catch (sendError) {
+                        const sendMessage = sendError instanceof Error ? sendError.message : String(sendError);
+                        if (!/编辑器|composer|canvas|文档|CDP|COMPOSER/i.test(sendMessage)) {
+                            throw sendError;
+                        }
+                        console.warn("[seo] 原对话编辑器不可用，降级到新建对话并注入产品事实后重发：", sendMessage);
+                        await this.store.update({
+                            message: "原对话编辑器不可用，正在新建对话并注入产品事实后重发 SEO Prompt…"
+                        });
+                        await this.ai.createBlankChat();
+                        try {
+                            const srcImages = await scanProductImages();
+                            if (srcImages.length) {
+                                await this.ai.uploadImages(srcImages.map((image) => image.path));
+                            }
+                        }
+                        catch (imgError) {
+                            console.warn("[seo] 降级对话重传源图失败（继续，依赖注入事实）:", imgError && imgError.message);
+                        }
+                        const fallbackContext = this.buildFreshChatFactsContext(existing);
+                        if (!existing.skipResearch) {
+                            await this.enableWebSearchIfAvailable("SEO 关键词（降级对话）").catch(() => { });
+                        }
+                        await this.ai.sendPromptOnce(fallbackContext ? `${seoPrompt}\n\n${fallbackContext}` : seoPrompt, SEO_KEYWORDS_FINGERPRINT, MODEL_PROFILES.seo);
+                        /* 发送之后 URL 才会出现 /c/<id>：这里轮询最多 10 秒再回写，
+                           否则 chatUrl 会停留在旧（Canvas）对话上 —— 下一次「继续」
+                           又把人带回那个读不出输入框的页面。 */
+                        for (let waitTick = 0; waitTick < 10; waitTick += 1) {
+                            const fallbackUrl = this.ai.currentUrl();
+                            if (fallbackUrl && /^https:\/\/chatgpt\.com\/c\//.test(fallbackUrl)) {
+                                await this.store.update({ chatUrl: fallbackUrl }).catch(() => { });
+                                break;
+                            }
+                            await new Promise((resolve) => setTimeout(resolve, 1000));
+                        }
+                    }
                     await this.store.update({
                         stage: "WAITING_FOR_SEO_KEYWORDS",
                         message: "关键词研究已发送，正在等待完整词库…"
@@ -1697,12 +1953,22 @@ ${kw.block}`;
             // 只要没有完整 Prompt Pack，就尝试续写。ChatGPT 常见的「分段预告 / 大纲 / 承诺下一条回复」
             // 都属于可续写场景；即便不是大纲，补一次「请直接输出完整内容」也不会造成破坏。
             const fp = round === 0 ? "视觉规划自动补全指令" : `规划续写${round}`;
+            /* 2026-11-17：续写指令必须显式告诉模型「已经有哪些、还缺哪些」。
+               实测只说「继续」时，模型会回「当前 10 张图片的完整 Prompt 已齐全，无需补写」，
+               而实际只输出了 Image 01–05，导致续写空转 3 轮后失败。 */
+            const doneNums = Array.from(new Set((text.match(/IMAGE_(\d+)_PROMPT_START/g) || [])
+                .map((s) => String(s).match(/\d+/)?.[0]).filter(Boolean)));
+            const allNums = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, "0"));
+            const missingNums = allNums.filter((n) => !doneNums.includes(n));
+            const progressLine = `【当前进度】已完整输出 Image：${doneNums.length ? doneNums.join("、") : "（无）"}；` +
+                `仍缺失：${missingNums.length ? missingNums.join("、") : "（无）"}。` +
+                `请只输出「仍缺失」部分，不要重写已完成的 Image，也不要回答「已齐全」。`;
             const continuation = round === 0
-                ? PLANNING_COMPLETION_PROMPT
-                : "请继续从上一个未完成的 Image 编号开始，严格按照 <<<IMAGE_XX_PROMPT_START>>>…<<<IMAGE_XX_PROMPT_END>>> 固定边界，把剩余的完整生图 Prompt 一次性输出完毕；严禁再次只输出大纲、分段预告或'我将在下一条消息继续'等过渡文本。";
+                ? `${PLANNING_COMPLETION_PROMPT}\n\n${progressLine}`
+                : `请继续从上一个未完成的 Image 编号开始，严格按照 <<<IMAGE_XX_PROMPT_START>>>…<<<IMAGE_XX_PROMPT_END>>> 固定边界，把剩余的完整生图 Prompt 一次性输出完毕；严禁再次只输出大纲、分段预告或'我将在下一条消息继续'等过渡文本。\n\n${progressLine}`;
             await this.store.update({
                 stage: "SENDING_PLANNING",
-                message: `检测到规划仅输出大纲/分段预告，正在自动续写（第 ${round + 1}/${MAX_ROUNDS} 轮）…`
+                message: `规划未完整（${doneNums.length}/10 张），正在自动续写（第 ${round + 1}/${MAX_ROUNDS} 轮）…`
             });
             await this.ai.sendPromptOnce(continuation, fp, MODEL_PROFILES.planning);
             await this.store.update({
@@ -1711,7 +1977,9 @@ ${kw.block}`;
             });
             await this.waitForStageResponse(fp, {
                 label: "视觉规划续写",
-                modelProfile: MODEL_PROFILES.planning
+                modelProfile: MODEL_PROFILES.planning,
+                stallDetectMs: STALL_DETECT_BY_STAGE.planning,
+                        stoppedWithoutOutputGraceMs: 120_000
             });
             // 重读全量（锚定在规划 prompt，拼接其后所有 assistant 回复）
             text = await this.readFullPlanningText();
@@ -1720,15 +1988,28 @@ ${kw.block}`;
     }
     // 锚定在规划 prompt（指纹 "Single Image Prompt Pack"），拼接其后所有 assistant 回复
     async readFullPlanningText() {
+        const stored = this.store.get().planningText || "";
         try {
             const full = await this.ai.recoverCompletedResponse("Single Image Prompt Pack");
-            if (full)
-                return full;
+            if (!full)
+                return stored;
+            /* 2026-11-17 实测 bug：续写场景下 recoverCompletedResponse 找不到指纹时会
+               退化为「最后一条 assistant 回复」，而那通常只是「已齐全，无需补写」这类
+               几十字的短句。原实现直接 return full，把已提取到的完整规划（16307 字符）
+               覆盖成 2213，于是每轮续写都从零开始、永远补不齐。
+               规则：① 保留更长的一份；② 若两者覆盖的 Image 编号互补，则拼接。 */
+            if (full.length <= stored.length)
+                return stored;
+            const markersOf = (s) => new Set(s.match(/IMAGE_\d+_PROMPT_START/g) || []);
+            const storedMarkers = markersOf(stored);
+            const fullMarkers = markersOf(full);
+            const missing = [...storedMarkers].filter((m) => !fullMarkers.has(m));
+            return missing.length ? `${stored}\n\n${full}` : full;
         }
         catch {
             // 忽略 CDP 读取异常，回退到已存 planningText
         }
-        return this.store.get().planningText || "";
+        return stored;
     }
     async fail(error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -1849,7 +2130,9 @@ ${kw.block}`;
             researchText = await this.waitForStageResponse(fingerprint, {
                 label: "市场调研",
                 recoveryStage: "RECOVERING_RESEARCH",
-                modelProfile: MODEL_PROFILES.research
+                modelProfile: MODEL_PROFILES.research,
+                stallDetectMs: STALL_DETECT_BY_STAGE.research,
+                stoppedWithoutOutputGraceMs: 120_000
             });
         }
         else {
@@ -1866,7 +2149,9 @@ ${kw.block}`;
             researchText = await this.waitForStageResponse(fingerprint, {
                 label: "市场调研",
                 recoveryStage: "RECOVERING_RESEARCH",
-                modelProfile: MODEL_PROFILES.research
+                modelProfile: MODEL_PROFILES.research,
+                stallDetectMs: STALL_DETECT_BY_STAGE.research,
+                stoppedWithoutOutputGraceMs: 120_000
             });
         }
         await this.store.update({

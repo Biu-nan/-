@@ -7,13 +7,15 @@
   "apiMinIntervalMs": 600,
 
   "storeFilter": {
-    "includeNameRegex": "纳物",
-    "explicitIds": []
+    "includeNameRegex": "纳物|梵奢缇",
+    "explicitIds": [],
+    "note": "2026-11-07 Lance 批准把 梵奢缇-全托 1 店 纳入店小秘库存导出。⚠️ 前置条件：该店目前尚未在店小秘 ERP 绑定授权，绑定后本过滤规则会自动纳入，无需再改代码。绑定前该店不会出现在导出里，属预期。"
   },
 
   "channelIdMap": {
     "416488": "2443536",
-    "400370": "2358891"
+    "400370": "2358891",
+    "461693": "2690629"
   },
 
   "login": {
